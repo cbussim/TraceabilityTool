@@ -1,0 +1,18 @@
+# Keep real input/output and credentials out of development history.
+/work/
+/Work/
+/Results/
+/results-private/
+/Input/
+/Output/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+~$*
+*.tmp
+.DS_Store
+Thumbs.db
+node_modules/

@@ -1,0 +1,7 @@
+﻿"Case","Source","Range","Operation","Original keywords","Edit","Edited keywords","Before hits","After hits","Other rows unchanged","Result","Reason"
+"07_EditGeneratedKeywords","range.c","CheckValue","add","checkvalue / 判定 / 確認","範囲外","checkvalue / 判定 / 確認 / 範囲外","2","3","true","PASS","自動抽出語を残して範囲外を追加"
+"07_EditGeneratedKeywords","cycle.cpp","UpdateBuffer","replace","updatebuffer / update buffer / 更新 / バッファ / 緩衝","循環バッファ","循環バッファ","2","1","true","PASS","生成語全体を専門用語に置換して誤候補を除去"
+"07_EditGeneratedKeywords","checksum.c","f","add","","排他的論理和","排他的論理和","0","1","true","PASS","コメントなし・演算子から人が語を補う"
+"07_EditGeneratedKeywords","stop.cs","StopMotor","replace_one","stopmotor / stop motor / 停止 / motor","停止 / 過負荷遮断","stopmotor / stop motor / motor / 過負荷遮断","1","1","true","PASS","自動生成した「停止」だけを「過負荷遮断」に変更。他の生成語は保持"
+"07_EditGeneratedKeywords","opaque.c","g","add","","状態遷移","状態遷移","0","2","true","PASS","短い名前だけの処理に業務語を補う"
+"07_EditGeneratedKeywords","range.c","CheckValue","delete","checkvalue / 判定 / 確認","確認 / 判定","checkvalue","2","0","true","PASS","生成語から汎用語だけを削除し誤候補を消す"

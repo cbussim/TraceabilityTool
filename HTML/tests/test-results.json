@@ -1,0 +1,334 @@
+{
+  "sources": 20,
+  "sourceCandidates": 32,
+  "documents": 20,
+  "doc": {
+    "indices": 9920,
+    "hits": 11309,
+    "unmatched": 2,
+    "untitledCells": 840,
+    "untitledHits": 666,
+    "untitledHeadingHits": 666,
+    "figures": 80,
+    "deep": 40
+  },
+  "docx": {
+    "indices": 9920,
+    "hits": 11309,
+    "unmatched": 2,
+    "untitledCells": 840,
+    "untitledHits": 666,
+    "untitledHeadingHits": 666,
+    "figures": 80,
+    "deep": 40
+  },
+  "mixed": {
+    "indices": 9920,
+    "hits": 11309,
+    "unmatched": 2,
+    "untitledCells": 840,
+    "untitledHits": 666,
+    "untitledHeadingHits": 666,
+    "figures": 80,
+    "deep": 40
+  },
+  "comparison": [
+    {
+      "file": "BD_01_ReceiveChannel.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_02_ControlRegister.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_03_DataBuffer.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_04_SensorStatus.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_05_TrackInformation.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_06_ReceiveTag.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_07_ChecksumRule.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_08_IoAddress.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_09_PortError.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_10_DataForward.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_11_DataTransfer.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_12_ErrorRecovery.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_13_BufferOverflow.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_14_TimeOfArrival.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_15_PacketTimeout.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_16_CacheMiss.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_17_ChannelLimit.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_18_SequenceNumber.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_19_StateTransition.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    },
+    {
+      "file": "BD_20_ReservedSeparators.doc",
+      "doc": 496,
+      "docx": 496,
+      "same": true,
+      "deepDoc": 44,
+      "deepDocx": 44
+    }
+  ],
+  "elapsedMs": 1746,
+  "vbs_comparison": {
+    "equal_rows": 11311,
+    "vbs_only": 0,
+    "html_only": 0
+  },
+  "term_position": {
+    "hits": 11309,
+    "missing": 0
+  },
+  "xlsx_readback_rows": 11311,
+  "native_browser_tested": false,
+  "unicode": {
+    "files": 5,
+    "documents": 5,
+    "ranges": 8,
+    "index": 2480,
+    "hits": 2043,
+    "term_position_verified": 2043
+  },
+  "ui_simulated_dom": {
+    "init": true,
+    "english_switch": true,
+    "filter": true,
+    "source_jump": true,
+    "document_mark": true,
+    "async_mixed_generation": true,
+    "progress100": true,
+    "read_errors": 0,
+    "native_browser": false
+  },
+  "v0_2_ui": {
+    "engine_unchanged": true,
+    "reference_equal_rows": 11311,
+    "matched_keyword_instances": 13372,
+    "missing_original_positions": 0,
+    "simulated_dom": {
+      "localized_file_folder_buttons": true,
+      "button_triggers_native_input": true,
+      "range_keywords": true,
+      "multi_keyword_highlights": true,
+      "fullwidth_original_spelling": true,
+      "pair_synchronization": true,
+      "manual_selection_reset": true,
+      "language_switch": true,
+      "query_and_filters": true,
+      "full_mixed_generation": true,
+      "progress100": true,
+      "read_errors": 0,
+      "csv_data_rows": 11311,
+      "xlsx_data_rows": 11311
+    },
+    "native_browser_tested": false,
+    "standalone_rebuild_byte_identical": true
+  },
+  "v0_3_keyword_edit": {
+    "nativeBrowser": false,
+    "environment": "Node.js simulated DOM, production event handlers",
+    "editCases": [
+      {
+        "source": "range.c",
+        "range": "CheckValue",
+        "operation": "add",
+        "before": 2,
+        "after": 3,
+        "otherRowsPreserved": true,
+        "result": "PASS"
+      },
+      {
+        "source": "cycle.cpp",
+        "range": "UpdateBuffer",
+        "operation": "replace",
+        "before": 2,
+        "after": 1,
+        "otherRowsPreserved": true,
+        "result": "PASS"
+      },
+      {
+        "source": "checksum.c",
+        "range": "f",
+        "operation": "add",
+        "before": 0,
+        "after": 1,
+        "otherRowsPreserved": true,
+        "result": "PASS"
+      },
+      {
+        "source": "stop.cs",
+        "range": "StopMotor",
+        "operation": "replace_one",
+        "before": 1,
+        "after": 1,
+        "otherRowsPreserved": true,
+        "result": "PASS"
+      },
+      {
+        "source": "opaque.c",
+        "range": "g",
+        "operation": "add",
+        "before": 0,
+        "after": 2,
+        "otherRowsPreserved": true,
+        "result": "PASS"
+      },
+      {
+        "source": "range.c",
+        "range": "CheckValue",
+        "operation": "delete",
+        "before": 2,
+        "after": 0,
+        "otherRowsPreserved": true,
+        "result": "PASS"
+      }
+    ],
+    "additional": {
+      "draftPersistence": true,
+      "normalizationDedupPhrase": true,
+      "emptyKeywords": true,
+      "discard": true,
+      "cancelAtomic": true,
+      "restore": true,
+      "bilingual": true,
+      "htmlSaveReload": true,
+      "csvXlsx": true
+    },
+    "full400": {
+      "sources": 20,
+      "documents": 20,
+      "ranges": 32,
+      "index": 9920,
+      "hits": 11309,
+      "unmatched": 2,
+      "otherRowsPreserved": true,
+      "restoreEqual": true
+    },
+    "nativeBrowserAttempt": "Could not launch /usr/bin/chromium: missing /usr/lib/chromium/chromium"
+  }
+}

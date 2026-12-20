@@ -1,0 +1,6 @@
+# Retain fixture and report bytes across platforms.
+* -text
+*.doc binary
+*.docx binary
+*.xlsx binary
+*.vbs binary

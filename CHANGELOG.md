@@ -1,0 +1,28 @@
+# Changelog
+
+## Project v0.8 — In development (preview)
+- Project-level development preview: HTML v0.4.2 and VBScript v0.4. Component versions remain independent.
+- Windows/Office COM acceptance and native-browser verification of the latest HTML changes remain pending.
+
+## HTML v0.4.2 — 2026-12-21
+- Keep the bilingual result-filter label visible while typing.
+- Highlight the currently selected traceability row in blue; clear selection when the previews are selected independently.
+- Expand bilingual HTML user manuals with practical examples and export/reset instructions.
+
+## HTML v0.4.1 — 2026-12-20
+- Fix long file paths and identifiers overlapping adjacent result columns. Constrain link and keyword chip widths and wrap within cells.
+
+## HTML v0.4 — 2026-12-20
+
+- Read-only local folder picker replaces directory-upload input. VBScript and fixtures unchanged.
+- Simulated picker and regression tests passed. Native Windows picker verification pending.
+
+## Initial integrated development baseline — 2026-12-20
+
+- HTML edition v0.3: standalone offline tool, editable generated keywords and per-range re-search.
+- VBScript edition v0.4: Windows launcher, DOC indexing and Excel/Word-link output.
+- Extended test suite v1.0.
+- Bilingual project home page, common README, license and notices.
+- Existing component releases and test evidence retained; no claim of native-browser or Windows COM acceptance.
+
+Component histories: [HTML](HTML/CHANGELOG.md), [VBScript](VBS/CHANGELOG.md).

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "01_MixedText",
+    "ja": "文字種・連語・記号・全角半角",
+    "en": "Mixed scripts, phrases, punctuation and width"
+  },
+  {
+    "id": "02_DeepStructure",
+    "ja": "見出し9階層・表題前後・番号なし表・図題",
+    "en": "Nine levels, captions before/after, unnumbered table, figure"
+  },
+  {
+    "id": "03_CrossDocument",
+    "ja": "同一処理の複数設計書・複数箇所ヒット",
+    "en": "One source to multiple documents and passages"
+  },
+  {
+    "id": "04_SourceForms",
+    "ja": "C/C++/C#・ヘッダー・複数関数・マクロ・コメントなし",
+    "en": "Languages, headers, macros, multiple functions, no comments"
+  },
+  {
+    "id": "05_PathsAndEncoding",
+    "ja": "日本語ファイル名・同名別フォルダー・文字コード",
+    "en": "Japanese paths, duplicate basenames, source encodings"
+  },
+  {
+    "id": "06_BoundaryAndUnmatched",
+    "ja": "部分一致・否定候補・未ヒット",
+    "en": "ASCII boundaries, false candidates and unmatched"
+  },
+  {
+    "id": "07_EditGeneratedKeywords",
+    "ja": "自動生成した検索語の追加・置換・削除と再検索",
+    "en": "Edit generated keywords and re-run only the selected source range"
+  },
+  {
+    "id": "08_WordEdgeCases",
+    "ja": "結合セル・入れ子表・見出し番号なし・図内文字・ヘッダー",
+    "en": "Merged/nested cells, unnumbered heading, image text, headers"
+  },
+  {
+    "id": "09_LongDocument",
+    "ja": "複数ページ・離れた箇所・長い表",
+    "en": "Multi-page document, distant locations and long table"
+  },
+  {
+    "id": "10_ReadErrors",
+    "ja": "意図的に破損した入力と正常文書の混在",
+    "en": "Intentionally invalid input files mixed with valid documents"
+  }
+]

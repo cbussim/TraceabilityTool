@@ -1,0 +1,134 @@
+[
+  {
+    "case": "07_EditGeneratedKeywords",
+    "source": "range.c",
+    "function": "CheckValue",
+    "operation": "add",
+    "terms": [
+      "範囲外"
+    ],
+    "required": [
+      [
+        "FunctionalDesign.docx",
+        "範囲外",
+        "body"
+      ]
+    ],
+    "forbidden": [],
+    "reason": "自動抽出語を残して範囲外を追加"
+  },
+  {
+    "case": "07_EditGeneratedKeywords",
+    "source": "cycle.cpp",
+    "function": "UpdateBuffer",
+    "operation": "replace",
+    "terms": [
+      "循環バッファ"
+    ],
+    "required": [
+      [
+        "FunctionalDesign.docx",
+        "循環バッファ",
+        "cell"
+      ]
+    ],
+    "forbidden": [
+      [
+        "Distractor.doc",
+        "更新",
+        "body"
+      ]
+    ],
+    "reason": "生成語全体を専門用語に置換して誤候補を除去"
+  },
+  {
+    "case": "07_EditGeneratedKeywords",
+    "source": "checksum.c",
+    "function": "f",
+    "operation": "add",
+    "terms": [
+      "排他的論理和"
+    ],
+    "required": [
+      [
+        "FunctionalDesign.docx",
+        "排他的論理和",
+        "body"
+      ]
+    ],
+    "forbidden": [],
+    "reason": "コメントなし・演算子から人が語を補う"
+  },
+  {
+    "case": "07_EditGeneratedKeywords",
+    "source": "stop.cs",
+    "function": "StopMotor",
+    "operation": "replace_one",
+    "terms": [
+      "停止",
+      "過負荷遮断"
+    ],
+    "required": [
+      [
+        "FunctionalDesign.docx",
+        "過負荷遮断",
+        "body"
+      ]
+    ],
+    "forbidden": [
+      [
+        "Distractor.doc",
+        "停止",
+        "body"
+      ]
+    ],
+    "reason": "自動生成した「停止」だけを「過負荷遮断」に変更。他の生成語は保持"
+  },
+  {
+    "case": "07_EditGeneratedKeywords",
+    "source": "opaque.c",
+    "function": "g",
+    "operation": "add",
+    "terms": [
+      "状態遷移"
+    ],
+    "required": [
+      [
+        "FunctionalDesign.docx",
+        "状態遷移",
+        "heading"
+      ],
+      [
+        "FunctionalDesign.docx",
+        "状態遷移",
+        "body"
+      ]
+    ],
+    "forbidden": [],
+    "reason": "短い名前だけの処理に業務語を補う"
+  },
+  {
+    "case": "07_EditGeneratedKeywords",
+    "source": "range.c",
+    "function": "CheckValue",
+    "operation": "delete",
+    "terms": [
+      "確認",
+      "判定"
+    ],
+    "required": [],
+    "forbidden": [
+      [
+        "Distractor.doc",
+        "確認",
+        "body"
+      ],
+      [
+        "Distractor.doc",
+        "判定",
+        "body"
+      ]
+    ],
+    "reason": "生成語から汎用語だけを削除し誤候補を消す"
+  }
+]

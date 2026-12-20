@@ -1,0 +1,81 @@
+{
+  "nativeBrowser": false,
+  "environment": "Node.js simulated DOM, production event handlers",
+  "editCases": [
+    {
+      "source": "range.c",
+      "range": "CheckValue",
+      "operation": "add",
+      "before": 2,
+      "after": 3,
+      "otherRowsPreserved": true,
+      "result": "PASS"
+    },
+    {
+      "source": "cycle.cpp",
+      "range": "UpdateBuffer",
+      "operation": "replace",
+      "before": 2,
+      "after": 1,
+      "otherRowsPreserved": true,
+      "result": "PASS"
+    },
+    {
+      "source": "checksum.c",
+      "range": "f",
+      "operation": "add",
+      "before": 0,
+      "after": 1,
+      "otherRowsPreserved": true,
+      "result": "PASS"
+    },
+    {
+      "source": "stop.cs",
+      "range": "StopMotor",
+      "operation": "replace_one",
+      "before": 1,
+      "after": 1,
+      "otherRowsPreserved": true,
+      "result": "PASS"
+    },
+    {
+      "source": "opaque.c",
+      "range": "g",
+      "operation": "add",
+      "before": 0,
+      "after": 2,
+      "otherRowsPreserved": true,
+      "result": "PASS"
+    },
+    {
+      "source": "range.c",
+      "range": "CheckValue",
+      "operation": "delete",
+      "before": 2,
+      "after": 0,
+      "otherRowsPreserved": true,
+      "result": "PASS"
+    }
+  ],
+  "additional": {
+    "draftPersistence": true,
+    "normalizationDedupPhrase": true,
+    "emptyKeywords": true,
+    "discard": true,
+    "cancelAtomic": true,
+    "restore": true,
+    "bilingual": true,
+    "htmlSaveReload": true,
+    "csvXlsx": true
+  },
+  "full400": {
+    "sources": 20,
+    "documents": 20,
+    "ranges": 32,
+    "index": 9920,
+    "hits": 11309,
+    "unmatched": 2,
+    "otherRowsPreserved": true,
+    "restoreEqual": true
+  }
+}

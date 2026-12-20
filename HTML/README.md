@@ -1,0 +1,49 @@
+# Traceability Tool HTML v0.4.2 (prototype)
+
+## v0.4.2
+Long paths, identifiers and keyword chips wrap within their result columns instead of overlapping adjacent cells. No matching/exports changes.
+
+## v0.4
+Folder selection now uses the read-only File System Access API (showDirectoryPicker), replacing the directory-upload input. Subfolders are traversed and only supported file types are read. Use a supported Edge/Chrome browser; a local read-permission prompt may still appear. On unsupported browsers, select individual files instead; there is no automatic upload-input fallback. Cancelled, denied or empty folder selection preserves previous inputs. Simulated picker tests and the 400-page regression passed (11,309 hits, 2 unmatched); the native Windows picker is not yet verified. Replace TraceabilityHTML.html in place; saved example reports retain v0.3 as historical evidence.
+
+## v0.3
+Edit the actual generated keywords for a selected source range in the left preview, one word or multi-word phrase per line. Apply & search again uses the existing document index and replaces only that range's results, refreshing totals, highlighting and exports. Other ranges, source files, documents and dictionary remain unchanged. Empty keywords yield an unmatched row; normalization/deduplication is applied. New manual terms use the concept score. Discard drafts or restore the generated terms and search again. Drafts survive range and language changes, but saving is disabled until all drafts are applied or discarded. Saved HTML retains both active and generated terms. Reviews are cleared only for affected candidates that disappear or change matched terms, score or status.
+Six of six extended-case keyword operations passed through the actual app handlers in a simulated DOM; 11,311 baseline rows, isolated re-search and exact restoration passed. Example_KeywordEdit.html contains the saved example for comment-free checksum.c/f, adding 排他的論理和 (exclusive OR), 0 to 1 match.
+The native browser test could not start because the installed Chromium launcher has no executable. To reproduce: node tests/keyword-smoke.cjs <extended-test-data-folder>. With Playwright and local Chromium installed: node tests/browser-keywords.cjs <extended-test-data-folder>. Evidence: tests/keyword-test-results.json.
+
+## v0.2
+The totals remain at the top. The result table prioritizes matched terms and passages and has explicit column widths. Selecting a traceability link updates both previews. The left pane displays all extracted keywords for the chosen source range; the right pane shows each matched keyword and its original spelling. Yellow marks indicate matched terms (first occurrence per term in the selected passage; overlaps are merged). Literal source occurrences are also marked when present. CSV and XLSX include search keywords and original spelling. The matching engine and test fixtures are unchanged.
+File and folder selection buttons now follow the Japanese/English switch; the OS dialog uses OS settings. All 13,372 matched keyword instances have original text positions. Simulated DOM covers pair selection, multi-term marks, localized controls, mixed generation and CSV/XLSX. Native v0.2 browser operation remains unverified.
+
+See docs/UserManual_ja.html, docs/UserManual_en.html, docs/DesignSpec_ja.html and docs/DesignSpec_en.html. Run `node build.cjs` to rebuild the standalone app (byte-identical rebuild verified).
+
+Standalone local HTML/JavaScript traceability candidate generator.
+Open TraceabilityHTML.html in a modern browser supporting DecompressionStream
+(deflate-raw); no Office, WSH, server or external JS dependencies are needed.
+Choose source files/folder (.c/.h/.cpp/.hpp/.cs) and design files/folder
+(.doc/.docx), then Generate. Review progress, logs, filter candidates and use
+the source/design links to navigate extracted input previews. Japanese/English
+UI changes the labels, not original document text. Save HTML stores a self-contained
+interactive report; CSV and XLSX export the result table without HTML navigation.
+The HTML report contains complete source text and extracted design passages;
+treat it as confidential where applicable.
+
+TraceabilityReport_Mixed.html contains the actual 20-source, 10 DOC + 10 DOCX
+generation result. The testdata directories contain all three fixture choices.
+Node.js v24 tests of the same JS engine: each mode produced 9,920 index entries,
+11,309 hits and 2 unmatched rows. All 11,311 rows match the comparable v0.4
+reference fields, all 11,309 HTML term ranges were verified. 666 uncaptioned-table
+hits retain heading context. Simulated DOM tests exercised the input-to-output
+flow, progress, localization, filters and navigation. Native browser rendering,
+file dialogs and downloading are not yet verified. The logged engine run time is
+not a Windows/browser benchmark. Test evidence: tests/test-results.json.
+Run node tests/verify.cjs and node tests/ui-smoke.cjs.
+
+Limitations: DOC reads main-story piece table and infers headings/tables from
+manual numbering and cell separators; older/encrypted/complex DOCs and Japanese
+compressed pieces need more testing. DOCX reads body XML and heading styles;
+automatic numbering, page layout, merged/nested tables, footnotes and other
+stories require further work. Word layout, image content and Word bookmark
+generation are not implemented; navigation is within the HTML report. Existing
+v0.4 term-matching limitations remain. PDF is out of scope. Apache-2.0.
+See README_ja.md for details.

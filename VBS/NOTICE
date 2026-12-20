@@ -1,0 +1,9 @@
+Traceability Tool
+Copyright 2026 Traceability Tool contributors
+
+This distribution contains the Traceability Tool VBScript, launchers,
+local dictionary, documentation and synthetic sample source code and
+design documents. These are distributed under the Apache License, Version 2.0.
+
+Microsoft Windows, Word and Excel are external runtime requirements and
+are not included in this distribution.

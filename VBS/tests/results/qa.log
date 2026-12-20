@@ -1,0 +1,25 @@
+SELFTEST PASS (純VBScriptの基本処理)
+01 pages=20 level9=2 literal=True variant=True bookmark_range=True
+02 pages=20 level9=2 literal=True variant=True bookmark_range=True
+03 pages=20 level9=2 literal=True variant=False bookmark_range=False
+04 pages=20 level9=2 literal=True variant=False bookmark_range=False
+05 pages=20 level9=2 literal=True variant=True bookmark_range=True
+06 pages=20 level9=2 literal=True variant=True bookmark_range=True
+07 pages=20 level9=2 literal=True variant=True bookmark_range=True
+08 pages=20 level9=2 literal=True variant=True bookmark_range=True
+09 pages=20 level9=2 literal=True variant=True bookmark_range=True
+10 pages=20 level9=2 literal=True variant=True bookmark_range=True
+11 pages=20 level9=2 literal=True variant=True bookmark_range=True
+  VBS actual index deep table+figure PASS
+12 pages=20 level9=2 literal=True variant=True bookmark_range=True
+13 pages=20 level9=2 literal=True variant=True bookmark_range=True
+14 pages=20 level9=2 literal=True variant=True bookmark_range=True
+15 pages=20 level9=2 literal=True variant=True bookmark_range=True
+16 pages=20 level9=2 literal=True variant=True bookmark_range=True
+17 pages=20 level9=2 literal=True variant=True bookmark_range=True
+18 pages=20 level9=2 literal=True variant=True bookmark_range=True
+  VBS actual index deep table+figure PASS
+19 pages=20 level9=2 literal=True variant=True bookmark_range=True
+20 pages=20 level9=2 literal=False variant=False bookmark_range=False
+English identifier/comment/word boundaries PASS
+400 pages; 20 docs; 20 targeted cases (known limitations expected); all actual assertions PASS

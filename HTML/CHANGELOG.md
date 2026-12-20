@@ -1,0 +1,33 @@
+# Changelog
+
+## HTML v0.4.2 — 2026-12-21
+- Keep the bilingual result-filter label visible while typing.
+- Highlight the currently selected traceability row in blue; clear selection when the previews are selected independently.
+- Expand bilingual HTML user manuals with practical examples and export/reset instructions.
+
+## HTML v0.4.1 — 2026-12-20
+- Fix long file paths and identifiers overlapping adjacent result columns. Constrain link and keyword chip widths and wrap within cells.
+
+## v0.4 — 2026-12-20
+- Read-only local directory picker replaces the directory-upload input.
+- Preserve previous inputs on cancellation, errors or empty folders; no silent upload fallback.
+- Simulated directory-selection and existing 400-page/keyword regression passed; Windows native picker pending.
+
+## v0.3 — 2026-12-20
+- Edit/add/delete per-range generated keywords; one keyword/phrase per line.
+- Re-search the selected range only using the existing index, update previews/results/exports.
+- Retain generated terms, discard drafts or restore original terms, and persist applied edits in saved HTML.
+- Six of six extended UI-handler cases and full 400-page regression passed in simulated DOM; native browser test blocked by missing Chromium binary.
+- Updated bilingual manuals and specifications; saved edited example.
+
+## v0.2 — 2026-12-20
+- All source search terms and matched original document spellings visible.
+- Yellow marker highlighting; synchronized source/design preview.
+- Explicit result column widths with matched terms near the front.
+- Localized file and folder selection buttons.
+- CSV/XLSX includes keywords and original spelling.
+- Bilingual manuals and design specification; reproducible standalone build.
+- Matching engine unchanged; 11,311 reference rows equal.
+
+## v0.1
+- Initial offline HTML implementation for DOC/DOCX and C/C++/C#.

@@ -1,0 +1,15 @@
+{
+  "test_environment": "Linux limited VBScript compatibility execution, Word copies reopened via LibreOffice; Excel COM arguments captured",
+  "source_files": 5,
+  "documents": 5,
+  "source_rows": 8,
+  "index_rows": 2480,
+  "pairs": 19840,
+  "trace_rows": 2043,
+  "hits": 2043,
+  "bookmarks": 4523,
+  "link_calls": 11097,
+  "untitled_hits": 116,
+  "native_windows_com_tested": false,
+  "new_windows_launcher_tested_on_windows": false
+}

@@ -1,0 +1,8 @@
+# Generated workbooks, copies and runtime output
+/UnicodeTest*/
+/SampleTraceability_v04_*.xlsx
+/SampleTraceability_v04_*_links/
+/tool/Traceability_*.xlsx
+/tool/Traceability_*_links/
+~$*
+*.tmp

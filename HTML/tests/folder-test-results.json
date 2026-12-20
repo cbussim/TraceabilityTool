@@ -1,0 +1,27 @@
+{
+  "version": "0.4",
+  "method": "Node.js simulated DOM; mocked FileSystemDirectoryHandle; native Windows picker not verified",
+  "checks": {
+    "readOnlyPicker": true,
+    "nestedJapanesePath": true,
+    "extensionTempGitFilter": true,
+    "cancelPreservation": true,
+    "permissionErrorAtomicity": true,
+    "emptyFolderPreservation": true,
+    "unsupportedNoUploadFallback": true,
+    "mixedGeneration": true,
+    "csvXlsx": true,
+    "keywordRegression": true
+  },
+  "baseline": {
+    "sources": 20,
+    "docs": 20,
+    "ranges": 32,
+    "index": 9920,
+    "hits": 11309,
+    "unmatched": 2,
+    "referenceRows": 11311,
+    "readErrors": 0
+  },
+  "nativeBrowser": "not executed: chromium launcher installed but browser executable absent"
+}

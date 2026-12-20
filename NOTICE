@@ -1,0 +1,13 @@
+Traceability Tool
+Copyright 2026 Traceability Tool contributors
+
+Licensed under the Apache License, Version 2.0.
+
+This project combines the standalone HTML/JavaScript edition, Windows VBScript
+edition, original documentation, artificial test fixtures and generated examples.
+All example source code and design documents are fictional test data.
+
+The HTML edition bundles no third-party JavaScript dependencies.
+Windows, Word, and Excel are external runtime requirements of the VBScript
+edition; Microsoft software is not distributed with this project.
+Component notices are retained in HTML/, VBS/, and TestData/Extended-v1.0/.

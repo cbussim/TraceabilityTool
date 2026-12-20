@@ -1,0 +1,20 @@
+{
+  "source_files": 20,
+  "source_rows": 32,
+  "documents": 20,
+  "pages": 400,
+  "index": 9920,
+  "pairs": 317440,
+  "rows": 11311,
+  "hits": 11309,
+  "unmatched": 2,
+  "exact": 11309,
+  "fallback": 0,
+  "bookmarks": 21229,
+  "no_caption_cells": 840,
+  "no_caption_hits": 666,
+  "elapsed_seconds": 58.5,
+  "xlsx_formula_links": 53801,
+  "xlsx_cells_verified": 497046,
+  "xlsx_cache_differences": 0
+}

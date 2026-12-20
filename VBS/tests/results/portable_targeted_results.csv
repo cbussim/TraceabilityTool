@@ -1,0 +1,21 @@
+﻿ID,ソース,関数,抽出候補,設計書表記,完全語抽出,原表記一致,表記揺れ一致,用語位置照合,期待,試験結果
+1,01_ReceiveChannel.c,ReceiveChannel,rx1200,ＲＸ１２００,YES,YES,YES,YES,一致,PASS
+2,02_ControlRegister.c,ControlRegister,ctrl_7,ＣＴＲＬ＿７,YES,YES,YES,YES,一致,PASS
+3,03_DataBuffer.c,DataBuffer,データバッファ,ﾃﾞｰﾀﾊﾞｯﾌｧ,YES,YES,NO,NO,幅揺れ未統一（完全一致は可）,PASS
+4,04_SensorStatus.c,SensorStatus,ｾﾝｻｰ,センサー,YES,YES,NO,NO,幅揺れ未統一（完全一致は可）,PASS
+5,05_TrackInformation.h,TrackInformation,航跡情報,航跡情報,YES,YES,YES,YES,一致,PASS
+6,06_ReceiveTag.h,ReceiveTag,abc-123/受信#01,ABC－１２３／受信＃０１,YES,YES,YES,YES,一致,PASS
+7,07_ChecksumRule.h,ChecksumRule,chk+sum(16),ＣＨＫ＋ＳＵＭ（１６）,YES,YES,YES,YES,一致,PASS
+8,08_IoAddress.h,IoAddress,i/o[rx],Ｉ／Ｏ［ＲＸ］,YES,YES,YES,YES,一致,PASS
+9,09_PortError.cpp,PortError,err@port:2,ＥＲＲ＠ＰＯＲＴ：２,YES,YES,YES,YES,一致,PASS
+10,10_DataForward.cpp,DataForward,data-転送_01,ＤＡＴＡ－転送＿０１,YES,YES,YES,YES,一致,PASS
+11,11_DataTransfer.cpp,DataTransfer,data transfer,DATA TRANSFER,YES,YES,YES,YES,一致,PASS
+12,12_ErrorRecovery.cpp,ErrorRecovery,error recovery,Error Recovery,YES,YES,YES,YES,一致,PASS
+13,13_BufferOverflow.hpp,BufferOverflow,buffer overflow,Ｂｕｆｆｅｒ Ｏｖｅｒｆｌｏｗ,YES,YES,YES,YES,一致,PASS
+14,14_TimeOfArrival.hpp,TimeOfArrival,time of arrival,Time of Arrival,YES,YES,YES,YES,一致,PASS
+15,15_PacketTimeout.hpp,packet_timeout,packet timeout,Packet Timeout,YES,YES,YES,YES,一致,PASS
+16,16_CacheMiss.hpp,CacheMiss,cache miss,Cache Miss,YES,YES,YES,YES,一致,PASS
+17,17_ChannelLimit.cs,ChannelLimit,rx 1200,ＲＸ　１２００,YES,YES,YES,YES,一致,PASS
+18,18_SequenceNumber.cs,SequenceNumber,ｼｰｹﾝｽno.123,ｼｰｹﾝｽＮｏ．123,YES,YES,YES,YES,一致,PASS
+19,19_StateTransition.cs,StateTransition,状態遷移-α,状態遷移－α,YES,YES,YES,YES,一致,PASS
+20,20_ReservedSeparators.cs,ReservedSeparators,a|b~c,A|B~C,NO,NO,NO,NO,内部区切り文字のため完全語抽出不可,PASS

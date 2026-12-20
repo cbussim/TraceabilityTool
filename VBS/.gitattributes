@@ -1,0 +1,5 @@
+# Preserve bytes in the repository and after checkout, including CRLF CMD/CSV.
+* -text
+*.vbs binary
+*.doc binary
+*.xlsx binary

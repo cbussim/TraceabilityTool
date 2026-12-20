@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+<title>Traceability Tool HTML</title>
+<style>
+*{box-sizing:border-box} body{font:14px/1.5 system-ui,"Yu Gothic UI",Meiryo,sans-serif;margin:0;background:#f3f5f8;color:#182638} header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px;background:#172e45;color:white}header h1{font-size:21px;margin:0} header small{color:#cbd8e3}main{max-width:1600px;margin:auto;padding:20px 24px}button,input,select,textarea{font:inherit}button,select,input[type=search]{border:1px solid #b9c7d3;background:white;border-radius:5px;padding:8px 11px;color:#23354a}button{cursor:pointer}button:hover{background:#edf4fb}button:disabled{cursor:default;opacity:.45}button.primary{background:#185f9a;color:white;border-color:#185f9a}button.primary:hover{background:#104a7b}.panel{background:white;border:1px solid #dce3ea;border-radius:7px;padding:16px;margin-bottom:14px}.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 6px}.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.inputbox{border:1px dashed #aabaca;border-radius:6px;padding:13px 14px}input[type=file]{max-width:100%;color:#43556a;margin-top:8px} .controls,.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.muted{color:#536576;font-size:12px}.progress{width:100%;height:10px;background:#e1e8ef;border-radius:5px;overflow:hidden;margin:8px 0}.progress>div{height:100%;background:#2579b2;transition:width .12s}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat{background:white;border:1px solid #dce3ea;border-radius:6px;padding:11px 13px}.stat div{font-size:23px;font-variant-numeric:tabular-nums;font-weight:650}.tabs{display:flex;gap:4px;border-bottom:1px solid #cbd7e2;margin-bottom:12px;flex-wrap:wrap}.tabs button{border:none;border-bottom:3px solid transparent;border-radius:0;background:transparent}.tabs button.active{border-bottom-color:#185f9a;color:#185f9a;font-weight:650}.tablewrap{overflow:auto;max-height:520px;border:1px solid #dce3ea}.tablewrap table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}th,td{border-bottom:1px solid #e2e8ef;text-align:left;padding:8px 9px;vertical-align:top;overflow-wrap:anywhere}th{background:#e9eef4;color:#233b52;position:sticky;top:0;z-index:2;white-space:nowrap}td{min-width:75px;max-width:340px}tbody tr:nth-child(even){background:#f8fafc}tbody tr:hover{background:#eef5ff}.link{border:none;background:none;color:#155d99;text-align:left;text-decoration:underline;padding:0;overflow-wrap:anywhere;font-size:inherit}.link:hover{background:transparent;color:#123d65}.pagination{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.previewgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.preview{background:#f7f9fb;border:1px solid #dce3ea;border-radius:5px;padding:12px;max-height:540px;overflow:auto}.preview pre{font:12px/1.6 Consolas,monospace;white-space:pre-wrap;word-break:break-word;margin:0}.line{display:block;white-space:pre-wrap}.ln{display:inline-block;width:44px;color:#63758b;user-select:none}.selected{background:#dfeeff}.docpart{border-left:3px solid transparent;margin:0 0 6px;padding:5px 7px;white-space:pre-wrap;overflow-wrap:anywhere}.docpart.cell{border-left-color:#b6c7d6}.docpart.heading{font-weight:650;color:#1b4d77}.docpart.focus{background:#e3effb;border-left-color:#185f9a}mark{background:#ffe18b;color:#312800}.log{font:12px/1.5 Consolas,monospace;max-height:150px;overflow:auto;white-space:pre-wrap}.error{color:#a12c2c}.hint{padding:8px 10px;background:#f0f5fa;color:#38506a;border-left:3px solid #6c9cbd;margin:8px 0}.empty{padding:18px;color:#526477}.review{width:110px;padding:4px;border:1px solid #ccd5df;border-radius:4px;background:white}.files{width:100%;max-height:180px;overflow:auto;font-size:12px;margin-top:10px}footer{padding:5px 24px 24px;color:#65788b;font-size:12px}textarea{width:100%;min-height:160px;border:1px solid #c2ced8;border-radius:4px;padding:9px;font-family:monospace}details summary{cursor:pointer;color:#254b6b;font-weight:600} @media(max-width:850px){main{padding:12px}header{padding:12px}.inputs,.previewgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.tablewrap{max-height:400px}.toolbar>*{max-width:100%}} @media print{header{background:#fff;color:#111}button,input,select,.controls,.tabs,.pagination{display:none!important}.tablewrap,.preview{max-height:none;overflow:visible}main{padding:0}}
+
+.input-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}input[type=file][hidden]{display:none!important}
+/* Explicit column widths keep Japanese and English text readable. */
+.tablewrap table{width:max-content;min-width:100%;table-layout:fixed}
+.tablewrap th,.tablewrap td{min-width:0;max-width:none;overflow-wrap:break-word}
+.tablewrap th{white-space:normal}
+.tablewrap .clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.tablewrap .link.clip{overflow:hidden;white-space:normal;text-align:left}
+.tablewrap .termcell{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+.term-chip{display:inline-block;padding:2px 7px;border-radius:4px;border:1px solid #cfdae5;background:#f3f6fa;color:#29465e;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.term-chip.hit{background:#fff1a8;border-color:#e5c950;color:#3a2b00}
+mark{color:inherit;background:linear-gradient(transparent 14%,#ffe454 14%,#ffe454 90%,transparent 90%);padding:0 1px;border-radius:1px}
+.evidence{border:1px solid #dce3ea;background:#f7f9fc;border-radius:5px;padding:10px;margin:10px 0;min-height:90px}
+.evidence h3{margin:0 0 6px}.evidence .termcell{display:flex;gap:5px;flex-wrap:wrap}
+.evidence .mapping{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap;padding:4px 0}
+.evidence .mapping+.mapping{border-top:1px solid #dce3ea}
+.evidence .matchtext{white-space:pre-wrap;overflow-wrap:anywhere}
+.evidence .summarytext{margin:8px 0 0;font-size:12px;color:#43566b;overflow-wrap:anywhere}
+.previewgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.previewgrid select{max-width:100%}
+#sourceInfo,#docInfo{overflow-wrap:anywhere}
+.tablewrap button.termcell{display:flex;white-space:normal}
+/* Constrain interactive cells as well as their content to the fixed column.
+   Long paths and identifiers wrap even without spaces; no text may spill into the next column. */
+.tablewrap td{overflow:hidden;overflow-wrap:anywhere}
+.tablewrap td .link{display:block;width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;overflow:hidden}
+.tablewrap td .link.clip{display:-webkit-box}
+.tablewrap td .link.termcell{display:flex}
+.tablewrap td .term-chip{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.tablewrap td .review{max-width:100%;min-width:0}
+@media(max-width:850px){.previewgrid{grid-template-columns:1fr}}
+#keywordEditor{border:1px solid #c5d5e2;border-radius:6px;padding:12px;margin:10px 0;background:#fff}
+#keywordEditor textarea{min-height:100px;resize:vertical;font:13px/1.5 system-ui,"Yu Gothic UI",Meiryo,sans-serif}
+#keywordEditor .controls{margin-top:8px}
+#keywordEditor label{display:block;font-weight:600;margin-bottom:6px}
+#keywordStatus{min-height:18px}
+.filter-label{font-weight:600;white-space:nowrap}
+.tablewrap tbody tr.current-trace,.tablewrap tbody tr.current-trace:hover{background:#dcecff}
+.tablewrap tbody tr.current-trace td{border-bottom-color:#a4c6e8}
+.tablewrap tbody tr.current-trace td:first-child{box-shadow:inset 4px 0 #185f9a}
+</style></head>
+<body>
+<header><div><h1>Traceability Tool <small>HTML v0.4.2</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
+<main>
+<section class="panel" id="inputPanel"><div class="head"><h2 data-t="input"></h2><span class="muted" data-t="offline"></span></div>
+<div class="inputs">
+ <div class="inputbox"><h3 data-t="source"></h3><div class="input-actions"><button id="sourceFilesButton" type="button" data-t="selectFiles"></button><button id="sourceFolderButton" type="button" data-t="selectFolder"></button></div><input type="file" id="sourceFiles" multiple accept=".c,.h,.cpp,.hpp,.cs" hidden><div id="sourceSelected" class="files"></div></div>
+ <div class="inputbox"><h3 data-t="design"></h3><div class="input-actions"><button id="docFilesButton" type="button" data-t="selectFiles"></button><button id="docFolderButton" type="button" data-t="selectFolder"></button></div><input type="file" id="docFiles" multiple accept=".doc,.docx" hidden><div id="docSelected" class="files"></div></div>
+</div>
+<p id="folderNotice" class="muted" role="status" aria-live="polite" hidden></p><div class="controls"><button id="run" class="primary" data-t="run" disabled></button><button id="cancel" data-t="cancel" disabled></button><button id="clear" data-t="clear"></button><span class="muted" data-t="inputHelp"></span></div>
+<details style="margin-top:12px"><summary data-t="dictionary"></summary><textarea id="dict" spellcheck="false" aria-label="Dictionary TSV"></textarea></details>
+</section>
+<section class="panel"><div class="head"><h2 data-t="progress"></h2><strong id="stage" aria-live="polite"></strong></div><div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar" style="width:0%"></div></div><div class="head"><span id="progressText" aria-live="polite"></span><span id="elapsed" class="muted"></span></div><details><summary data-t="logs"></summary><div class="log" id="logs"></div></details></section>
+<div id="stats" class="stats"></div>
+<section class="panel"><div class="head"><h2 data-t="results"></h2><div class="controls" style="margin-top:0"><button id="exportHTML" data-t="exportHTML" disabled></button><button id="exportCSV" data-t="exportCSV" disabled></button><button id="exportXLSX" data-t="exportXLSX" disabled></button></div></div>
+<div class="tabs" role="tablist"><button data-tab="trace" data-t="trace" class="active"></button><button data-tab="sources" data-t="sourceAnalysis"></button><button data-tab="index" data-t="index"></button></div>
+<div class="toolbar"><label for="query" data-t="filter" class="filter-label"></label><input type="search" id="query"><select id="status"><option value="" data-t="all"></option><option value="candidate" data-t="candidate"></option><option value="generic" data-t="generic"></option><option value="unmatched" data-t="unmatched"></option><option value="untitled" data-t="untitled"></option></select><span id="filtered" class="muted"></span></div>
+<p class="muted" id="pendingKeywords" aria-live="polite"></p><p class="muted" data-t="resultHelp"></p><div class="tablewrap" id="resultsTable"></div>
+<div class="pagination"><span id="pageLabel" class="muted"></span><div><button id="prev" data-t="prev"></button> <button id="next" data-t="next"></button></div></div>
+</section>
+<section class="panel" id="viewer"><h2 data-t="viewer"></h2><div class="previewgrid"><div><h3 data-t="sourcePreview"></h3><select id="sourcePick" aria-label="Source file"></select><div style="margin-top:8px"><label data-t="rangeLabel" for="rangePick"></label> <select id="rangePick" aria-label="Source range"></select></div><p id="sourceInfo" class="muted"></p><div class="evidence" id="keywordView"></div><div id="keywordEditor"><label for="keywordInput" data-t="editKeywords"></label><p class="muted" data-t="editHelp"></p><textarea id="keywordInput" rows="5" spellcheck="false" aria-describedby="keywordStatus" disabled></textarea><div class="controls"><button id="searchKeywords" type="button" class="primary" data-t="reSearch" disabled></button><button id="discardKeywords" type="button" data-t="discardKeywords" disabled></button><button id="restoreKeywords" type="button" data-t="restoreKeywords" disabled></button></div><p id="keywordStatus" class="muted" aria-live="polite"></p><p class="muted" data-t="keywordReview"></p></div><div id="sourceView" class="preview"></div></div><div><h3 data-t="docPreview"></h3><select id="docPick" aria-label="Design document"></select><p id="docInfo" class="muted"></p><div class="evidence" id="matchView"></div><div id="docView" class="preview"></div></div></div><p class="hint" data-t="previewLimit"></p></section>
+</main><footer>Apache-2.0 · Traceability Tool contributors · <span data-t="limits"></span></footer>
+<script type="application/json" id="embedded">null</script>
+<script id="dictionaryData" type="application/json">__DICTIONARY__</script>
+<script>__ZIP__</script>
+<script>__CORE__</script>
+<script>__XLSX__</script>
+<script>__APP__</script>
+</body></html>
