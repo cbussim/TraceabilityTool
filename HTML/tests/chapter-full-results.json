@@ -1,5 +1,5 @@
 {
-  "version": "0.4.4",
+  "version": "0.4.5",
   "fixture": "standard 20 sources and 20 design documents (400 pages; DOC, DOCX and mixed variants)",
   "formats": [
     {
@@ -20,7 +20,7 @@
       "allHeadingRowsPreserved": true,
       "evidenceReferencesValid": true,
       "automaticSearchTerms": 0,
-      "elapsedMs": 175
+      "elapsedMs": 236
     },
     {
       "format": "DOCX",
@@ -40,7 +40,7 @@
       "allHeadingRowsPreserved": true,
       "evidenceReferencesValid": true,
       "automaticSearchTerms": 0,
-      "elapsedMs": 154
+      "elapsedMs": 193
     },
     {
       "format": "Mixed DOC/DOCX",
@@ -60,7 +60,7 @@
       "allHeadingRowsPreserved": true,
       "evidenceReferencesValid": true,
       "automaticSearchTerms": 0,
-      "elapsedMs": 184
+      "elapsedMs": 193
     }
   ]
 }

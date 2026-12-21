@@ -1,5 +1,8 @@
 # Changelog
 
+## HTML v0.4.5 — 2026-12-21
+- Unlinked chapter/file rows retain their labels and have empty correspondence, evidence and status cells in both lists and CSV/XLSX. True empty Excel cells. Chapter tests 12/12 passed. VBScript unchanged.
+
 ## HTML v0.4.4 — 2026-12-21
 - New design chapter → source and source → design lists. Preserve cached DOCX TOC headings/order/page labels, fall back to body headings, distinguish ambiguous/unresolved links and name-only estimates.
 - Evidence-linked source/design previews; three XLSX worksheets, current-tab CSV and saved-HTML persistence.
@@ -11,7 +14,7 @@
 - 9/9 simulated DOM tests passed, including DOC/DOCX, saved HTML, CSV/XLSX and cancellation. Native browser test blocked by missing Chromium executable. VBScript unchanged.
 
 ## Project v0.8 — In development (preview)
-- Project-level development preview: HTML v0.4.4 and VBScript v0.4. Component versions remain independent.
+- Project-level development preview: HTML v0.4.5 and VBScript v0.4. Component versions remain independent.
 - Windows/Office COM acceptance and native-browser verification of the latest HTML changes remain pending.
 
 ## HTML v0.4.2 — 2026-12-21

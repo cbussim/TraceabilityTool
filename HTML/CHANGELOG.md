@@ -1,5 +1,8 @@
 # Changelog
 
+## HTML v0.4.5 — 2026-12-21
+- Unlinked chapter/file rows retain their labels and have empty correspondence, evidence and status cells in both lists and CSV/XLSX. True empty Excel cells. Chapter tests 12/12 passed. VBScript unchanged.
+
 ## HTML v0.4.4 — 2026-12-21
 - New design chapter → source and source → design lists. Preserve cached DOCX TOC headings/order/page labels, fall back to body headings, distinguish ambiguous/unresolved links and name-only estimates.
 - Evidence-linked source/design previews; three XLSX worksheets, current-tab CSV and saved-HTML persistence.

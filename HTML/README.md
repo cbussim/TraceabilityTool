@@ -1,9 +1,12 @@
-# Traceability Tool HTML v0.4.4 (prototype)
+# Traceability Tool HTML v0.4.5 (prototype)
+
+## v0.4.5
+- Keep chapter/file labels in both correspondence lists and leave candidate, evidence and status empty when there is no link (UI, CSV and genuinely blank XLSX cells). 12/12 chapter tests passed.
 
 ## v0.4.4 (bidirectional chapter mapping)
 - Generate two separate mapping lists as well as the existing manual-keyword results; the lists also work with no user keywords. No automatic words are inserted into the keyword search.
 - Design → source files: preserve the readable Word TOC order, chapter numbers, headings and cached TOC page labels. If the TOC is unavailable, reconstruct from body headings with an explicit origin label; include whole-document or unreadable rows when necessary.
-- Source files → design: one row for every selected source file, with the corresponding design chapters and evidence. Unresolved chapters and files remain visible.
+- Source files → design: one row for every selected source file, with the corresponding design chapters and evidence. Rows without a candidate keep their chapter/file labels; mapping, evidence and status cells are blank.
 - Compare each chapter's own body text (subchapters are separate) with explicit file names/paths, unique function names/identifiers, distinctive string literals/comments, user terms present on both sides, and a combination of source-name/design vocabulary. Shared ambiguous file names or symbol labels are not assigned on their own. Name-only estimates are marked; when direct textual evidence exists, competing name-only file estimates are not assigned. Candidates are not proof of a correct implementation.
 - Evidence links open paired previews. XLSX contains the original traceability sheet and the two mapping sheets, with widths, wrapping, frozen headers and filters. CSV exports the active mapping list; saved HTML preserves both lists.
 - 11/11 simulated DOM chapter tests and 9/9 manual keyword regressions passed. Standard 20-source/20-document (400-page) fixture: all 400/400 expected chapter-file associations and all 20 reverse files passed in DOC, DOCX and mixed formats. Structured DOCX TOC and ambiguous/unresolved cases were checked separately. Native browser, target Windows and actual automatic TOC fields in legacy DOC remain unverified. Run `node tests/chapter-smoke.cjs` and `node tests/chapter-full.cjs`.

@@ -25,3 +25,6 @@ User-specified common keywords and whole-file processing ranges only. Simulated 
 
 ## HTML v0.4.4 update
 Bidirectional chapter/source candidate mappings, evidence previews, local-only TOC/heading extraction and XLSX mapping sheets. Tested 11/11 chapter UI cases, 9/9 manual keyword cases and each standard 400-page DOC/DOCX/mixed variant (400/400 expected associations, 20/20 reverse files); original 20 DOC and 20 DOCX body index text/type/heading/caption records unchanged from v0.4.3. Actual legacy DOC embedded TOC fields and native target Windows/browser remain unverified. No new private/company data; tests use bundled and generated synthetic fixtures only. VBScript unchanged.
+
+## HTML v0.4.5
+Unlinked chapter/file rows now show blank correspondence, evidence and status cells in UI/CSV/XLSX. Simulated chapter tests 12/12, verified actual empty Excel cell values via openpyxl. Native browser remains unverified. VBScript unchanged.
