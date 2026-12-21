@@ -1,4 +1,10 @@
-# Traceability Tool HTML v0.4.15 (prototype)
+# Traceability Tool HTML v0.4.16 (prototype)
+
+## v0.4.16
+
+Select designs and sources, keep five body lines, create and save TraceabilityInput.csv, then choose “Load the CSV just saved” and run matching. Choose a writable results subfolder for Matches.csv and the individual design CSVs. Regenerate the input from your documents when upgrading. Do not substitute a bundled CSV for this test.
+
+Body extraction includes code identifiers such as TRACE_00001 and readBuffer and additional Japanese technical terms. Column I remains editable. Review the evidence because common terms can also match.
 
 ## v0.4.15
 - Choose Match CSV and save results, then grant write access to an output folder. Results are saved directly in the chosen folder. Duplicate or existing filenames are numbered, for example Matches_2.csv or Design.docx_2_Traceability.csv. Check the folder name and filenames in the completion message.

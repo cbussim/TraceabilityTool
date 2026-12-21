@@ -1,5 +1,11 @@
 # Changelog
 
+## HTML v0.4.16 — 2026-12-22
+
+- Reopen the CSV just saved, with no manual file selection. Invalidate stale generated inputs.
+- Extract code identifiers and explicitly named terms in body lines. Reuse bounded per-file search results.
+- Verify mappings against the unedited generated CSV for the large and standard DOCX regression fixtures.
+
 ## HTML v0.4.15 — 2026-12-22
 - Write CSVs directly to the selected folder and number colliding file names. Keep optional ZIP folder paths.
 - Show design paths once per document in column A and on every row in B. Hide B by default in the Excel mapping. Use bold chapter headings and indent subsections on screen and in XLSX.

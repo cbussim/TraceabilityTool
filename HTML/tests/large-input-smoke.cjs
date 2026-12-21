@@ -77,14 +77,14 @@ function makeDoc(file,pages,start){
  }
  let bytes={sourceTotal:sources.reduce((n,f)=>n+f.size,0),designTotal:docs.reduce((n,f)=>n+f.size,0),largestSource:Math.max(...sources.map(f=>f.size)),largestDesign:Math.max(...docs.map(f=>f.size))};
  let a=loadApp(template);selectTree(a,sources,docs);phase('selected all inputs');let t=performance.now();
- let csv=await create(a),extractMs=performance.now()-t,records=checkDisplay(csv);assert.equal(records.length,totalRows);assert(!a.ids.logs.textContent.includes('ERROR TERM'));
+ let csv=await create(a),extractMs=performance.now()-t,records=checkDisplay(csv);const generated=a.downloads.at(-1);assert.equal(records.length,totalRows);assert(!a.ids.logs.textContent.includes('ERROR TERM'));
  for(let [j,r] of records.entries()){
   let n=j%250+1,pg=10,idx=docs.findIndex(d=>d.webkitRelativePath===r.file)*250+n;
   assert.deepEqual([r.number,r.name],hierarchy(idx));assert.equal(r.page,String(n+pg));
   for(let term of ['FIFO','電圧監視','セマフォ','GPIO','DMA'])assert(r.terms.includes(term),term+' '+j);
   assert(!r.terms.includes('デッドロック'));
-  // Simulate reviewing terms: each chapter has a unique implementation identifier.
-  r.terms=[marker(idx)];
+  // Check the identifier in the generated file without changing any terms.
+  assert(r.terms.includes(marker(idx)));
  }
  if(process.env.SAVE_FIXTURE){
   const dest=process.env.SAVE_FIXTURE;fs.mkdirSync(dest,{recursive:true});
@@ -92,12 +92,12 @@ function makeDoc(file,pages,start){
    const p=path.join(dest,f.webkitRelativePath);fs.mkdirSync(path.dirname(p),{recursive:true});
    fs.writeFileSync(p,new Uint8Array(await f.arrayBuffer()),{flag:'wx'});
   }
-  for(const [name,data] of [['SearchTerms_generated.csv',csv],['SearchTerms_reviewed.csv',C.vocabularyCsv(records)]])fs.writeFileSync(path.join(dest,name),data,{flag:'wx'});
+  fs.writeFileSync(path.join(dest,'TraceabilityInput.csv'),new Uint8Array(await generated.arrayBuffer()),{flag:'wx'});
  }
  phase('after CSV extraction');a=null;global.gc();a=loadApp(template);selectTree(a,sources);t=performance.now();
- console.error('matching 500 chapters against 65 source files');let result=await runCsv(a,C.vocabularyCsv(records)),matchMs=performance.now()-t;assert.equal(result.finalStage,'done');assert.equal(result.processedSources.length,sourceCount);assert.equal(result.chapterMap.chapters.length,totalRows);
+ console.error('matching 500 chapters against 65 source files');let result=await runCsv(a,generated),matchMs=performance.now()-t;assert.equal(result.finalStage,'done');assert.equal(result.processedSources.length,sourceCount);assert.equal(result.chapterMap.chapters.length,totalRows);
  assert.equal(result.index.length,0);assert.deepEqual(result.sourceText,{});
- for(let [j,r] of result.chapterMap.chapters.entries()){assert.equal(r.links.length,1,'row '+j);assert.equal(r.links[0].file,sourceNames[(Number(records[j].terms[0].slice(6))-1)%sourceCount]);assert.equal(r.tocPage,records[j].page);assert.equal(r.num,records[j].number)}
+ for(let [j,r] of result.chapterMap.chapters.entries()){assert.equal(r.links.length,1,'row '+j);assert.equal(r.links[0].file,sourceNames[(docs.findIndex(d=>d.webkitRelativePath===records[j].file)*250+j%250)%sourceCount]);assert.equal(r.tocPage,records[j].page);assert.equal(r.num,records[j].number)}
  phase('after matching and HTML export');a.downloads.length=0;
  t=performance.now();await a.ids.exportCSV.onclick();const zipMs=performance.now()-t,archive=a.downloads.at(-1);assert.equal(archive.type,'application/zip');let z=await Z.loadBlob(archive);
  let n=0;for(let [j,f] of docs.entries()){let entry=z.file(f.webkitRelativePath+'_Traceability.csv');assert(entry);let rows=C.parseCsv(await entry.async('string'));assert.equal(rows.length,250+1);assert(rows.slice(1).every((r,i)=>r[1]===f.webkitRelativePath&&r[0]===(i?'':r[1])));for(const [i,row] of rows.slice(1).entries()){
@@ -115,6 +115,6 @@ function makeDoc(file,pages,start){
  if(process.env.SAVE_FIXTURE)fs.writeFileSync(path.join(process.env.SAVE_FIXTURE,'Example.xlsx'),new Uint8Array(await a.downloads.at(-1).arrayBuffer()),{flag:'wx'});
 
  phase('after ZIP export and validation');
- let out={version:'0.4.15',synthetic:true,nativeBrowser:false,environment:'Node.js production handlers in simulated DOM; fixture blobs retained by test harness',tocPages:[10,10],sourceFiles:sourceCount,documents:docs.length,rows:totalRows,correctMatches:totalRows,hierarchyLevels:4,verifiedChapterStringsInCsvAndXlsx:totalRows,bytes,elapsedMs:{extract:Math.round(extractMs),matchAndHTML:Math.round(matchMs),zip:Math.round(zipMs)},zipBytes:archive.size,memory:samples,failed:0,limitations:'Synthetic DOCX uses explicit page breaks, not physical Word page layout. Reviewed CSV has one unique term per chapter; worst-case many-to-many matching not represented.'};
+ let out={version:'0.4.16',synthetic:true,nativeBrowser:false,environment:'Node.js production handlers in simulated DOM; fixture blobs retained by test harness',tocPages:[10,10],sourceFiles:sourceCount,documents:docs.length,rows:totalRows,correctMatches:totalRows,hierarchyLevels:4,verifiedChapterStringsInCsvAndXlsx:totalRows,bytes,elapsedMs:{extract:Math.round(extractMs),matchAndHTML:Math.round(matchMs),zip:Math.round(zipMs)},zipBytes:archive.size,memory:samples,failed:0,limitations:'Synthetic DOCX uses explicit page breaks, not physical Word page layout. Unedited generated CSV contains one unique identifier per chapter among repeated technical terms; worst-case many-to-many matching not represented.'};
  fs.writeFileSync(path.join(__dirname,'large-input-test-results.json'),JSON.stringify(out,null,2)+'\n');console.log(JSON.stringify(out,null,2));
 })().catch(e=>{console.error(e);process.exit(1)});

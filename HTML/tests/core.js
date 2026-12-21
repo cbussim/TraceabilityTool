@@ -304,6 +304,7 @@ function specialistTerms(label){
 // Offline domain noun recognition, longest matching technical noun/compound.
 // This is a curated lexicon, not a general morphological/POS analyzer.
 const domainNouns = [
+ '航跡情報','航跡番号','目標情報','受信識別子','受信時刻','到着時刻','シーケンス番号','制御レジスタ','データバッファ','受信バッファ','送信バッファ','バッファ上限','チャネル上限','受信タイムアウト','送信タイムアウト','受信割込み','送信割込み',
  '電圧','電流','抵抗','容量','静電容量','インダクタンス','インピーダンス','導通','絶縁','接地','電源','電源電圧','電源回路','直流','交流','周波数','波形','振幅','位相','ノイズ','雑音','信号','信号処理','デジタル信号','アナログ信号','クロック','クロック信号','発振器','発振回路','パルス','パルス幅','立上り','立ち上がり','立下り','立ち下がり','デューティ比','論理回路','論理ゲート','フリップフロップ','トランジスタ','ダイオード','コンデンサ','コンデンサー','コイル','半導体','集積回路','増幅器','フィルタ','フィルター','変調','復調','アンテナ','受信機','送信機','受信回路','送信回路','センサ','センサー','アクチュエータ','モータ','モーター','リレー','スイッチ','基板','プリント基板','コネクタ','コネクター','端子','配線','ケーブル','電流検出','電圧監視','電流センサ','電圧センサ','熱電対','温度センサ','マイクロコントローラ','マイコン','プロセッサ','メモリ','メモリー','レジスタ','レジスター','バッファ','バッファー','キャッシュ','バス','バス占有','バスサイクル','データバス','アドレスバス','割込み','割り込み','割込みハンドラ','割込み優先度','タイマ','タイマー','カウンタ','カウンター','ウォッチドッグ','アドレス','ビット','バイト','ワード','ビット割付','ビットマスク','チェックサム','通信プロトコル','通信','通信処理','パケット','フレーム','ヘッダ','ペイロード','受信チャネル','送信チャネル','チャネル','チャンネル','モノパルス','モードS','レーダ','レーダー','トリガ','トリガー','変換器','A/D変換','D/A変換','ADC','DAC','GPIO','IRQ','DMA','PWM','UART','SPI','I2C','I²C','CAN','LIN','RS-232','RS-485','USB','Ethernet','TCP/IP','UDP','TCP','IPアドレス','MACアドレス','FIFO','LIFO','FPGA','ASIC','CPU','MPU','MCU','RAM','ROM','SRAM','SDRAM','MRAM','DRAM','EEPROM','PLC','RTOS','FreeRTOS','ATCRBS','SSR','Mode-S','RXTRACK',
  'ソフトウェア','ファームウェア','ドライバ','ドライバー','デバイスドライバ','カーネル','スケジューラ','タスク','スレッド','プロセス','セマフォ','ミューテックス','排他制御','デッドロック','キュー','メッセージキュー','コールバック','ハンドラ','イベント','イベント通知','タイムアウト','例外','例外処理','エラーコード','戻り値','引数','関数','メソッド','クラス','オブジェクト','インスタンス','インターフェース','インタフェース','API','ライブラリ','モジュール','コンポーネント','変数','定数','構造体','列挙型','ポインタ','ポインター','配列','リスト','ハッシュテーブル','データ構造','アルゴリズム','ステートマシン','状態遷移','状態遷移表','状態遷移図','マッピング','再構築','シリアライズ','デシリアライズ','コンパイラ','リンカ','デバッガ','スタック','ヒープ','メモリマップ','スタックオーバーフロー','バッファオーバーフロー','ログ','ログファイル','実行ログ','トレース','ブレークポイント','ソースコード','ヘッダファイル','オブジェクトファイル','実行ファイル','ビルド','テストケース','単体試験','結合試験','回帰試験','プロトコル','ネットワーク','ソケット','サーバ','クライアント','データベース','ファイルシステム','チェックポイント','ハンドシェイク',
  'voltage','current','resistance','capacitance','impedance','circuit','oscillator','clock','pulse','frequency','amplitude','phase','signal','filter','sensor','actuator','relay','connector','transistor','diode','capacitor','inductor','microcontroller','processor','memory','register','buffer','cache','bus','address','interrupt','interrupt handler','timer','counter','watchdog','packet','frame','header','payload','protocol','channel','firmware','software','driver','kernel','scheduler','task','thread','process','semaphore','mutex','deadlock','queue','callback','handler','timeout','exception','function','method','class','object','interface','module','pointer','array','algorithm','state machine','state transition','compiler','linker','debugger','stack','heap','socket','database','file system','source code','test case','checkpoint','handshake','checksum'
@@ -313,8 +314,21 @@ const domainPattern=new RegExp(domainNormalized.map(s=>{
  let esc=s.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&');
  return (/^[a-z0-9_]/.test(s)?'(?<![a-z0-9_])':'')+esc+(/[a-z0-9_]$/.test(s)?'(?![a-z0-9_])':'')
 }).join('|'),'g');
+// Keep named identifiers and literal phrases intact, including punctuation.
+// Width folding is limited to ASCII and half-width kana.
+function csvNorm(s){return norm(String(s).replace(/[｡-ﾟ]+/g,x=>x.normalize('NFKC')))}
+const namedTechnical=/(?:識別語|識別子|関数名|変数名|定数名|レジスタ名|信号名|メッセージ名|コマンド名|イベント名|タスク名|エラーコード|キーワード|\b(?:identifier|signal name|function name|keyword)\b)\s*(?:は|を|が|[:：=]|is)?\s*[「『“"‘'`]([^」』”"’'`\r\n]{2,96})[」』”"’'`]/gi;
+function programmingNames(text){
+ const tokens=[];
+ for(const [word] of text.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)){
+  if(word.length<3||word.length>128||word.startsWith('__'))continue;
+  if(/[a-zA-Z0-9]_[a-zA-Z0-9]/.test(word)||/[a-z][A-Z]/.test(word)||/^[A-Z]{2,}[0-9]/.test(word))tokens.push(word);
+ }
+ return tokens;
+}
 function technicalNouns(text){
  let value=String(text).replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)),normalized=value.toLowerCase(),found=new Map,prior=null;
+ for(const word of programmingNames(value))found.set(norm(word),word);
  for(let m of normalized.matchAll(domainPattern)){
   let start=m.index,end=start+m[0].length;
   // Adjacent Japanese technical nouns form one compound; don't join English tokens.
@@ -328,9 +342,24 @@ function bodyLineLimit(value=5){let n=Number(value);return value===''||!Number.i
 
 async function collectSpecialistTerms(blob,file,ziplib,check=()=>{},bodyLines=5,onRecord=null){
  let {plan,headings,captionRows,id}=await scanDocumentPlan(blob,file,ziplib,'V',check,true),pending=new Map,ready=new Set,records=[],results=new Map,titles=0,next=0;
- function add(record,label){let terms=specialistTerms(label||'');record.terms=terms.map(t=>t.term);if(label)titles++;for(let v of terms){let k=norm(v.term),old=results.get(k);if(old){old.count++;old.rank=Math.min(old.rank,v.rank)}else results.set(k,{...v,count:1})}return record}
+ // Retain only explicitly named terms until related captions are emitted.
+ const declared=new Map;
+ function add(record,label){
+  if(label)titles++;
+  record.terms=specialistTerms(label||'').map(t=>t.term);
+  return record;
+ }
  function init(i){let rec=pending.get(i);if(!rec){let e=plan[i];rec=add({file,kind:e.origin==='wholeDocOrigin'||e.origin==='unreadableOrigin'?'document':'heading',number:e.num,name:e.name,refNumber:'',refName:'',page:e.tocPage||''},e.name||'');pending.set(i,rec)}return rec}
- async function emit(rec){check();if(onRecord)await onRecord(rec);else records.push(rec)}
+ async function emit(rec){
+  check();
+  const unique=new Map;
+  for(const term of rec.terms){const k=csvNorm(term);if(k&&!unique.has(k))unique.set(k,term)}
+  rec.terms=[...unique.values()];
+  for(const [k,term] of unique){
+   const existing=results.get(k);
+   if(existing)existing.count++;else results.set(k,{term,rank:declared.has(k)?0:2,count:1});
+  }
+  if(onRecord)await onRecord(rec);else records.push(rec)}
  async function flush(){while(ready.has(next)){let rec=init(next);await emit(rec);ready.delete(next);pending.delete(next);next++}}
  let limit=bodyLineLimit(bodyLines),byBody=new Map;
  for(let [i,e] of plan.entries()){if(limit&&e.bodyDoc&&e.origin!=='wholeDocOrigin'&&e.origin!=='unreadableOrigin'){let arr=byBody.get(e.bodyDoc)||[];arr.push(i);byBody.set(e.bodyDoc,arr)}else ready.add(i)}
@@ -344,7 +373,19 @@ async function collectSpecialistTerms(blob,file,ziplib,check=()=>{},bodyLines=5,
    if(headings.has(b.ordinal)){if(indices.length)await finish();indices=byBody.get(id(b))||[];used=0;continue}
    if(!indices.length||used>=limit)continue;
    let lines=b.type==='table'?[b.cells.map(c=>c.text).join(' ')]:String(b.bodyRaw??b.raw??b.text??'').split(/\r\n?|\n|\x0b/);
-   for(let line of lines){if(!line.trim()||used>=limit)continue;used++;if(!caption(line.trim()))for(let term of technicalNouns(line)){let k=norm(term);for(let i of indices){let rec=init(i);if(rec.terms.some(t=>norm(t)===k))continue;rec.terms.push(term);let old=results.get(k);if(old){old.count++;old.rank=Math.min(old.rank,4)}else results.set(k,{term,rank:4,count:1})}}}
+   for(let line of lines){if(!line.trim()||used>=limit)continue;used++;if(caption(line.trim()))continue;
+    const names=[];
+    const rest=line.replace(namedTechnical,(match,term)=>{
+     term=term.trim();
+     if(term.length<2||/^[=+@-]/.test(term))return match;
+     names.push(term);declared.set(csvNorm(term),term);return ' ';
+    });
+    const terms=[...names,...technicalNouns(rest)];
+    for(const i of indices){
+     const rec=init(i);
+     for(const term of terms)if(!rec.terms.includes(term))rec.terms.push(term);
+    }
+   }
    if(used>=limit)await finish();
   }
   if(indices.length)await finish();
@@ -353,7 +394,13 @@ async function collectSpecialistTerms(blob,file,ziplib,check=()=>{},bodyLines=5,
  for(let i=next;i<plan.length;i++)ready.add(i);await flush();
  // Figures/tables are emitted after TOC rows, in body order.
  let h=[...headings.entries()].sort((a,b)=>a[0]-b[0]),hi=0,head=null,seen=new Set;
- for(let c of captionRows){while(hi<h.length&&h[hi][0]<=c.ordinal)head=h[hi++][1];let k=[c.kind,c.num,norm(c.name),head?.num||'',head?.name||''].join('\x1f');if(seen.has(k))continue;seen.add(k);await emit(add({file,kind:c.kind,number:head?.num||'',name:head?.name||'',refNumber:c.num,refName:c.name,page:''},c.name))}
+ for(let c of captionRows){while(hi<h.length&&h[hi][0]<=c.ordinal)head=h[hi++][1];let k=[c.kind,c.num,norm(c.name),head?.num||'',head?.name||''].join('\x1f');if(seen.has(k))continue;seen.add(k);const rec=add({file,kind:c.kind,number:head?.num||'',name:head?.name||'',refNumber:c.num,refName:c.name,page:''},c.name);
+  const label=csvNorm(c.name),names=[];
+  for(const [key,term] of declared)if(contains(label,key))names.push(term);
+  // A caption must contain the named term itself. Do not infer by proximity.
+  if(names.length)rec.terms=names;
+  await emit(rec);
+ }
  return {titles,terms:[...results.values()],records}
 }
 const vocabHeaders={ja:['設計書','区分','見出し番号','見出し','図表番号','図表名','目次記載ページ','照合キーワード'],en:['Design document','Record type','Heading no.','Heading','Figure/table no.','Figure/table title','TOC page','Matching keywords']};
@@ -459,5 +506,5 @@ function createChapterMapper(sourceNames,keywords=[],rules=new Map,evidenceLimit
 }
 function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new Map,options=null){let mapper=createChapterMapper(sourceNames,keywords,rules,Infinity,options);for(let s of sources)mapper.addSource(s);for(let file of docNames)mapper.mapDocument(file,index.filter(d=>d.file===file));return mapper.finish()}
 
-const api={vocabHeaders,vocabKinds,vocabularyCsvHeader,vocabularyCsvRow,vocabularyCsv,parseVocabularyCsv,parseCsv,csvString,collectSpecialistTerms,specialistTerms,technicalNouns,bodyLineLimit,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
+const api={csvNorm,vocabHeaders,vocabKinds,vocabularyCsvHeader,vocabularyCsvRow,vocabularyCsv,parseVocabularyCsv,parseCsv,csvString,collectSpecialistTerms,specialistTerms,technicalNouns,bodyLineLimit,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
 })(globalThis);

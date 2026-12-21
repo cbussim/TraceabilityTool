@@ -1,5 +1,5 @@
 {
-  "version": "0.4.11",
+  "version": "0.4.16",
   "nativeBrowser": false,
   "environment": "Node.js v24.24.0 production handlers in simulated DOM",
   "cases": [
@@ -128,7 +128,7 @@
       "result": "PASS"
     },
     {
-      "test": "standard 400 TOC headings plus 440 figure/table records: source-only CSV path with explicitly reviewed file-name terms maps every record; 20 sources; no design reload",
+      "test": "standard 400 TOC headings plus 440 figure/table records: source-only CSV path with unedited generated CSV maps every record; 20 sources; no design reload",
       "result": "PASS"
     }
   ],

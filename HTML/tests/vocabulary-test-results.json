@@ -1,11 +1,15 @@
 {
-  "version": "0.4.15",
+  "version": "0.4.16",
   "environment": "Node.js v24.24.0; production handlers in simulated DOM; native Chromium unavailable",
   "nativeBrowser": false,
   "windowsNativePicker": false,
   "cases": [
     {
       "name": "default 5 logical lines; numbered bullets; hard breaks; next heading boundary; technical nouns; TOC pages; A/B columns",
+      "status": "PASS"
+    },
+    {
+      "name": "saved file handle reopens the exact CSV without a second file picker",
       "status": "PASS"
     },
     {
@@ -49,13 +53,13 @@
       "expectedReadErrors": 0,
       "actualReadErrors": [],
       "rows": 840,
-      "uniqueTerms": 452,
-      "rowsWithCandidates": 262,
-      "links": 318,
-      "extractMs": 1509,
-      "matchMs": 144,
-      "status": "保存完了 TraceabilityInput.csv / CSV行数 840 / 候補キーワード 452 / 対象の見出し・図表名 840",
-      "maxRSSKiB": 147128
+      "uniqueTerms": 100,
+      "rowsWithCandidates": 840,
+      "links": 840,
+      "extractMs": 1039,
+      "matchMs": 134,
+      "status": "保存完了 TraceabilityInput.csv / CSV行数 840 / 候補キーワード 97 / 対象の見出し・図表名 840",
+      "maxRSSKiB": 166828
     },
     {
       "name": "Extended-v1.0",
@@ -67,16 +71,16 @@
         "ERROR TERM Extended-v1.0/10_ReadErrors/design/Invalid_DO_NOT_OPEN.docx: ZIP directory not found"
       ],
       "rows": 69,
-      "uniqueTerms": 34,
-      "rowsWithCandidates": 3,
-      "links": 3,
-      "extractMs": 679,
-      "matchMs": 51,
-      "status": "保存完了 TraceabilityInput.csv / CSV行数 69 / 候補キーワード 34 / 対象の見出し・図表名 67 / エラーあり（ログを確認） 2",
-      "maxRSSKiB": 167996
+      "uniqueTerms": 37,
+      "rowsWithCandidates": 4,
+      "links": 4,
+      "extractMs": 479,
+      "matchMs": 50,
+      "status": "保存完了 TraceabilityInput.csv / CSV行数 69 / 候補キーワード 37 / 対象の見出し・図表名 67 / エラーあり（ログを確認） 2",
+      "maxRSSKiB": 171728
     }
   ],
-  "total": 9,
+  "total": 10,
   "failed": 0,
-  "maxRSSKiB": 167996
+  "maxRSSKiB": 171728
 }

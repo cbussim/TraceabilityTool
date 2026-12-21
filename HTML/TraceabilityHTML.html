@@ -48,14 +48,14 @@ mark{color:inherit;background:linear-gradient(transparent 14%,#ffe454 14%,#ffe45
 .tablewrap tbody tr.current-trace td:first-child{box-shadow:inset 4px 0 #185f9a}
 </style></head>
 <body>
-<header><div><h1>Traceability Tool <small>HTML v0.4.15</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
+<header><div><h1>Traceability Tool <small>HTML v0.4.16</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
 <main>
 <section class="panel" id="inputPanel"><div class="head"><h2 data-t="input"></h2><span class="muted" data-t="offline"></span></div>
 <div class="inputs">
  <div class="inputbox"><h3 data-t="source"></h3><div class="input-actions"><button id="sourceFilesButton" type="button" data-t="selectFiles"></button><button id="sourceFolderButton" type="button" data-t="selectFolder"></button><button id="sourceCompatButton" type="button" data-t="selectCompatFolder"></button></div><input type="file" id="sourceFiles" multiple accept=".c,.h,.cpp,.hpp,.cs" hidden><input type="file" id="sourceCompatFolder" webkitdirectory multiple hidden><div id="sourceSelected" class="files"></div></div>
  <div class="inputbox"><h3 data-t="design"></h3><div class="input-actions"><button id="docFilesButton" type="button" data-t="selectFiles"></button><button id="docFolderButton" type="button" data-t="selectFolder"></button><button id="docCompatButton" type="button" data-t="selectCompatFolder"></button></div><input type="file" id="docFiles" multiple accept=".doc,.docx" hidden><input type="file" id="docCompatFolder" webkitdirectory multiple hidden><div id="docSelected" class="files"></div></div>
 </div>
-<div style="margin-top:12px"><div class="controls"><label for="bodyLineCount" data-t="bodyLineCount"></label><input id="bodyLineCount" type="number" min="0" max="100" step="1" value="5" style="width:5em"><button id="extractSpecialist" type="button" data-t="extractSpecialist" disabled></button><span id="specialistStatus" class="muted" aria-live="polite"></span></div><p class="muted" data-t="csvHelp"></p><div class="controls"><button id="csvInputButton" data-t="csvInput"></button><input type="file" id="csvInputFile" accept=".csv,text/csv" hidden><span id="csvStatus" class="muted"></span><button id="csvRun" class="primary" data-t="csvRun" disabled></button></div><div id="resultSaveStatus" role="status" aria-live="polite"></div><p class="muted" data-t="csvResumeHelp"></p><details style="margin-top:8px"><summary data-t="specialistLabel"></summary><label for="specialistInput" data-t="specialistLabel"></label><textarea id="specialistInput" rows="4" spellcheck="false"></textarea><label><input type="checkbox" id="specialistApproved"> <span data-t="specialistApprove"></span></label><p class="muted" data-t="specialistHelp"></p></details></div><details style="margin-top:12px"><summary data-t="analysisSettings"></summary><div class="controls"><label><input type="checkbox" id="analysisFiles" checked> <span data-t="analysisFiles"></span></label><label><input type="checkbox" id="analysisIdentifiers" checked> <span data-t="analysisIdentifiers"></span></label><label><input type="checkbox" id="analysisComments" checked> <span data-t="analysisComments"></span></label><label><input type="checkbox" id="analysisCaptions" checked> <span data-t="analysisCaptions"></span></label><label><input type="checkbox" id="analysisLiterals" checked> <span data-t="analysisLiterals"></span></label></div><p class="muted" data-t="analysisHelp"></p></details><p id="folderNotice" class="muted" role="status" aria-live="polite" hidden></p><div class="controls"><button id="runBatch" data-t="runBatch" disabled></button><button id="cancel" data-t="cancel" disabled></button><button id="clear" data-t="clear"></button><span class="muted" data-t="inputHelp"></span></div>
+<div style="margin-top:12px"><div class="controls"><label for="bodyLineCount" data-t="bodyLineCount"></label><input id="bodyLineCount" type="number" min="0" max="100" step="1" value="5" style="width:5em"><button id="extractSpecialist" type="button" data-t="extractSpecialist" disabled></button><span id="specialistStatus" class="muted" aria-live="polite"></span></div><p class="muted" data-t="csvHelp"></p><div class="controls"><button id="useSavedCsv" type="button" data-t="useSavedCsv" hidden></button><button id="csvInputButton" data-t="csvInput"></button><input type="file" id="csvInputFile" accept=".csv,text/csv" hidden><span id="csvStatus" class="muted"></span><button id="csvRun" class="primary" data-t="csvRun" disabled></button></div><div id="resultSaveStatus" role="status" aria-live="polite"></div><p class="muted" data-t="csvResumeHelp"></p><details style="margin-top:8px"><summary data-t="specialistLabel"></summary><label for="specialistInput" data-t="specialistLabel"></label><textarea id="specialistInput" rows="4" spellcheck="false"></textarea><label><input type="checkbox" id="specialistApproved"> <span data-t="specialistApprove"></span></label><p class="muted" data-t="specialistHelp"></p></details></div><details style="margin-top:12px"><summary data-t="analysisSettings"></summary><div class="controls"><label><input type="checkbox" id="analysisFiles" checked> <span data-t="analysisFiles"></span></label><label><input type="checkbox" id="analysisIdentifiers" checked> <span data-t="analysisIdentifiers"></span></label><label><input type="checkbox" id="analysisComments" checked> <span data-t="analysisComments"></span></label><label><input type="checkbox" id="analysisCaptions" checked> <span data-t="analysisCaptions"></span></label><label><input type="checkbox" id="analysisLiterals" checked> <span data-t="analysisLiterals"></span></label></div><p class="muted" data-t="analysisHelp"></p></details><p id="folderNotice" class="muted" role="status" aria-live="polite" hidden></p><div class="controls"><button id="runBatch" data-t="runBatch" disabled></button><button id="cancel" data-t="cancel" disabled></button><button id="clear" data-t="clear"></button><span class="muted" data-t="inputHelp"></span></div>
 <details style="margin-top:12px"><summary data-t="manualMode"></summary><div id="keywordEditor"><label for="keywordInput" data-t="editKeywords"></label><p class="muted" data-t="editHelp"></p><textarea id="keywordInput" rows="5" spellcheck="false" aria-describedby="keywordStatus"></textarea><div class="controls"><button id="run" data-t="run" disabled></button><button id="searchKeywords" type="button" class="primary" data-t="reSearch" disabled></button><button id="discardKeywords" type="button" data-t="discardKeywords" disabled></button><button id="restoreKeywords" type="button" data-t="restoreKeywords" disabled></button></div><p id="keywordStatus" class="muted" aria-live="polite"></p><p class="muted" data-t="keywordReview"></p></div></details>
 <details style="margin-top:12px"><summary data-t="dictionary"></summary><textarea id="dict" spellcheck="false" aria-label="Dictionary TSV"></textarea></details>
 </section>
@@ -432,6 +432,7 @@ function specialistTerms(label){
 // Offline domain noun recognition, longest matching technical noun/compound.
 // This is a curated lexicon, not a general morphological/POS analyzer.
 const domainNouns = [
+ '航跡情報','航跡番号','目標情報','受信識別子','受信時刻','到着時刻','シーケンス番号','制御レジスタ','データバッファ','受信バッファ','送信バッファ','バッファ上限','チャネル上限','受信タイムアウト','送信タイムアウト','受信割込み','送信割込み',
  '電圧','電流','抵抗','容量','静電容量','インダクタンス','インピーダンス','導通','絶縁','接地','電源','電源電圧','電源回路','直流','交流','周波数','波形','振幅','位相','ノイズ','雑音','信号','信号処理','デジタル信号','アナログ信号','クロック','クロック信号','発振器','発振回路','パルス','パルス幅','立上り','立ち上がり','立下り','立ち下がり','デューティ比','論理回路','論理ゲート','フリップフロップ','トランジスタ','ダイオード','コンデンサ','コンデンサー','コイル','半導体','集積回路','増幅器','フィルタ','フィルター','変調','復調','アンテナ','受信機','送信機','受信回路','送信回路','センサ','センサー','アクチュエータ','モータ','モーター','リレー','スイッチ','基板','プリント基板','コネクタ','コネクター','端子','配線','ケーブル','電流検出','電圧監視','電流センサ','電圧センサ','熱電対','温度センサ','マイクロコントローラ','マイコン','プロセッサ','メモリ','メモリー','レジスタ','レジスター','バッファ','バッファー','キャッシュ','バス','バス占有','バスサイクル','データバス','アドレスバス','割込み','割り込み','割込みハンドラ','割込み優先度','タイマ','タイマー','カウンタ','カウンター','ウォッチドッグ','アドレス','ビット','バイト','ワード','ビット割付','ビットマスク','チェックサム','通信プロトコル','通信','通信処理','パケット','フレーム','ヘッダ','ペイロード','受信チャネル','送信チャネル','チャネル','チャンネル','モノパルス','モードS','レーダ','レーダー','トリガ','トリガー','変換器','A/D変換','D/A変換','ADC','DAC','GPIO','IRQ','DMA','PWM','UART','SPI','I2C','I²C','CAN','LIN','RS-232','RS-485','USB','Ethernet','TCP/IP','UDP','TCP','IPアドレス','MACアドレス','FIFO','LIFO','FPGA','ASIC','CPU','MPU','MCU','RAM','ROM','SRAM','SDRAM','MRAM','DRAM','EEPROM','PLC','RTOS','FreeRTOS','ATCRBS','SSR','Mode-S','RXTRACK',
  'ソフトウェア','ファームウェア','ドライバ','ドライバー','デバイスドライバ','カーネル','スケジューラ','タスク','スレッド','プロセス','セマフォ','ミューテックス','排他制御','デッドロック','キュー','メッセージキュー','コールバック','ハンドラ','イベント','イベント通知','タイムアウト','例外','例外処理','エラーコード','戻り値','引数','関数','メソッド','クラス','オブジェクト','インスタンス','インターフェース','インタフェース','API','ライブラリ','モジュール','コンポーネント','変数','定数','構造体','列挙型','ポインタ','ポインター','配列','リスト','ハッシュテーブル','データ構造','アルゴリズム','ステートマシン','状態遷移','状態遷移表','状態遷移図','マッピング','再構築','シリアライズ','デシリアライズ','コンパイラ','リンカ','デバッガ','スタック','ヒープ','メモリマップ','スタックオーバーフロー','バッファオーバーフロー','ログ','ログファイル','実行ログ','トレース','ブレークポイント','ソースコード','ヘッダファイル','オブジェクトファイル','実行ファイル','ビルド','テストケース','単体試験','結合試験','回帰試験','プロトコル','ネットワーク','ソケット','サーバ','クライアント','データベース','ファイルシステム','チェックポイント','ハンドシェイク',
  'voltage','current','resistance','capacitance','impedance','circuit','oscillator','clock','pulse','frequency','amplitude','phase','signal','filter','sensor','actuator','relay','connector','transistor','diode','capacitor','inductor','microcontroller','processor','memory','register','buffer','cache','bus','address','interrupt','interrupt handler','timer','counter','watchdog','packet','frame','header','payload','protocol','channel','firmware','software','driver','kernel','scheduler','task','thread','process','semaphore','mutex','deadlock','queue','callback','handler','timeout','exception','function','method','class','object','interface','module','pointer','array','algorithm','state machine','state transition','compiler','linker','debugger','stack','heap','socket','database','file system','source code','test case','checkpoint','handshake','checksum'
@@ -441,8 +442,21 @@ const domainPattern=new RegExp(domainNormalized.map(s=>{
  let esc=s.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&');
  return (/^[a-z0-9_]/.test(s)?'(?<![a-z0-9_])':'')+esc+(/[a-z0-9_]$/.test(s)?'(?![a-z0-9_])':'')
 }).join('|'),'g');
+// Keep named identifiers and literal phrases intact, including punctuation.
+// Width folding is limited to ASCII and half-width kana.
+function csvNorm(s){return norm(String(s).replace(/[｡-ﾟ]+/g,x=>x.normalize('NFKC')))}
+const namedTechnical=/(?:識別語|識別子|関数名|変数名|定数名|レジスタ名|信号名|メッセージ名|コマンド名|イベント名|タスク名|エラーコード|キーワード|\b(?:identifier|signal name|function name|keyword)\b)\s*(?:は|を|が|[:：=]|is)?\s*[「『“"‘'`]([^」』”"’'`\r\n]{2,96})[」』”"’'`]/gi;
+function programmingNames(text){
+ const tokens=[];
+ for(const [word] of text.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)){
+  if(word.length<3||word.length>128||word.startsWith('__'))continue;
+  if(/[a-zA-Z0-9]_[a-zA-Z0-9]/.test(word)||/[a-z][A-Z]/.test(word)||/^[A-Z]{2,}[0-9]/.test(word))tokens.push(word);
+ }
+ return tokens;
+}
 function technicalNouns(text){
  let value=String(text).replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)),normalized=value.toLowerCase(),found=new Map,prior=null;
+ for(const word of programmingNames(value))found.set(norm(word),word);
  for(let m of normalized.matchAll(domainPattern)){
   let start=m.index,end=start+m[0].length;
   // Adjacent Japanese technical nouns form one compound; don't join English tokens.
@@ -456,9 +470,24 @@ function bodyLineLimit(value=5){let n=Number(value);return value===''||!Number.i
 
 async function collectSpecialistTerms(blob,file,ziplib,check=()=>{},bodyLines=5,onRecord=null){
  let {plan,headings,captionRows,id}=await scanDocumentPlan(blob,file,ziplib,'V',check,true),pending=new Map,ready=new Set,records=[],results=new Map,titles=0,next=0;
- function add(record,label){let terms=specialistTerms(label||'');record.terms=terms.map(t=>t.term);if(label)titles++;for(let v of terms){let k=norm(v.term),old=results.get(k);if(old){old.count++;old.rank=Math.min(old.rank,v.rank)}else results.set(k,{...v,count:1})}return record}
+ // Retain only explicitly named terms until related captions are emitted.
+ const declared=new Map;
+ function add(record,label){
+  if(label)titles++;
+  record.terms=specialistTerms(label||'').map(t=>t.term);
+  return record;
+ }
  function init(i){let rec=pending.get(i);if(!rec){let e=plan[i];rec=add({file,kind:e.origin==='wholeDocOrigin'||e.origin==='unreadableOrigin'?'document':'heading',number:e.num,name:e.name,refNumber:'',refName:'',page:e.tocPage||''},e.name||'');pending.set(i,rec)}return rec}
- async function emit(rec){check();if(onRecord)await onRecord(rec);else records.push(rec)}
+ async function emit(rec){
+  check();
+  const unique=new Map;
+  for(const term of rec.terms){const k=csvNorm(term);if(k&&!unique.has(k))unique.set(k,term)}
+  rec.terms=[...unique.values()];
+  for(const [k,term] of unique){
+   const existing=results.get(k);
+   if(existing)existing.count++;else results.set(k,{term,rank:declared.has(k)?0:2,count:1});
+  }
+  if(onRecord)await onRecord(rec);else records.push(rec)}
  async function flush(){while(ready.has(next)){let rec=init(next);await emit(rec);ready.delete(next);pending.delete(next);next++}}
  let limit=bodyLineLimit(bodyLines),byBody=new Map;
  for(let [i,e] of plan.entries()){if(limit&&e.bodyDoc&&e.origin!=='wholeDocOrigin'&&e.origin!=='unreadableOrigin'){let arr=byBody.get(e.bodyDoc)||[];arr.push(i);byBody.set(e.bodyDoc,arr)}else ready.add(i)}
@@ -472,7 +501,19 @@ async function collectSpecialistTerms(blob,file,ziplib,check=()=>{},bodyLines=5,
    if(headings.has(b.ordinal)){if(indices.length)await finish();indices=byBody.get(id(b))||[];used=0;continue}
    if(!indices.length||used>=limit)continue;
    let lines=b.type==='table'?[b.cells.map(c=>c.text).join(' ')]:String(b.bodyRaw??b.raw??b.text??'').split(/\r\n?|\n|\x0b/);
-   for(let line of lines){if(!line.trim()||used>=limit)continue;used++;if(!caption(line.trim()))for(let term of technicalNouns(line)){let k=norm(term);for(let i of indices){let rec=init(i);if(rec.terms.some(t=>norm(t)===k))continue;rec.terms.push(term);let old=results.get(k);if(old){old.count++;old.rank=Math.min(old.rank,4)}else results.set(k,{term,rank:4,count:1})}}}
+   for(let line of lines){if(!line.trim()||used>=limit)continue;used++;if(caption(line.trim()))continue;
+    const names=[];
+    const rest=line.replace(namedTechnical,(match,term)=>{
+     term=term.trim();
+     if(term.length<2||/^[=+@-]/.test(term))return match;
+     names.push(term);declared.set(csvNorm(term),term);return ' ';
+    });
+    const terms=[...names,...technicalNouns(rest)];
+    for(const i of indices){
+     const rec=init(i);
+     for(const term of terms)if(!rec.terms.includes(term))rec.terms.push(term);
+    }
+   }
    if(used>=limit)await finish();
   }
   if(indices.length)await finish();
@@ -481,7 +522,13 @@ async function collectSpecialistTerms(blob,file,ziplib,check=()=>{},bodyLines=5,
  for(let i=next;i<plan.length;i++)ready.add(i);await flush();
  // Figures/tables are emitted after TOC rows, in body order.
  let h=[...headings.entries()].sort((a,b)=>a[0]-b[0]),hi=0,head=null,seen=new Set;
- for(let c of captionRows){while(hi<h.length&&h[hi][0]<=c.ordinal)head=h[hi++][1];let k=[c.kind,c.num,norm(c.name),head?.num||'',head?.name||''].join('\x1f');if(seen.has(k))continue;seen.add(k);await emit(add({file,kind:c.kind,number:head?.num||'',name:head?.name||'',refNumber:c.num,refName:c.name,page:''},c.name))}
+ for(let c of captionRows){while(hi<h.length&&h[hi][0]<=c.ordinal)head=h[hi++][1];let k=[c.kind,c.num,norm(c.name),head?.num||'',head?.name||''].join('\x1f');if(seen.has(k))continue;seen.add(k);const rec=add({file,kind:c.kind,number:head?.num||'',name:head?.name||'',refNumber:c.num,refName:c.name,page:''},c.name);
+  const label=csvNorm(c.name),names=[];
+  for(const [key,term] of declared)if(contains(label,key))names.push(term);
+  // A caption must contain the named term itself. Do not infer by proximity.
+  if(names.length)rec.terms=names;
+  await emit(rec);
+ }
  return {titles,terms:[...results.values()],records}
 }
 const vocabHeaders={ja:['設計書','区分','見出し番号','見出し','図表番号','図表名','目次記載ページ','照合キーワード'],en:['Design document','Record type','Heading no.','Heading','Figure/table no.','Figure/table title','TOC page','Matching keywords']};
@@ -587,7 +634,7 @@ function createChapterMapper(sourceNames,keywords=[],rules=new Map,evidenceLimit
 }
 function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new Map,options=null){let mapper=createChapterMapper(sourceNames,keywords,rules,Infinity,options);for(let s of sources)mapper.addSource(s);for(let file of docNames)mapper.mapDocument(file,index.filter(d=>d.file===file));return mapper.finish()}
 
-const api={vocabHeaders,vocabKinds,vocabularyCsvHeader,vocabularyCsvRow,vocabularyCsv,parseVocabularyCsv,parseCsv,csvString,collectSpecialistTerms,specialistTerms,technicalNouns,bodyLineLimit,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
+const api={csvNorm,vocabHeaders,vocabKinds,vocabularyCsvHeader,vocabularyCsvRow,vocabularyCsv,parseVocabularyCsv,parseCsv,csvString,collectSpecialistTerms,specialistTerms,technicalNouns,bodyLineLimit,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
 })(globalThis);
 </script>
 <script>/* Minimal XLSX writer: inline strings, numeric score, autofilter, frozen first row. */
@@ -680,6 +727,13 @@ Object.assign(L.ja,{extractSpecialist:'照合用CSVを作成',specialistStage:'�
 Object.assign(L.en,{extractSpecialist:'Create matching CSV',specialistStage:'Creating matching CSV',csvLoaded:'Reviewed matching CSV',csvReadFailed:'Could not read matching CSV',specialistCount:'Candidate keywords',specialistDone:'Matching CSV created and saved',csvInput:'Select reviewed matching CSV',csvTerms:'Matching keywords',specialistLabel:'Chapter mapping candidates (not used by CSV matching)',csvHelp:'1. Create matching CSV and select the destination; rows are written as completed. 2. Review/edit matching keywords in column I. 3. Select reviewed CSV and source files, then match. Body lines default to 5. Column A is display; B is full file name. One keyword per line in each cell.',csvSaved:'Saved',csvPartial:'Stopped: partial CSV saved',csvSaveCancelled:'Save destination selection cancelled',csvSaveUnsupported:'This browser does not support incremental file saving. Use Edge or Chrome.',csvSaveFailed:'CSV creation/save failed',csvSaving:'CSV rows written'});
 Object.assign(L.ja,{csvRun:'CSVでプログラム照合・結果を保存',csvWriting:'書き込み中',docOutputs:'設計書別CSV',resultCount:'対象行',matchedRows:'一致した行',pairs:'一致した組み合わせ',csvResumeHelp:'画面は長いセルを省略表示します。選んだフォルダー直下に Matches.csv（一致ごとに書き込み）と設計書別CSVを保存します。同名ファイルには連番を付けます。設計書別CSVではA列に先頭行のみ、B列に全行の設計書名を記載します。中断時はHTML保存で再開できます。'});
 Object.assign(L.en,{csvRun:'Match CSV and save results',csvWriting:'Writing',docOutputs:'Document CSVs',resultCount:'Input rows',matchedRows:'Matched rows',pairs:'Matches',csvResumeHelp:'Long cells are abbreviated on screen. Each match is written to Matches.csv, followed by one CSV per document directly in your selected folder. Duplicate names are numbered. Document CSVs show the design path once in column A and on every row in B. Save HTML to resume a stopped run.'});
+Object.assign(L.ja,{useSavedCsv:'作成したCSVを読み込む',csvLoaded:'読み込んだ照合用CSV',csvInput:'照合用CSVを指定',csvHelp:'① 照合用CSVを作成して保存 → ②「作成したCSVを読み込む」→ ③「CSVでプログラム照合・結果を保存」。必要に応じて②の前にI列を編集し、1セル内に1行1語で保存してください。別のCSVは「照合用CSVを指定」で選択できます。'});
+Object.assign(L.en,{useSavedCsv:'Load the CSV just saved',csvLoaded:'Loaded matching CSV',csvInput:'Select matching CSV',csvHelp:'1. Create and save a matching CSV. 2. Load the CSV just saved. 3. Match and save results. Optionally edit column I before loading, one term per line within the cell. Use Select matching CSV to choose another file.'});
+let savedCsvHandle=null,loadedFromSaved=false;
+function invalidateSavedCSV(){
+ savedCsvHandle=null;
+ if(loadedFromSaved){csvRecords=[];loadedFromSaved=false;$('csvStatus').textContent=''}
+}
 let csvRecords=[],exportDocMap=null,exportDocLang='',exportDocNames=[];
 const analysisFields={files:'analysisFiles',identifiers:'analysisIdentifiers',comments:'analysisComments',captions:'analysisCaptions',literals:'analysisLiterals'};
 function analysisOptions(){return Object.fromEntries(Object.entries(analysisFields).map(([k,id])=>[k,$(id).checked!==false]))}
@@ -743,12 +797,12 @@ function renderStats(){let a=[['files',state.sourceNames.length||sourceFiles.siz
  const out=diskResults.get(state),rows=state.chapterMap.chapters;
  a=[['files',state.sourceNames.length],['docs',state.docNames.length],['resultCount',rows.length],['matchedRows',out?.matched??rows.filter(c=>c.links.length).length],['pairs',out?.count??rows.reduce((n,c)=>n+c.links.length,0)]];
  }$('stats').replaceChildren(...a.map(([k,v])=>{let x=node('div',undefined,'stat');x.append(node('span',t(k),'muted'),node('div',fmt(v)));return x}))}
-function renderFiles(){for(let [m,el] of [[sourceFiles,'sourceSelected'],[docFiles,'docSelected']]){$(el).replaceChildren(node('strong',m.size?t('selectedFiles')+': '+fmt(m.size):t('noneSelected')),...[...m.keys()].map(n=>node('div',n)))} $('run').disabled=busy||selecting||!sourceFiles.size||!docFiles.size;$('runBatch').disabled=$('run').disabled;$('csvRun').disabled=busy||selecting||!sourceFiles.size||!csvRecords.length;$('csvInputButton').disabled=busy||selecting;$('extractSpecialist').disabled=busy||selecting||!docFiles.size;$('bodyLineCount').disabled=busy||selecting;$('specialistInput').disabled=busy||selecting;$('specialistApproved').disabled=busy||selecting;$('cancel').disabled=!busy;$('clear').disabled=busy||selecting;for(let id of ['sourceFiles','docFiles','sourceFilesButton','sourceFolderButton','docFilesButton','docFolderButton','sourceCompatButton','docCompatButton','sourceCompatFolder','docCompatFolder','dict',...Object.values(analysisFields)])$(id).disabled=busy||selecting}
+function renderFiles(){$('useSavedCsv').hidden=!savedCsvHandle;$('useSavedCsv').disabled=busy||selecting||!savedCsvHandle;for(let [m,el] of [[sourceFiles,'sourceSelected'],[docFiles,'docSelected']]){$(el).replaceChildren(node('strong',m.size?t('selectedFiles')+': '+fmt(m.size):t('noneSelected')),...[...m.keys()].map(n=>node('div',n)))} $('run').disabled=busy||selecting||!sourceFiles.size||!docFiles.size;$('runBatch').disabled=$('run').disabled;$('csvRun').disabled=busy||selecting||!sourceFiles.size||!csvRecords.length;$('csvInputButton').disabled=busy||selecting;$('extractSpecialist').disabled=busy||selecting||!docFiles.size;$('bodyLineCount').disabled=busy||selecting;$('specialistInput').disabled=busy||selecting;$('specialistApproved').disabled=busy||selecting;$('cancel').disabled=!busy;$('clear').disabled=busy||selecting;for(let id of ['sourceFiles','docFiles','sourceFilesButton','sourceFolderButton','docFilesButton','docFolderButton','sourceCompatButton','docCompatButton','sourceCompatFolder','docCompatFolder','dict',...Object.values(analysisFields)])$(id).disabled=busy||selecting}
 const sourceExt=/\.(c|h|cpp|hpp|cs)$/i,docExt=/\.docx?$/i;
 function renderFolderNotice(){let el=$('folderNotice');el.hidden=!folderNoticeKey;el.textContent=folderNoticeKey?t(folderNoticeKey)+(folderNoticeDetail?' · '+folderNoticeDetail:''):''}
 function folderNotice(key,detail=''){folderNoticeKey=key;folderNoticeDetail=detail;renderFolderNotice()}
 function acceptedFile(name,re){return re.test(name)&&!name.startsWith('~$')}
-function getFiles(e,m,re){if(m===docFiles){$('specialistApproved').checked=false;$('specialistStatus').textContent=''}for(let f of e.target.files){if(acceptedFile(f.name,re)&&!((f.webkitRelativePath||'').split('/').includes('.git')))m.set(f.webkitRelativePath||f.name,f)}folderNotice('');renderFiles();renderStats();e.target.value=''}
+function getFiles(e,m,re){if(m===docFiles){invalidateSavedCSV();$('specialistApproved').checked=false;$('specialistStatus').textContent=''}for(let f of e.target.files){if(acceptedFile(f.name,re)&&!((f.webkitRelativePath||'').split('/').includes('.git')))m.set(f.webkitRelativePath||f.name,f)}folderNotice('');renderFiles();renderStats();e.target.value=''}
 $('sourceFiles').addEventListener('change',e=>getFiles(e,sourceFiles,sourceExt));$('docFiles').addEventListener('change',e=>getFiles(e,docFiles,docExt));
 for(let id of ['sourceFiles','docFiles'])$(id+'Button').onclick=()=>$(id).click();
 // Explicit local-only compatibility picker.
@@ -768,7 +822,7 @@ function getCompatFiles(e,m,re){
  input.value='';
  if(!found.size){folderNotice('folderEmpty');return}
  for(const [name,file] of found)m.set(name,file);
- if(m===docFiles){$('specialistApproved').checked=false;$('specialistStatus').textContent=''}
+ if(m===docFiles){invalidateSavedCSV();$('specialistApproved').checked=false;$('specialistStatus').textContent=''}
  folderNotice('folderLoaded',String(found.size));renderFiles();renderStats();
 }
 $('sourceCompatFolder').addEventListener('change',e=>getCompatFiles(e,sourceFiles,sourceExt));
@@ -794,7 +848,7 @@ async function chooseFolder(m,re,id){
   const found=new Map;
   await readFolder(handle,handle.name,found,re);
   if(!found.size){folderNotice('folderEmpty',handle.name);return}
-  for(let [name,file] of found)m.set(name,file);if(m===docFiles){$('specialistApproved').checked=false;$('specialistStatus').textContent=''}
+  for(let [name,file] of found)m.set(name,file);if(m===docFiles){invalidateSavedCSV();$('specialistApproved').checked=false;$('specialistStatus').textContent=''}
   folderNotice('folderLoaded',handle.name+' / '+found.size);
  }catch(e){
   if(e?.name==='AbortError')folderNotice('');
@@ -815,7 +869,7 @@ async function run(){if(selecting||busy)return;if(state.batch)setTab('trace');le
  finally{clearInterval(timer);busy=false;state.logEntries=[...logs];state.finalStage=stage;state.progressN=progressN;renderFiles();syncMaps();selectInitial();renderStats();renderResults();renderPreview()}}
 // Reviewable candidate extraction: titles plus bounded domain nouns from body lines.
 // No extracted term is automatically approved.
-$('bodyLineCount').onchange=()=>{if(busy)return;$('bodyLineCount').value=String(core.bodyLineLimit($('bodyLineCount').value));$('specialistApproved').checked=false;$('specialistStatus').textContent='';renderFiles()};
+$('bodyLineCount').onchange=()=>{if(busy)return;invalidateSavedCSV();$('bodyLineCount').value=String(core.bodyLineLimit($('bodyLineCount').value));$('specialistApproved').checked=false;$('specialistStatus').textContent='';renderFiles()};
 $('specialistInput').oninput=()=>{$('specialistApproved').checked=false;$('specialistStatus').textContent=''};
 async function extractSpecialist(){
  if(busy||selecting||!docFiles.size)return;
@@ -827,13 +881,14 @@ async function extractSpecialist(){
  try{
   // The picker must run directly within the button's user activation.
   handle=await globalThis.showSaveFilePicker({id:'trace-matching-csv',suggestedName:'TraceabilityInput.csv',types:[{description:'CSV',accept:{'text/csv':['.csv']}}]});
-  if(cancelled)throw Error('__cancel__');writer=await handle.createWritable();await write(core.vocabularyCsvHeader(lang));start=performance.now();
+  if(cancelled)throw Error('__cancel__');invalidateSavedCSV();csvRecords=[];$('csvStatus').textContent='';writer=await handle.createWritable();await write(core.vocabularyCsvHeader(lang));start=performance.now();
   for(let [i,[name,file]] of files.entries()){
    check();updateStage('specialistStage',Math.floor(99*i/files.length),name);await tick();check();
    try{let result=await core.collectSpecialistTerms(file,name,zip,check,core.bodyLineLimit($('bodyLineCount').value),emit);titles+=result.titles;for(let v of result.terms){let k=core.norm(v.term),old=terms.get(k);if(old){old.count+=v.count;old.rank=Math.min(old.rank,v.rank)}else terms.set(k,v)}}
    catch(e){if(e.message==='__cancel__'||e.csvWriteFailure)throw e;errors++;await emit({file:name,kind:'document',number:'',name:'',refNumber:'',refName:'',page:'',terms:[]});log('ERROR TERM '+name+': '+e.message)}
   }
   check();await writer.close();writer=null;
+  if(!errors&&count&&typeof handle.getFile==='function')savedCsvHandle=handle;
   let list=[...terms.values()].sort((a,b)=>a.rank-b.rank||b.count-a.count||a.term.localeCompare(b.term));$('specialistInput').value=list.map(v=>v.term).join('\n');$('specialistApproved').checked=false;$('specialistStatus').textContent=t('csvSaved')+' '+handle.name+' / '+t('vocabularyCount')+' '+fmt(count)+' / '+t('specialistCount')+' '+fmt(list.length)+' / '+t('specialistTitles')+' '+fmt(titles)+(errors?' / '+t('errors')+' '+fmt(errors):'');elapsedMs=performance.now()-start;updateStage('specialistDone',100);log('CSV SAVED '+handle.name+' / '+count+' rows / '+errors+' errors');
  }catch(e){
   if(e.name==='AbortError'&&!handle){$('specialistStatus').textContent=t('csvSaveCancelled')}
@@ -844,7 +899,23 @@ async function extractSpecialist(){
 }
 $('extractSpecialist').onclick=extractSpecialist;
 $('csvInputButton').onclick=()=>$('csvInputFile').click();
-$('csvInputFile').addEventListener('change',async e=>{let f=e.target.files?.[0];if(!f||busy)return;try{let records=core.parseVocabularyCsv(core.decodeSource(await f.arrayBuffer()));if(!records.length)throw Error('No records');csvRecords=records;$('resultSaveStatus').textContent='';$('csvStatus').textContent=t('csvLoaded')+' '+f.name+' / '+fmt(records.length)+' '+t('vocabularyCount')}catch(err){csvRecords=[];$('csvStatus').textContent=t('csvReadFailed')+': '+err.message}finally{e.target.value='';renderFiles()}});
+async function loadMatchingCSV(read,fromSaved=false){
+ if(busy||selecting)return;
+ selecting=true;renderFiles();
+ try{
+  const f=await read(),records=core.parseVocabularyCsv(core.decodeSource(await f.arrayBuffer()));
+  if(!records.length)throw Error('No records');
+  csvRecords=records;loadedFromSaved=fromSaved;
+  $('resultSaveStatus').textContent='';
+  $('csvStatus').textContent=t('csvLoaded')+' '+f.name+' / '+fmt(records.length)+' '+t('vocabularyCount');
+ }catch(err){
+  csvRecords=[];loadedFromSaved=false;$('csvStatus').textContent=t('csvReadFailed')+' '+err.message;
+ }finally{selecting=false;renderFiles()}
+}
+$('csvInputFile').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;e.target.value='';await loadMatchingCSV(()=>f);
+});
+$('useSavedCsv').onclick=()=>{if(savedCsvHandle)return loadMatchingCSV(()=>savedCsvHandle.getFile(),true)};
 function sourceManifest(){return [...sourceFiles].sort(([a],[b])=>a.localeCompare(b)).map(([file,f])=>({file,size:f.size,lastModified:f.lastModified}))}
 // Compare checkpoint metadata without serializing/duplicating the entire CSV.
 function sameCsvRecords(a,b){return a?.length===b.length&&b.every((r,i)=>['file','kind','number','name','refNumber','refName','page'].every(k=>a[i][k]===r[k])&&a[i].terms.length===r.terms.length&&r.terms.every((t,j)=>a[i].terms[j]===t))}
@@ -999,8 +1070,9 @@ async function runCsv(){
  const resume=state.csvMode&&state.finalStage!=='done'&&sameCsvRecords(state.csvRecords,records)&&sameSourceManifest(state.sourceManifest,manifest)&&(!previous||previous.log);
  if(state.csvMode&&state.finalStage!=='done'&&state.chapterMap?.chapters.length&&!resume&&!confirm(t('csvRestartConfirm')))return;
  const note=$('resultSaveStatus');let out;
- selecting=true;renderFiles();note.textContent=resultFolderHint();
- try{out=await createOutput()}catch(e){note.textContent=e.name==='AbortError'?t('csvSaveCancelled'):t('csvSaveFailed')+' '+e.message;return}
+ const folderAdvice=lang==='ja'?' 保存できない場合はデスクトップ内などに結果専用フォルダーを作り、そのフォルダーを選択してください。':' If access is denied, create and select a dedicated results subfolder.';
+ selecting=true;renderFiles();note.textContent=resultFolderHint()+folderAdvice;
+ try{out=await createOutput()}catch(e){note.textContent=(e.name==='AbortError'?t('csvSaveCancelled'):t('csvSaveFailed')+' '+e.message)+folderAdvice;return}
  finally{selecting=false;renderFiles()}
  busy=true;cancelled=false;$('lang').disabled=true;keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};
  state={csvMode:true,batch:true,csvRecords:records,sourceManifest:manifest,processedSources:[],sources:[],index:[],matches:[],keywords:[],sourceText:{},sourceNames:[],docNames:[...groups.keys()],requestedSourceNames:names,requestedDocNames:[...groups.keys()],reviews:{},logEntries:[],elapsedMs:0};
@@ -1028,14 +1100,19 @@ async function runCsv(){
     let text;
     try{
      const raw=core.decodeSource(await sourceFiles.get(file).arrayBuffer());check();
-     const overview=core.sourceOverview(raw);rev.overview=overview.text;rev.overviewLine=overview.line;text=core.norm(raw);
+     const overview=core.sourceOverview(raw);rev.overview=overview.text;rev.overviewLine=overview.line;text=core.csvNorm(raw);
     }catch(e){if(e.message==='__cancel__')throw e;errors++;log('ERROR SRC '+file+': '+e.message);continue}
-    const fileText=core.norm(file);let lastYield=performance.now();
+    const fileText=core.csvNorm(file),tested=new Map;let lastYield=performance.now();
     for(let [j,r] of records.entries()){
      check();const ids=[];
      for(let [k,term] of r.terms.entries()){
-      const key=core.norm(term);
-      if(key&&(core.contains(text,key)||core.contains(fileText,key)))ids.push(k);
+      const key=core.csvNorm(term);
+      let hit=tested.get(key);
+      if(hit===undefined){
+       hit=!!key&&(core.contains(text,key)||core.contains(fileText,key));
+       if(tested.size<4096&&key.length<=128)tested.set(key,hit);
+      }
+      if(hit)ids.push(k);
       if(performance.now()-lastYield>=40){await tick();check();lastYield=performance.now()}
      }
      check();if(ids.length)await writeHit(out,j,rev,ids);
@@ -1202,7 +1279,7 @@ function renderPreview(){syncCurrentTrace();renderKeywordEditor();$('viewer').hi
  if(code===undefined)sv.append(node('div',t('empty'),'empty'));else {let pre=node('pre');code.replace(/\r\n?/g,'\n').split('\n').forEach((line,i)=>{let n=i+1,active=selected.start<=n&&n<=selected.end,x=node('span',undefined,'line'+(active?' selected':''));x.id='line-'+n;x.append(node('span',String(n),'ln'));high(x,line,active?(e?[core.norm(e.sourceValue||e.value)]:terms):[]);pre.append(x)});sv.append(pre)}
  let rows=state.index.filter(d=>d.file===selected.doc);if(!rows.length)dv.append(node('div',t('empty'),'empty'));else for(let d of rows){let x=node('div',undefined,'docpart '+d.type+(d.id===selected.index?' focus':''));x.id='idx-'+d.id;if(d.type==='cell'||d.type==='figureCaption'||d.type==='tableCaption')x.append(node('div',[d.loc,captions(d,'table'),captions(d,'figure')].filter(Boolean).join(' · '),'muted'));high(x,d.text,d.id===selected.index?terms:[]);dv.append(x)}}
 $('sourcePick').addEventListener('change',()=>{selected.mappingEvidence=null;selected.source=$('sourcePick').value;selected.sourceId='';selected.paired=false;selected.index=selected.target='';populateRanges();renderPreview()});$('rangePick').addEventListener('change',()=>{let s=sourceMap.get($('rangePick').value);if(s){goSource(s)}});$('docPick').addEventListener('change',()=>{selected.mappingEvidence=null;selected.doc=$('docPick').value;selected.paired=false;selected.index=selected.target='';renderPreview()});
-function setTab(next){tab=next;page=0;for(let x of document.querySelectorAll('[data-tab]'))x.classList.toggle('active',x.dataset.tab===tab)}for(let b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{if(b.disabled)return;setTab(b.dataset.tab);renderResults()};$('query').oninput=$('status').onchange=()=>{page=0;renderResults()};$('prev').onclick=()=>{page--;renderResults()};$('next').onclick=()=>{page++;renderResults()};$('run').onclick=run;$('runBatch').onclick=runBatch;$('cancel').onclick=()=>cancelled=true;$('clear').onclick=()=>{if(!confirm(t('clearConfirm')))return;folderNotice('');sourceFiles.clear();docFiles.clear();csvRecords=[];$('resultSaveStatus').textContent='';$('csvStatus').textContent='';$('specialistInput').value='';$('specialistApproved').checked=false;$('specialistStatus').textContent='';keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};state={sources:[],index:[],matches:[],sourceText:{},sourceNames:[],docNames:[],reviews:{}};setTab('trace');logs=[];$('logs').textContent='';elapsedMs=0;updateStage('idle',0);syncMaps();renderFiles();renderStats();renderResults();renderPreview()};
+function setTab(next){tab=next;page=0;for(let x of document.querySelectorAll('[data-tab]'))x.classList.toggle('active',x.dataset.tab===tab)}for(let b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{if(b.disabled)return;setTab(b.dataset.tab);renderResults()};$('query').oninput=$('status').onchange=()=>{page=0;renderResults()};$('prev').onclick=()=>{page--;renderResults()};$('next').onclick=()=>{page++;renderResults()};$('run').onclick=run;$('runBatch').onclick=runBatch;$('cancel').onclick=()=>cancelled=true;$('clear').onclick=()=>{if(!confirm(t('clearConfirm')))return;folderNotice('');sourceFiles.clear();docFiles.clear();invalidateSavedCSV();csvRecords=[];$('resultSaveStatus').textContent='';$('csvStatus').textContent='';$('specialistInput').value='';$('specialistApproved').checked=false;$('specialistStatus').textContent='';keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};state={sources:[],index:[],matches:[],sourceText:{},sourceNames:[],docNames:[],reviews:{}};setTab('trace');logs=[];$('logs').textContent='';elapsedMs=0;updateStage('idle',0);syncMaps();renderFiles();renderStats();renderResults();renderPreview()};
 function download(bytes,name,type){let a=node('a');a.href=URL.createObjectURL(bytes instanceof Blob?bytes:new Blob([bytes],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function syncDocExport(){
  let el=$('exportDoc'),show=tab==='chapters';el.hidden=$('exportDocLabel').hidden=!show;el.disabled=$('exportCSV').disabled;

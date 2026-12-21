@@ -23,6 +23,13 @@ Object.assign(L.ja,{extractSpecialist:'照合用CSVを作成',specialistStage:'�
 Object.assign(L.en,{extractSpecialist:'Create matching CSV',specialistStage:'Creating matching CSV',csvLoaded:'Reviewed matching CSV',csvReadFailed:'Could not read matching CSV',specialistCount:'Candidate keywords',specialistDone:'Matching CSV created and saved',csvInput:'Select reviewed matching CSV',csvTerms:'Matching keywords',specialistLabel:'Chapter mapping candidates (not used by CSV matching)',csvHelp:'1. Create matching CSV and select the destination; rows are written as completed. 2. Review/edit matching keywords in column I. 3. Select reviewed CSV and source files, then match. Body lines default to 5. Column A is display; B is full file name. One keyword per line in each cell.',csvSaved:'Saved',csvPartial:'Stopped: partial CSV saved',csvSaveCancelled:'Save destination selection cancelled',csvSaveUnsupported:'This browser does not support incremental file saving. Use Edge or Chrome.',csvSaveFailed:'CSV creation/save failed',csvSaving:'CSV rows written'});
 Object.assign(L.ja,{csvRun:'CSVでプログラム照合・結果を保存',csvWriting:'書き込み中',docOutputs:'設計書別CSV',resultCount:'対象行',matchedRows:'一致した行',pairs:'一致した組み合わせ',csvResumeHelp:'画面は長いセルを省略表示します。選んだフォルダー直下に Matches.csv（一致ごとに書き込み）と設計書別CSVを保存します。同名ファイルには連番を付けます。設計書別CSVではA列に先頭行のみ、B列に全行の設計書名を記載します。中断時はHTML保存で再開できます。'});
 Object.assign(L.en,{csvRun:'Match CSV and save results',csvWriting:'Writing',docOutputs:'Document CSVs',resultCount:'Input rows',matchedRows:'Matched rows',pairs:'Matches',csvResumeHelp:'Long cells are abbreviated on screen. Each match is written to Matches.csv, followed by one CSV per document directly in your selected folder. Duplicate names are numbered. Document CSVs show the design path once in column A and on every row in B. Save HTML to resume a stopped run.'});
+Object.assign(L.ja,{useSavedCsv:'作成したCSVを読み込む',csvLoaded:'読み込んだ照合用CSV',csvInput:'照合用CSVを指定',csvHelp:'① 照合用CSVを作成して保存 → ②「作成したCSVを読み込む」→ ③「CSVでプログラム照合・結果を保存」。必要に応じて②の前にI列を編集し、1セル内に1行1語で保存してください。別のCSVは「照合用CSVを指定」で選択できます。'});
+Object.assign(L.en,{useSavedCsv:'Load the CSV just saved',csvLoaded:'Loaded matching CSV',csvInput:'Select matching CSV',csvHelp:'1. Create and save a matching CSV. 2. Load the CSV just saved. 3. Match and save results. Optionally edit column I before loading, one term per line within the cell. Use Select matching CSV to choose another file.'});
+let savedCsvHandle=null,loadedFromSaved=false;
+function invalidateSavedCSV(){
+ savedCsvHandle=null;
+ if(loadedFromSaved){csvRecords=[];loadedFromSaved=false;$('csvStatus').textContent=''}
+}
 let csvRecords=[],exportDocMap=null,exportDocLang='',exportDocNames=[];
 const analysisFields={files:'analysisFiles',identifiers:'analysisIdentifiers',comments:'analysisComments',captions:'analysisCaptions',literals:'analysisLiterals'};
 function analysisOptions(){return Object.fromEntries(Object.entries(analysisFields).map(([k,id])=>[k,$(id).checked!==false]))}
@@ -86,12 +93,12 @@ function renderStats(){let a=[['files',state.sourceNames.length||sourceFiles.siz
  const out=diskResults.get(state),rows=state.chapterMap.chapters;
  a=[['files',state.sourceNames.length],['docs',state.docNames.length],['resultCount',rows.length],['matchedRows',out?.matched??rows.filter(c=>c.links.length).length],['pairs',out?.count??rows.reduce((n,c)=>n+c.links.length,0)]];
  }$('stats').replaceChildren(...a.map(([k,v])=>{let x=node('div',undefined,'stat');x.append(node('span',t(k),'muted'),node('div',fmt(v)));return x}))}
-function renderFiles(){for(let [m,el] of [[sourceFiles,'sourceSelected'],[docFiles,'docSelected']]){$(el).replaceChildren(node('strong',m.size?t('selectedFiles')+': '+fmt(m.size):t('noneSelected')),...[...m.keys()].map(n=>node('div',n)))} $('run').disabled=busy||selecting||!sourceFiles.size||!docFiles.size;$('runBatch').disabled=$('run').disabled;$('csvRun').disabled=busy||selecting||!sourceFiles.size||!csvRecords.length;$('csvInputButton').disabled=busy||selecting;$('extractSpecialist').disabled=busy||selecting||!docFiles.size;$('bodyLineCount').disabled=busy||selecting;$('specialistInput').disabled=busy||selecting;$('specialistApproved').disabled=busy||selecting;$('cancel').disabled=!busy;$('clear').disabled=busy||selecting;for(let id of ['sourceFiles','docFiles','sourceFilesButton','sourceFolderButton','docFilesButton','docFolderButton','sourceCompatButton','docCompatButton','sourceCompatFolder','docCompatFolder','dict',...Object.values(analysisFields)])$(id).disabled=busy||selecting}
+function renderFiles(){$('useSavedCsv').hidden=!savedCsvHandle;$('useSavedCsv').disabled=busy||selecting||!savedCsvHandle;for(let [m,el] of [[sourceFiles,'sourceSelected'],[docFiles,'docSelected']]){$(el).replaceChildren(node('strong',m.size?t('selectedFiles')+': '+fmt(m.size):t('noneSelected')),...[...m.keys()].map(n=>node('div',n)))} $('run').disabled=busy||selecting||!sourceFiles.size||!docFiles.size;$('runBatch').disabled=$('run').disabled;$('csvRun').disabled=busy||selecting||!sourceFiles.size||!csvRecords.length;$('csvInputButton').disabled=busy||selecting;$('extractSpecialist').disabled=busy||selecting||!docFiles.size;$('bodyLineCount').disabled=busy||selecting;$('specialistInput').disabled=busy||selecting;$('specialistApproved').disabled=busy||selecting;$('cancel').disabled=!busy;$('clear').disabled=busy||selecting;for(let id of ['sourceFiles','docFiles','sourceFilesButton','sourceFolderButton','docFilesButton','docFolderButton','sourceCompatButton','docCompatButton','sourceCompatFolder','docCompatFolder','dict',...Object.values(analysisFields)])$(id).disabled=busy||selecting}
 const sourceExt=/\.(c|h|cpp|hpp|cs)$/i,docExt=/\.docx?$/i;
 function renderFolderNotice(){let el=$('folderNotice');el.hidden=!folderNoticeKey;el.textContent=folderNoticeKey?t(folderNoticeKey)+(folderNoticeDetail?' · '+folderNoticeDetail:''):''}
 function folderNotice(key,detail=''){folderNoticeKey=key;folderNoticeDetail=detail;renderFolderNotice()}
 function acceptedFile(name,re){return re.test(name)&&!name.startsWith('~$')}
-function getFiles(e,m,re){if(m===docFiles){$('specialistApproved').checked=false;$('specialistStatus').textContent=''}for(let f of e.target.files){if(acceptedFile(f.name,re)&&!((f.webkitRelativePath||'').split('/').includes('.git')))m.set(f.webkitRelativePath||f.name,f)}folderNotice('');renderFiles();renderStats();e.target.value=''}
+function getFiles(e,m,re){if(m===docFiles){invalidateSavedCSV();$('specialistApproved').checked=false;$('specialistStatus').textContent=''}for(let f of e.target.files){if(acceptedFile(f.name,re)&&!((f.webkitRelativePath||'').split('/').includes('.git')))m.set(f.webkitRelativePath||f.name,f)}folderNotice('');renderFiles();renderStats();e.target.value=''}
 $('sourceFiles').addEventListener('change',e=>getFiles(e,sourceFiles,sourceExt));$('docFiles').addEventListener('change',e=>getFiles(e,docFiles,docExt));
 for(let id of ['sourceFiles','docFiles'])$(id+'Button').onclick=()=>$(id).click();
 // Explicit local-only compatibility picker.
@@ -111,7 +118,7 @@ function getCompatFiles(e,m,re){
  input.value='';
  if(!found.size){folderNotice('folderEmpty');return}
  for(const [name,file] of found)m.set(name,file);
- if(m===docFiles){$('specialistApproved').checked=false;$('specialistStatus').textContent=''}
+ if(m===docFiles){invalidateSavedCSV();$('specialistApproved').checked=false;$('specialistStatus').textContent=''}
  folderNotice('folderLoaded',String(found.size));renderFiles();renderStats();
 }
 $('sourceCompatFolder').addEventListener('change',e=>getCompatFiles(e,sourceFiles,sourceExt));
@@ -137,7 +144,7 @@ async function chooseFolder(m,re,id){
   const found=new Map;
   await readFolder(handle,handle.name,found,re);
   if(!found.size){folderNotice('folderEmpty',handle.name);return}
-  for(let [name,file] of found)m.set(name,file);if(m===docFiles){$('specialistApproved').checked=false;$('specialistStatus').textContent=''}
+  for(let [name,file] of found)m.set(name,file);if(m===docFiles){invalidateSavedCSV();$('specialistApproved').checked=false;$('specialistStatus').textContent=''}
   folderNotice('folderLoaded',handle.name+' / '+found.size);
  }catch(e){
   if(e?.name==='AbortError')folderNotice('');
@@ -158,7 +165,7 @@ async function run(){if(selecting||busy)return;if(state.batch)setTab('trace');le
  finally{clearInterval(timer);busy=false;state.logEntries=[...logs];state.finalStage=stage;state.progressN=progressN;renderFiles();syncMaps();selectInitial();renderStats();renderResults();renderPreview()}}
 // Reviewable candidate extraction: titles plus bounded domain nouns from body lines.
 // No extracted term is automatically approved.
-$('bodyLineCount').onchange=()=>{if(busy)return;$('bodyLineCount').value=String(core.bodyLineLimit($('bodyLineCount').value));$('specialistApproved').checked=false;$('specialistStatus').textContent='';renderFiles()};
+$('bodyLineCount').onchange=()=>{if(busy)return;invalidateSavedCSV();$('bodyLineCount').value=String(core.bodyLineLimit($('bodyLineCount').value));$('specialistApproved').checked=false;$('specialistStatus').textContent='';renderFiles()};
 $('specialistInput').oninput=()=>{$('specialistApproved').checked=false;$('specialistStatus').textContent=''};
 async function extractSpecialist(){
  if(busy||selecting||!docFiles.size)return;
@@ -170,13 +177,14 @@ async function extractSpecialist(){
  try{
   // The picker must run directly within the button's user activation.
   handle=await globalThis.showSaveFilePicker({id:'trace-matching-csv',suggestedName:'TraceabilityInput.csv',types:[{description:'CSV',accept:{'text/csv':['.csv']}}]});
-  if(cancelled)throw Error('__cancel__');writer=await handle.createWritable();await write(core.vocabularyCsvHeader(lang));start=performance.now();
+  if(cancelled)throw Error('__cancel__');invalidateSavedCSV();csvRecords=[];$('csvStatus').textContent='';writer=await handle.createWritable();await write(core.vocabularyCsvHeader(lang));start=performance.now();
   for(let [i,[name,file]] of files.entries()){
    check();updateStage('specialistStage',Math.floor(99*i/files.length),name);await tick();check();
    try{let result=await core.collectSpecialistTerms(file,name,zip,check,core.bodyLineLimit($('bodyLineCount').value),emit);titles+=result.titles;for(let v of result.terms){let k=core.norm(v.term),old=terms.get(k);if(old){old.count+=v.count;old.rank=Math.min(old.rank,v.rank)}else terms.set(k,v)}}
    catch(e){if(e.message==='__cancel__'||e.csvWriteFailure)throw e;errors++;await emit({file:name,kind:'document',number:'',name:'',refNumber:'',refName:'',page:'',terms:[]});log('ERROR TERM '+name+': '+e.message)}
   }
   check();await writer.close();writer=null;
+  if(!errors&&count&&typeof handle.getFile==='function')savedCsvHandle=handle;
   let list=[...terms.values()].sort((a,b)=>a.rank-b.rank||b.count-a.count||a.term.localeCompare(b.term));$('specialistInput').value=list.map(v=>v.term).join('\n');$('specialistApproved').checked=false;$('specialistStatus').textContent=t('csvSaved')+' '+handle.name+' / '+t('vocabularyCount')+' '+fmt(count)+' / '+t('specialistCount')+' '+fmt(list.length)+' / '+t('specialistTitles')+' '+fmt(titles)+(errors?' / '+t('errors')+' '+fmt(errors):'');elapsedMs=performance.now()-start;updateStage('specialistDone',100);log('CSV SAVED '+handle.name+' / '+count+' rows / '+errors+' errors');
  }catch(e){
   if(e.name==='AbortError'&&!handle){$('specialistStatus').textContent=t('csvSaveCancelled')}
@@ -187,7 +195,23 @@ async function extractSpecialist(){
 }
 $('extractSpecialist').onclick=extractSpecialist;
 $('csvInputButton').onclick=()=>$('csvInputFile').click();
-$('csvInputFile').addEventListener('change',async e=>{let f=e.target.files?.[0];if(!f||busy)return;try{let records=core.parseVocabularyCsv(core.decodeSource(await f.arrayBuffer()));if(!records.length)throw Error('No records');csvRecords=records;$('resultSaveStatus').textContent='';$('csvStatus').textContent=t('csvLoaded')+' '+f.name+' / '+fmt(records.length)+' '+t('vocabularyCount')}catch(err){csvRecords=[];$('csvStatus').textContent=t('csvReadFailed')+': '+err.message}finally{e.target.value='';renderFiles()}});
+async function loadMatchingCSV(read,fromSaved=false){
+ if(busy||selecting)return;
+ selecting=true;renderFiles();
+ try{
+  const f=await read(),records=core.parseVocabularyCsv(core.decodeSource(await f.arrayBuffer()));
+  if(!records.length)throw Error('No records');
+  csvRecords=records;loadedFromSaved=fromSaved;
+  $('resultSaveStatus').textContent='';
+  $('csvStatus').textContent=t('csvLoaded')+' '+f.name+' / '+fmt(records.length)+' '+t('vocabularyCount');
+ }catch(err){
+  csvRecords=[];loadedFromSaved=false;$('csvStatus').textContent=t('csvReadFailed')+' '+err.message;
+ }finally{selecting=false;renderFiles()}
+}
+$('csvInputFile').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;e.target.value='';await loadMatchingCSV(()=>f);
+});
+$('useSavedCsv').onclick=()=>{if(savedCsvHandle)return loadMatchingCSV(()=>savedCsvHandle.getFile(),true)};
 function sourceManifest(){return [...sourceFiles].sort(([a],[b])=>a.localeCompare(b)).map(([file,f])=>({file,size:f.size,lastModified:f.lastModified}))}
 // Compare checkpoint metadata without serializing/duplicating the entire CSV.
 function sameCsvRecords(a,b){return a?.length===b.length&&b.every((r,i)=>['file','kind','number','name','refNumber','refName','page'].every(k=>a[i][k]===r[k])&&a[i].terms.length===r.terms.length&&r.terms.every((t,j)=>a[i].terms[j]===t))}
@@ -342,8 +366,9 @@ async function runCsv(){
  const resume=state.csvMode&&state.finalStage!=='done'&&sameCsvRecords(state.csvRecords,records)&&sameSourceManifest(state.sourceManifest,manifest)&&(!previous||previous.log);
  if(state.csvMode&&state.finalStage!=='done'&&state.chapterMap?.chapters.length&&!resume&&!confirm(t('csvRestartConfirm')))return;
  const note=$('resultSaveStatus');let out;
- selecting=true;renderFiles();note.textContent=resultFolderHint();
- try{out=await createOutput()}catch(e){note.textContent=e.name==='AbortError'?t('csvSaveCancelled'):t('csvSaveFailed')+' '+e.message;return}
+ const folderAdvice=lang==='ja'?' 保存できない場合はデスクトップ内などに結果専用フォルダーを作り、そのフォルダーを選択してください。':' If access is denied, create and select a dedicated results subfolder.';
+ selecting=true;renderFiles();note.textContent=resultFolderHint()+folderAdvice;
+ try{out=await createOutput()}catch(e){note.textContent=(e.name==='AbortError'?t('csvSaveCancelled'):t('csvSaveFailed')+' '+e.message)+folderAdvice;return}
  finally{selecting=false;renderFiles()}
  busy=true;cancelled=false;$('lang').disabled=true;keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};
  state={csvMode:true,batch:true,csvRecords:records,sourceManifest:manifest,processedSources:[],sources:[],index:[],matches:[],keywords:[],sourceText:{},sourceNames:[],docNames:[...groups.keys()],requestedSourceNames:names,requestedDocNames:[...groups.keys()],reviews:{},logEntries:[],elapsedMs:0};
@@ -371,14 +396,19 @@ async function runCsv(){
     let text;
     try{
      const raw=core.decodeSource(await sourceFiles.get(file).arrayBuffer());check();
-     const overview=core.sourceOverview(raw);rev.overview=overview.text;rev.overviewLine=overview.line;text=core.norm(raw);
+     const overview=core.sourceOverview(raw);rev.overview=overview.text;rev.overviewLine=overview.line;text=core.csvNorm(raw);
     }catch(e){if(e.message==='__cancel__')throw e;errors++;log('ERROR SRC '+file+': '+e.message);continue}
-    const fileText=core.norm(file);let lastYield=performance.now();
+    const fileText=core.csvNorm(file),tested=new Map;let lastYield=performance.now();
     for(let [j,r] of records.entries()){
      check();const ids=[];
      for(let [k,term] of r.terms.entries()){
-      const key=core.norm(term);
-      if(key&&(core.contains(text,key)||core.contains(fileText,key)))ids.push(k);
+      const key=core.csvNorm(term);
+      let hit=tested.get(key);
+      if(hit===undefined){
+       hit=!!key&&(core.contains(text,key)||core.contains(fileText,key));
+       if(tested.size<4096&&key.length<=128)tested.set(key,hit);
+      }
+      if(hit)ids.push(k);
       if(performance.now()-lastYield>=40){await tick();check();lastYield=performance.now()}
      }
      check();if(ids.length)await writeHit(out,j,rev,ids);
@@ -545,7 +575,7 @@ function renderPreview(){syncCurrentTrace();renderKeywordEditor();$('viewer').hi
  if(code===undefined)sv.append(node('div',t('empty'),'empty'));else {let pre=node('pre');code.replace(/\r\n?/g,'\n').split('\n').forEach((line,i)=>{let n=i+1,active=selected.start<=n&&n<=selected.end,x=node('span',undefined,'line'+(active?' selected':''));x.id='line-'+n;x.append(node('span',String(n),'ln'));high(x,line,active?(e?[core.norm(e.sourceValue||e.value)]:terms):[]);pre.append(x)});sv.append(pre)}
  let rows=state.index.filter(d=>d.file===selected.doc);if(!rows.length)dv.append(node('div',t('empty'),'empty'));else for(let d of rows){let x=node('div',undefined,'docpart '+d.type+(d.id===selected.index?' focus':''));x.id='idx-'+d.id;if(d.type==='cell'||d.type==='figureCaption'||d.type==='tableCaption')x.append(node('div',[d.loc,captions(d,'table'),captions(d,'figure')].filter(Boolean).join(' · '),'muted'));high(x,d.text,d.id===selected.index?terms:[]);dv.append(x)}}
 $('sourcePick').addEventListener('change',()=>{selected.mappingEvidence=null;selected.source=$('sourcePick').value;selected.sourceId='';selected.paired=false;selected.index=selected.target='';populateRanges();renderPreview()});$('rangePick').addEventListener('change',()=>{let s=sourceMap.get($('rangePick').value);if(s){goSource(s)}});$('docPick').addEventListener('change',()=>{selected.mappingEvidence=null;selected.doc=$('docPick').value;selected.paired=false;selected.index=selected.target='';renderPreview()});
-function setTab(next){tab=next;page=0;for(let x of document.querySelectorAll('[data-tab]'))x.classList.toggle('active',x.dataset.tab===tab)}for(let b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{if(b.disabled)return;setTab(b.dataset.tab);renderResults()};$('query').oninput=$('status').onchange=()=>{page=0;renderResults()};$('prev').onclick=()=>{page--;renderResults()};$('next').onclick=()=>{page++;renderResults()};$('run').onclick=run;$('runBatch').onclick=runBatch;$('cancel').onclick=()=>cancelled=true;$('clear').onclick=()=>{if(!confirm(t('clearConfirm')))return;folderNotice('');sourceFiles.clear();docFiles.clear();csvRecords=[];$('resultSaveStatus').textContent='';$('csvStatus').textContent='';$('specialistInput').value='';$('specialistApproved').checked=false;$('specialistStatus').textContent='';keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};state={sources:[],index:[],matches:[],sourceText:{},sourceNames:[],docNames:[],reviews:{}};setTab('trace');logs=[];$('logs').textContent='';elapsedMs=0;updateStage('idle',0);syncMaps();renderFiles();renderStats();renderResults();renderPreview()};
+function setTab(next){tab=next;page=0;for(let x of document.querySelectorAll('[data-tab]'))x.classList.toggle('active',x.dataset.tab===tab)}for(let b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{if(b.disabled)return;setTab(b.dataset.tab);renderResults()};$('query').oninput=$('status').onchange=()=>{page=0;renderResults()};$('prev').onclick=()=>{page--;renderResults()};$('next').onclick=()=>{page++;renderResults()};$('run').onclick=run;$('runBatch').onclick=runBatch;$('cancel').onclick=()=>cancelled=true;$('clear').onclick=()=>{if(!confirm(t('clearConfirm')))return;folderNotice('');sourceFiles.clear();docFiles.clear();invalidateSavedCSV();csvRecords=[];$('resultSaveStatus').textContent='';$('csvStatus').textContent='';$('specialistInput').value='';$('specialistApproved').checked=false;$('specialistStatus').textContent='';keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};state={sources:[],index:[],matches:[],sourceText:{},sourceNames:[],docNames:[],reviews:{}};setTab('trace');logs=[];$('logs').textContent='';elapsedMs=0;updateStage('idle',0);syncMaps();renderFiles();renderStats();renderResults();renderPreview()};
 function download(bytes,name,type){let a=node('a');a.href=URL.createObjectURL(bytes instanceof Blob?bytes:new Blob([bytes],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function syncDocExport(){
  let el=$('exportDoc'),show=tab==='chapters';el.hidden=$('exportDocLabel').hidden=!show;el.disabled=$('exportCSV').disabled;

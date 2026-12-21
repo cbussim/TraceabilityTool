@@ -8,7 +8,7 @@ C/C++/C#ソースコードとWord基本設計書のトレーサビリティ候�
 
 | 版 | 入力 | 出力 |
 |---|---|---|
-| [HTML v0.4.15](HTML/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc/.docx | HTML・CSV・Excel |
+| [HTML v0.4.16](HTML/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc/.docx | HTML・CSV・Excel |
 | [VBScript v0.4](VBS/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc | Excel、ソースリンク、Wordコピー内ブックマークリンク |
 
 ## 操作
