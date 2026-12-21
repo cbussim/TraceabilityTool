@@ -1,5 +1,10 @@
 # Changelog
 
+## HTML v0.4.4 — 2026-12-21
+- New design chapter → source and source → design lists. Preserve cached DOCX TOC headings/order/page labels, fall back to body headings, distinguish ambiguous/unresolved links and name-only estimates.
+- Evidence-linked source/design previews; three XLSX worksheets, current-tab CSV and saved-HTML persistence.
+- 11/11 chapter UI tests, 9/9 global keyword regression and 400/400 expected chapter-file associations in each standard DOC/DOCX/mixed dataset. Native browser and actual legacy DOC automatic TOC remain unverified. VBScript unchanged.
+
 ## HTML v0.4.3 — 2026-12-21
 - Use only the common user-entered terms, with no automatic or reserved keywords added.
 - One whole-file range per selected source file; shared global re-search, clear and discard.

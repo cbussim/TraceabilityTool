@@ -1,12 +1,20 @@
-# Traceability Tool HTML v0.4.3 (prototype)
+# Traceability Tool HTML v0.4.4 (prototype)
 
-## v0.4.3 (current behavior)
+## v0.4.4 (bidirectional chapter mapping)
+- Generate two separate mapping lists as well as the existing manual-keyword results; the lists also work with no user keywords. No automatic words are inserted into the keyword search.
+- Design → source files: preserve the readable Word TOC order, chapter numbers, headings and cached TOC page labels. If the TOC is unavailable, reconstruct from body headings with an explicit origin label; include whole-document or unreadable rows when necessary.
+- Source files → design: one row for every selected source file, with the corresponding design chapters and evidence. Unresolved chapters and files remain visible.
+- Compare each chapter's own body text (subchapters are separate) with explicit file names/paths, unique function names/identifiers, distinctive string literals/comments, user terms present on both sides, and a combination of source-name/design vocabulary. Shared ambiguous file names or symbol labels are not assigned on their own. Name-only estimates are marked; when direct textual evidence exists, competing name-only file estimates are not assigned. Candidates are not proof of a correct implementation.
+- Evidence links open paired previews. XLSX contains the original traceability sheet and the two mapping sheets, with widths, wrapping, frozen headers and filters. CSV exports the active mapping list; saved HTML preserves both lists.
+- 11/11 simulated DOM chapter tests and 9/9 manual keyword regressions passed. Standard 20-source/20-document (400-page) fixture: all 400/400 expected chapter-file associations and all 20 reverse files passed in DOC, DOCX and mixed formats. Structured DOCX TOC and ambiguous/unresolved cases were checked separately. Native browser, target Windows and actual automatic TOC fields in legacy DOC remain unverified. Run `node tests/chapter-smoke.cjs` and `node tests/chapter-full.cjs`.
+
+## v0.4.3 (retained keyword behavior)
 - Matching uses only user-specified keywords, with no automatic terms, language keywords or dictionary expansion. Enter one term or phrase per line in the single common input.
 - Every selected source file is one whole-file range; all selected files use the same terms. No per-function replacement is necessary.
 - Specify terms before Generate, or apply and re-search all files against the existing document index. Blank terms do not search. Discard drafts or clear all terms.
-- The dictionary is for source summaries only. A matching design passage is a candidate, not proof that the keyword occurs in the source or that the design is implemented.
+- The dictionary supports source summaries and the separate chapter mapping, never automatic keyword insertion. A matching design passage is a candidate, not proof that the keyword occurs in the source or that the design is implemented.
 - HTML save/reload, CSV and XLSX preserve the applied terms. Simulated DOM tests: 9/9 passed with DOC and DOCX. Native Chromium executable unavailable; native-browser testing pending. Run `node tests/keyword-smoke.cjs`.
-- The earlier versions, examples and automatic-keyword counts below are historical evidence, not current v0.4.3 results.
+- The earlier versions, examples and automatic-keyword counts below are historical evidence, not current results.
 
 ## v0.4.2
 Long paths, identifiers and keyword chips wrap within their result columns instead of overlapping adjacent cells. No matching/exports changes.

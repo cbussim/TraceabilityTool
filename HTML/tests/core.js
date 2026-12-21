@@ -35,26 +35,55 @@ function xml(s){ // small non-validating XML parser, ignores DTDs, preserves tex
  return root;
 }
 const kids=(n,k)=>n?.c.filter(x=>typeof x==='object'&&x.n===k)||[],child=(n,k)=>kids(n,k)[0],walk=(n,k)=>{let r=[];for(let c of n?.c||[])if(typeof c==='object'){if(c.n===k)r.push(c);r.push(...walk(c,k))}return r},txt=n=>n?.c.map(c=>typeof c==='string'?c:txt(c)).join('')||'';
-function ptext(p){let r='';function f(n){if(n.n==='t')r+=txt(n);else if(n.n==='tab'||n.n==='br')r+=' ';else if(n.n!=='drawing'&&n.n!=='pict'&&n.n!=='instrText')for(let c of n.c)if(typeof c==='object')f(c)}f(p);return clean(r)}
+function ptextRaw(p){let r='';function f(n){if(n.n==='t')r+=txt(n);else if(n.n==='tab')r+='\t';else if(n.n==='br')r+=' ';else if(n.n!=='drawing'&&n.n!=='pict'&&n.n!=='instrText')for(let c of n.c)if(typeof c==='object')f(c)}f(p);return r}
+function ptext(p){return clean(ptextRaw(p))}
 function heading(t,level=0){let m=t.match(/^([０-９0-9]+(?:[.．][０-９0-9]+)*[.)．]?)\s+(.+)$/);if(m&&(level||t.length<=100))return {level:level||norm(m[1]).replace(/[.)]$/,'').split('.').length,num:m[1],name:m[2]};m=t.match(/^(第[0-9０-９一二三四五六七八九十]+[章节節])\s*(.+)$/);if(m)return {level:level||1,num:m[1],name:m[2]};return level?{level,num:'',name:t}:null}
 function caption(t){let m=norm(t).match(/^(表|図|table|figure|fig\.)\s*([0-9]+(?:[.\-－–―][0-9a-z]+)*[a-z]?)\s*[:：.．)）\-－]?\s*/);if(!m)return null;let name=t.slice(m[0].length).trim();if(/^(を|に|の|へ|は|が|参照)/.test(name))return null;let kind=/^(表|table)$/.test(m[1])?'table':'figure';return {kind,num:(kind==='table'?'表':'図')+m[2],name}}
-function paragraphsToIndex(blocks,file){let stack=[],idx=[],seq=0,tableNum=0;let head=()=>{let h=stack.filter(Boolean),a=h.at(-1)||{};return {headingNum:a.num||'',headingName:a.name||'',headingPath:h.map(x=>[x.num,x.name].filter(Boolean).join(' ')).join(' > ')}};
+// Preserve visible TOC labels and page references separately from body headings.
+const tocTitle=t=>/^(?:目\s*次|table of contents|contents)$/i.test(clean(t));
+function tocEntry(raw,level=0,explicit=false){
+ let label=String(raw).trim(),page='',m=label.match(/(?:\t+|\.{2,}|…+|·{2,}|・{2,})\s*([0-9０-９]+|[ivxlcdm]+)\s*$/i);
+ if(m){page=m[1];label=label.slice(0,m.index).trim()}else if(!explicit)return null;
+ label=clean(label);if(!label||tocTitle(label))return null;
+ let h=heading(label,level);return {label,num:h?.num||'',name:h?.name||label,level:h?.level||level||1,page};
+}
+function markToc(blocks){let scanning=false,title=null;for(let b of blocks){if(b.type==='table'){scanning=false;title=null;continue}if(tocTitle(b.text)){title=b;scanning=true;continue}
+ let entry=tocEntry(b.raw??b.text,b.tocLevel||0,!!(b.tocLevel||b.tocField));if(entry&&(scanning||b.tocLevel||b.tocField)){if(title)title.tocTitle=true;b.toc=entry;continue}scanning=false;title=null}
+}
+function paragraphsToIndex(blocks,file){markToc(blocks);let stack=[],idx=[],seq=0,tableNum=0;let head=()=>{let h=stack.filter(Boolean),a=h.at(-1)||{};return {headingNum:a.num||'',headingName:a.name||'',headingPath:h.map(x=>[x.num,x.name].filter(Boolean).join(' ')).join(' > ')}};
  function add(text,type,loc,cap=null,extra={}){if(!text)return;idx.push({id:'D'+String(++seq).padStart(6,'0'),file,text,type,loc,...head(),tableNum:cap?.kind==='table'?cap.num:'',tableName:cap?.kind==='table'?cap.name:'',figureNum:cap?.kind==='figure'?cap.num:'',figureName:cap?.kind==='figure'?cap.name:'',...extra})}
  for(let i=0;i<blocks.length;i++){let b=blocks[i];if(b.type==='table'){tableNum++;let prev=caption(blocks[i-1]?.text||''),next=caption(blocks[i+1]?.text||''),inner=caption(b.cells[0]?.text||'');let candidates=[prev,next,inner].filter(c=>c?.kind==='table');let cap=candidates.length&&candidates.every(c=>c.num===candidates[0].num&&c.name===candidates[0].name)?candidates[0]:null;for(let c of b.cells)add(c.text,'cell','table#'+tableNum+' row='+c.row+' col='+c.col,cap,{page:b.page||'',positionStatus:cap?'caption candidate':'caption unavailable; heading retained'});continue}
- let cap=caption(b.text);let h=cap?null:heading(b.text,b.level||0);if(h&&h.level<=9){stack.length=h.level;stack[h.level-1]=h}add(b.text,cap?(cap.kind==='table'?'tableCaption':'figureCaption'):h?'heading':'body',b.loc||('paragraph '+(i+1)),cap,{page:b.page||'',positionStatus:h&&!h.num?'heading number unavailable':''})}
+ if(b.tocTitle){add(b.text,'tocTitle',b.loc||('paragraph '+(i+1)));continue}if(b.toc){add(b.toc.label,'toc',b.loc||('paragraph '+(i+1)),null,{tocNum:b.toc.num,tocName:b.toc.name,tocLevel:b.toc.level,tocPage:b.toc.page});continue}let cap=caption(b.text);let h=cap?null:heading(b.text,b.level||0);if(h&&h.level>=1&&h.level<=9){stack.length=h.level;stack[h.level-1]=h}add(b.text,cap?(cap.kind==='table'?'tableCaption':'figureCaption'):h?'heading':'body',b.loc||('paragraph '+(i+1)),cap,{page:b.page||'',positionStatus:h&&!h.num?'heading number unavailable':'',...(h?{headingLevel:h.level}:{})})}
  return idx;
 }
-async function docxIndex(bytes,file,ziplib){let z=await ziplib.loadAsync(bytes),read=async n=>z.file(n)?xml(await z.file(n).async('string')):null,root=await read('word/document.xml');if(!root)throw Error('Missing document.xml');let styles=await read('word/styles.xml'),styleMap={};for(let s of walk(styles,'style')){let pr=child(s,'pPr'),o=child(pr,'outlineLvl'),nm=child(s,'name')?.a.val||'',id=s.a.styleId;let m=(nm+' '+id).match(/(?:heading|見出し)[ _-]*([1-9])/i);let level=o?+o.a.val+1:m?+m[1]:0;styleMap[id]={level,parent:child(s,'basedOn')?.a.val}}function level(p){let pr=child(p,'pPr'),o=child(pr,'outlineLvl');if(o)return +o.a.val+1;let id=child(pr,'pStyle')?.a.val;for(let n=0;id&&n<20;n++){let s=styleMap[id];if(!s)break;if(s.level)return s.level;id=s.parent}return 0}
- let body=walk(root,'body')[0],blocks=[];for(let b of body.c.filter(x=>typeof x==='object')){if(b.n==='p'){let t=ptext(b);if(t)blocks.push({text:t,level:level(b)})}else if(b.n==='tbl'){let cells=[];kids(b,'tr').forEach((r,ri)=>kids(r,'tc').forEach((c,ci)=>{let t=kids(c,'p').map(ptext).filter(Boolean).join(' ');if(t)cells.push({text:t,row:ri+1,col:ci+1})}));blocks.push({type:'table',cells})}}
+async function docxIndex(bytes,file,ziplib){
+ let z=await ziplib.loadAsync(bytes),read=async n=>z.file(n)?xml(await z.file(n).async('string')):null,root=await read('word/document.xml');if(!root)throw Error('Missing document.xml');
+ let styles=await read('word/styles.xml'),styleMap={};for(let s of walk(styles,'style')){let pr=child(s,'pPr'),o=child(pr,'outlineLvl'),nm=child(s,'name')?.a.val||'',id=s.a.styleId;let h=(nm+' '+id).match(/(?:heading|見出し)[ _-]*([1-9])/i),toc=(nm+' '+id).match(/(?:toc|目次)[ _-]*([1-9])/i);styleMap[id]={level:o?+o.a.val+1:h?+h[1]:0,toc:toc?+toc[1]:0,parent:child(s,'basedOn')?.a.val}}
+ function style(p){let pr=child(p,'pPr'),o=child(pr,'outlineLvl'),id=child(pr,'pStyle')?.a.val,level=o?+o.a.val+1:0,toc=0;for(let n=0;id&&n<20;n++){let m=String(id).match(/^(?:toc|目次)[ _-]*([1-9])$/i);if(m)toc=+m[1];let s=styleMap[id];if(!s)break;level||=s.level;toc||=s.toc;id=s.parent}return {level,toc}}
+ let body=walk(root,'body')[0],blocks=[];
+ function visit(b,withinToc=false){if(b.n==='p'){let raw=ptextRaw(b),text=clean(raw),st=style(b);if(text)blocks.push({text,raw,level:st.level,tocLevel:st.toc,tocField:withinToc})}
+ else if(b.n==='tbl'){let cells=[];kids(b,'tr').forEach((r,ri)=>kids(r,'tc').forEach((c,ci)=>{let t=kids(c,'p').map(ptext).filter(Boolean).join(' ');if(t)cells.push({text:t,row:ri+1,col:ci+1})}));blocks.push({type:'table',cells})}
+ else if(b.n==='sdt'){let props=child(b,'sdtPr'),gallery=walk(props,'docPartGallery').map(x=>x.a.val||'').join(' '),content=child(b,'sdtContent');for(let c of content?.c||[])if(typeof c==='object')visit(c,withinToc||/table of contents|目次/i.test(gallery))}
+ else if(b.n==='customXml')for(let c of b.c||[])if(typeof c==='object')visit(c,withinToc)}
+ for(let b of body?.c||[])if(typeof b==='object')visit(b);
  return paragraphsToIndex(blocks,file);
 }
-function docIndex(bytes,file){let raw=docText(bytes),blocks=[],cells=[],row=1,col=1,page=1,part='',table=false;
+function docIndex(bytes,file){
+ let raw=docText(bytes),blocks=[],cells=[],row=1,col=1,page=1,part='',table=false,fields=[],partToc=false,partStart=0;
  function flushTable(){if(cells.length)blocks.push({type:'table',cells,page:''});cells=[];row=1;col=1;table=false}
- for(let i=0;i<raw.length;i++){let c=raw[i];if(c==='\x07'){table=true;let t=clean(part);if(t){cells.push({text:t,row,col});col++}else if(col>1){row++;col=1}part='';continue}
- if(c==='\r'){if(raw[i+1]==='\x07')continue;if(table)flushTable();let t=clean(part);if(t)blocks.push({text:t,loc:'character '+(i-part.length),page:''});part='';continue}
- if(c==='\x0c'){if(table)flushTable();let t=clean(part);if(t)blocks.push({text:t,loc:'character '+(i-part.length),page:''});part='';page++;continue}
- if(c==='\x13'||c==='\x14'||c==='\x15'||c==='\x01'||c==='\x08')continue;part+=c}
- if(table)flushTable();if(clean(part))blocks.push({text:clean(part),page:''});
+ function flushPart(i){let text=clean(part);if(text)blocks.push({text,raw:part,loc:'character '+partStart,page:'',tocField:partToc});part='';partToc=false;partStart=i+1}
+ for(let i=0;i<raw.length;i++){let c=raw[i];
+  if(c==='\x13'){fields.push({code:'',result:false,toc:false});continue}
+  if(c==='\x14'&&fields.length){let f=fields.at(-1);f.toc=/^\s*TOC(?:\s|$)/i.test(f.code);f.result=true;continue}
+  if(c==='\x15'&&fields.length){fields.pop();continue}
+  if(fields.some(f=>!f.result)){fields.at(-1).code+=c;continue}
+  if(fields.some(f=>f.toc))partToc=true;
+  if(c==='\x07'){table=true;let t=clean(part);if(t){cells.push({text:t,row,col});col++}else if(col>1){row++;col=1}part='';partToc=false;partStart=i+1;continue}
+  if(c==='\r'){if(raw[i+1]==='\x07')continue;if(table)flushTable();flushPart(i);continue}
+  if(c==='\x0c'){if(table)flushTable();flushPart(i);page++;continue}
+  if(c==='\x13'||c==='\x14'||c==='\x15'||c==='\x01'||c==='\x08')continue;part+=c
+ }
+ if(table)flushTable();flushPart(raw.length);
  return paragraphsToIndex(blocks,file);
 }
 const stop=new Set('int void char bool short long float double unsigned signed const static extern inline auto struct class union enum namespace template typename typedef return break continue switch case default while for if else do new delete sizeof nullptr null true false public private protected include define pragma endif ifdef ifndef uint std this using throw try catch main size value result temp tmp ptr index num len test get set is has to from with and or not the of'.split(' '));
@@ -77,6 +106,91 @@ function manualKeywords(text){let terms=new Map;for(let line of String(text).spl
 function wholeSource(text,file,rules,terms=[]){text=text.replace(/\r\n?/g,'\n');let parts=sourceAnalyze(text,file,rules,false),collect=key=>[...new Set(parts.flatMap(p=>p[key]||[]))];return {id:'',file,name:'whole file',kind:'whole',start:1,end:text.split('\n').length,actions:collect('actions'),concepts:collect('concepts'),flags:collect('flags'),calls:collect('calls'),writes:collect('writes'),conditions:collect('conditions'),terms:terms.map(x=>[...x]),excerpt:clean(text).slice(0,800),code:text}}
 function contains(t,k){let p=t.indexOf(k);if(!/^[a-z0-9_ ]+$/i.test(k))return p>=0;for(;p>=0;p=t.indexOf(k,p+1))if(!/[a-z0-9_]/i.test(t[p-1]||'')&&!/[a-z0-9_]/i.test(t[p+k.length]||''))return true;return false}
 function findTermRange(raw,term){let fold='',pos=[];raw=String(raw);term=norm(term);if(!term)return null;for(let i=0;i<raw.length;i++){let c=raw[i];if(c==='\x07')continue;let f=c.replace(/[\uFF01-\uFF5E]/g,z=>String.fromCharCode(z.charCodeAt(0)-65248)).toLowerCase();if(/\s/.test(f)){if(fold.endsWith(' ')||!fold)continue;f=' '}for(let k of f){fold+=k;pos.push(i)}}let ascii=/^[a-z0-9_ ]+$/i.test(term);for(let p=fold.indexOf(term);p>=0;p=fold.indexOf(term,p+1)){if(ascii&&(/[a-z0-9_]/i.test(fold[p-1]||'')||/[a-z0-9_]/i.test(fold[p+term.length]||'')))continue;let a=pos[p],b=pos[p+term.length-1]+1;if(norm(raw.slice(a,b))===term)return [a,b]}return null}
-function match(sources,index){let cache=index.map(d=>[d,norm(d.text)]),out=[];for(let s of sources){let hits=0;for(let [d,t] of cache){let keys=s.terms.filter(([k])=>contains(t,k));if(!keys.length)continue;hits++;let score=keys.reduce((n,[,k])=>n+({identifier:3,comment:3,concept:3,action:2}[k]||1),0);out.push({source:s.id,doc:d.id,file:s.file,design:d.file,term:keys.map(x=>x[0]).join('、'),target:keys.map(x=>x[0]).sort((a,b)=>b.length-a.length)[0],score,status:keys.some(([,k])=>k!=='generic')?'candidate':'generic'})}if(!hits)out.push({source:s.id,doc:'',file:s.file,design:'',term:'',target:'',score:0,status:'unmatched'})}return out}
-const api={docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
+function match(sources,index){let cache=index.filter(d=>d.type!=='toc'&&d.type!=='tocTitle').map(d=>[d,norm(d.text)]),out=[];for(let s of sources){let hits=0;for(let [d,t] of cache){let keys=s.terms.filter(([k])=>contains(t,k));if(!keys.length)continue;hits++;let score=keys.reduce((n,[,k])=>n+({identifier:3,comment:3,concept:3,action:2}[k]||1),0);out.push({source:s.id,doc:d.id,file:s.file,design:d.file,term:keys.map(x=>x[0]).join('、'),target:keys.map(x=>x[0]).sort((a,b)=>b.length-a.length)[0],score,status:keys.some(([,k])=>k!=='generic')?'candidate':'generic'})}if(!hits)out.push({source:s.id,doc:'',file:s.file,design:'',term:'',target:'',score:0,status:'unmatched'})}return out}
+// Separate traceability candidate engine. It does NOT generate the user's search keywords.
+const mapStop=new Set([...stop,...'namespace alignas alignof atomic thread_local constexpr consteval constinit noexcept override final mutable volatile explicit virtual friend operator concept requires register restrict union delegate event abstract async await partial yield params readonly unchecked checked interface internal sealed string object decimal dynamic var byte sbyte ushort ulong stackalloc fixed unsafe lock goto finally typeof default null nullref define include endif endifif static_cast dynamic_cast reinterpret_cast const_cast decltype typeid typename typedef noreturn bool true false return struct class public private protected main program method function procedure handler process execute executeall run init setup start stop reset update create destroy dispose handle data buffer error status module system sample test value address pointer count length result input output index flag send receive'.split(' ')]);
+const baseName=f=>String(f).replace(/\\/g,'/').split('/').at(-1);
+const foldedPath=f=>norm(f).replace(/\\/g,'/');
+const splitName=s=>String(s).replace(/([A-Z]+)([A-Z][a-z])/g,'$1 $2').replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[^A-Za-z0-9]+/g,' ').toLowerCase().split(' ').filter(Boolean);
+function hasFilename(hay,needle,baseOnly=false){let p=hay.indexOf(needle);for(;p>=0;p=hay.indexOf(needle,p+1)){if((!baseOnly||hay[p-1]!=='/')&&!/[a-z0-9_.-]/i.test(hay[p-1]||'')&&!/[a-z0-9_.-]/i.test(hay[p+needle.length]||''))return true}return false}
+// Non-generic, literal source labels/comments are strong additional clues when unique.
+function mappingLiteral(value){let k=norm(value);if(k.length<4||k.length>96||mapStop.has(k)||/^(?:初期化|異常処理|処理|設計|データ|戻り値|設定|判定|エラー|コメント|テスト|変数|定数|正常|情報|未設定|不明)$/.test(k)||/^[\d\s.,:+\-]+$/.test(k))return '';
+ if(/[一-龯々ァ-ヶーぁ-ん\uFF66-\uFF9F]/.test(k))return k;
+ if(/^[a-z][a-z0-9_]*$/i.test(k))return /[0-9_]/.test(k)||/[a-z][A-Z]/.test(value)?k:'';
+ return /[a-z]{2}/i.test(k)&&(/[0-9_@#:/+|~()[\]-]/.test(k)||/\s+[a-z]/i.test(k))?k:'';
+}
+function sourceMappingInfo(s,rules){
+ let raw=String(s.code||''),masked=raw.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,m=>m.replace(/[^\n]/g,' ')),lines=masked.split('\n'),tokens=new Map,functions=new Map,literals=new Map,comments=[];
+ for(let [n,line] of lines.entries())for(let m of line.matchAll(/[A-Za-z_][A-Za-z_0-9]*/g)){let k=norm(m[0]);if(k.length>=4&&!mapStop.has(k)&&!tokens.has(k)&&(/[A-Z]/.test(m[0].slice(1))||/[0-9_]/.test(m[0])))tokens.set(k,{value:m[0],line:n+1})}
+ for(let part of sourceAnalyze(raw,s.file,new Map,false))if(part.kind==='function'){
+  let name=part.name.split('::').at(-1),k=norm(name);if(k.length>=4&&!mapStop.has(k))functions.set(k,{value:name,line:part.start});
+ }
+ for(let m of raw.matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"/g)){
+  let line=raw.slice(0,m.index).split('\n').length,comment=m[0].startsWith('/');
+  if(comment)comments.push({text:norm(m[0]),line});
+  let values=comment?m[0].replace(/^\/\/|^\/\*|\*\/$/g,'').split(/\r?\n|\s+\/\s+/).map(x=>x.replace(/^\s*\*\s*/, '').trim()):[m[0].slice(1,-1)];
+  for(let value of values){if(value.includes('\\'))continue;let k=mappingLiteral(value);if(k&&(!literals.has(k)||!comment))literals.set(k,{value,line,kind:comment?'commentTextEvidence':'literalEvidence'})}
+ }
+ // Require two separate dictionary terms from a file/function name, not a single generic match.
+ let names=[{value:baseName(s.file).replace(/\.[^.]+$/,''),line:0},...functions.values()],signatures=[];
+ for(let n of names){let components=[...new Set(splitName(n.value))],terms=components.map(k=>({key:k,rule:rules.get(k)})).filter(x=>x.rule&&x.rule[0].some(v=>norm(v).length>=2));
+  for(let i=0;i<terms.length;i++)for(let j=i+1;j<terms.length;j++){let a=terms[i],b=terms[j];if(a.rule[1]!=='concept'&&b.rule[1]!=='concept')continue;let key=[a.key,b.key].sort().join('|');if(!signatures.some(x=>x.key===key))signatures.push({key,name:n.value,line:n.line,parts:[a.rule[0].map(norm),b.rule[0].map(norm)]})}
+ }
+ return {source:s,full:foldedPath(s.file),base:foldedPath(baseName(s.file)),tokens,functions,literals,comments,signatures};
+}
+function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new Map){
+ // Mapping-only supplemental vocabulary; never inserted into the manual search list.
+ let added=dict('channel\tチャネル|チャンネル\tconcept\nconfigure\t設定|構成\taction\nconfiguration\t設定|構成\tconcept\ndevice\t装置|デバイス\tconcept\ndiagnostic\t診断\tconcept\nsensor\tセンサ|センサー\tconcept\ncontrol\t制御\tconcept\ntimer\tタイマ|タイマー\tconcept\ncommunication\t通信\tconcept\nnetwork\tネットワーク\tconcept');
+ rules=new Map([...added,...rules]);let infos=sources.map(s=>sourceMappingInfo(s,rules)),bySource=new Map(infos.map(i=>[i.source.file,i])),symbolOwners=new Map,signatureOwners=new Map,baseOwners=new Map,keywordOwners=new Map,literalOwners=new Map;
+ const own=(map,key,info)=>{let a=map.get(key)||new Set;a.add(info.source.file);map.set(key,a)};
+ for(let i of infos){own(baseOwners,i.base,i);for(let k of new Set([...i.tokens.keys(),...i.functions.keys()]))own(symbolOwners,k,i);for(let k of i.literals.keys())own(literalOwners,k,i);for(let k of new Set([...i.tokens.keys(),...i.functions.keys()]))own(literalOwners,k,i);for(let sig of i.signatures)own(signatureOwners,sig.key,i);for(let [k] of keywords)if(k&&contains(norm(i.source.code||''),k))own(keywordOwners,k,i)}
+ const unique=(map,key)=>map.get(key)?.size===1?[...map.get(key)][0]:'';
+ let chapters=[],sourceLinks=new Map(sourceNames.map(f=>[f,[]]));
+ for(let file of docNames){
+  let rows=index.filter(d=>d.file===file),actual=[],prefix=[],current=null,bodyStack=[];
+  const headingNumber=n=>norm(n||'').replace(/[.)]+$/,'');
+  const headingPathKey=(stack,level,name)=>{level=Math.max(1,Math.min(9,Number.isFinite(level)?Math.trunc(level):1));stack.length=level;stack[level-1]=norm(name);return stack.filter(Boolean).join('\x1f')};
+  for(let d of rows){if(d.type==='toc'||d.type==='tocTitle')continue;if(d.type==='heading'){let level=d.headingLevel||headingNumber(d.headingNum).split('.').length||1;current={heading:d,path:headingPathKey(bodyStack,level,d.headingName||d.text),rows:[]};actual.push(current)}if(current)current.rows.push(d);else prefix.push(d)}
+  let toc=rows.filter(d=>d.type==='toc'),entries=[];
+  if(toc.length){
+   // Match a TOC item to a unique body heading by exact normalized number/title,
+   // or unique title when OOXML numbering exists only in the TOC.
+   let tocStack=[];for(let d of toc){let num=headingNumber(d.tocNum),name=norm(d.tocName||d.text),path=headingPathKey(tocStack,d.tocLevel||1,name),byName=actual.filter(a=>norm(a.heading.headingName||a.heading.text)===name),compatible=byName.filter(a=>!num||!a.heading.headingNum||headingNumber(a.heading.headingNum)===num),exact=compatible.filter(a=>num&&headingNumber(a.heading.headingNum)===num),byPath=compatible.filter(a=>a.path===path),body=exact.length===1?exact[0]:byPath.length===1?byPath[0]:compatible.length===1?compatible[0]:null;
+    entries.push({num:d.tocNum||'',name:d.tocName||d.text,label:d.text,level:d.tocLevel||1,origin:'tocOrigin',tocPage:d.tocPage||'',headingDoc:d.id,bodyDoc:body?.heading.id||'',rows:body?.rows||[],reason:body?'':'unresolvedHeading'})
+   }
+  }else if(actual.length)for(let a of actual){let d=a.heading;entries.push({num:d.headingNum||'',name:d.headingName||d.text,label:d.text,level:d.headingLevel||1,origin:'bodyOrigin',tocPage:'',headingDoc:d.id,bodyDoc:d.id,rows:a.rows,reason:''})}
+  else entries.push({num:'',name:'',label:'',level:0,origin:rows.length?'wholeDocOrigin':'unreadableOrigin',tocPage:'',headingDoc:prefix[0]?.id||'',bodyDoc:prefix[0]?.id||'',rows:prefix,reason:rows.length?'noHeading':'unreadable'});
+  for(let e of entries){
+   let chapter={id:'C'+String(chapters.length+1).padStart(6,'0'),file,num:e.num,name:e.name,label:e.label,level:e.level,origin:e.origin,tocPage:e.tocPage,headingDoc:e.headingDoc,bodyDoc:e.bodyDoc,reason:e.reason,links:[]},edges=new Map;
+   function add(info,kind,value,d,line=0,sourceValue=''){if(!info||!d||!value)return;let f=info.source.file,edge=edges.get(f);if(!edge){edge={source:info.source.id,file:f,evidence:[]};edges.set(f,edge)}
+    let k=kind+'|'+norm(value)+'|'+norm(sourceValue);if(edge.evidence.some(x=>x.key===k))return;let item={key:k,kind,value,sourceValue,doc:d.id,location:d.loc||'',passage:d.text,sourceLine:line};edge.evidence.push(item);
+   }
+   for(let d of e.rows){let text=norm(d.text),paths=foldedPath(d.text);
+    if(/\.(?:c|cpp|cs|h|hpp)(?![a-z0-9_])/i.test(paths)){
+     for(let i of infos){if(i.full!==i.base&&hasFilename(paths,i.full))add(i,'filePathEvidence',i.source.file,d);else if(unique(baseOwners,i.base)===i.source.file&&hasFilename(paths,i.base,true))add(i,'fileNameEvidence',baseName(i.source.file),d)}
+    }
+    for(let m of text.matchAll(/[a-z_][a-z_0-9]*/g)){let k=m[0],owner=unique(symbolOwners,k),i=bySource.get(owner);if(!i)continue;let fn=i.functions.get(k),token=i.tokens.get(k);if(fn)add(i,'functionEvidence',fn.value,d,fn.line,fn.value);else if(token)add(i,'identifierEvidence',token.value,d,token.line,token.value)}
+    for(let i of infos)for(let [k,lit] of i.literals){if(unique(literalOwners,k)===i.source.file&&contains(text,k))add(i,lit.kind,lit.value,d,lit.line,lit.value)}
+    for(let [k] of keywords){let i=bySource.get(unique(keywordOwners,k));if(i&&contains(text,k)){let line=(i.source.code||'').split('\n').findIndex(x=>contains(norm(x),k))+1;add(i,'specifiedEvidence',k,d,line,k)}}
+    for(let i of infos)for(let sig of i.signatures){if(unique(signatureOwners,sig.key)!==i.source.file)continue;let matched=sig.parts.map(p=>p.find(k=>contains(text,k)));if(matched.every(Boolean)&&matched[0]!==matched[1])add(i,'nameConceptEvidence',matched.join(' + '),d,sig.line,sig.name)}
+   }
+   // The heading phrase itself may be copied verbatim into implementation comments.
+   let title=norm(e.name||'');if(e.rows.length&&title.length>=4&&!/^(?:概要|目的|機能概要|設計概要|overview|purpose|design|summary|introduction|その他)$/i.test(title)){
+    for(let i of infos){let c=i.comments.find(x=>contains(x.text,title));if(c)add(i,'commentEvidence',e.name,e.rows[0],c.line,e.name)}
+   }
+   let priority={filePathEvidence:0,fileNameEvidence:1,functionEvidence:2,identifierEvidence:3,literalEvidence:4,commentTextEvidence:5,commentEvidence:6,specifiedEvidence:7,nameConceptEvidence:8};
+   // Prefer direct textual evidence. When it exists, a different file with
+   // only generic translated-name overlap is not assigned to that chapter.
+   let candidates=[...edges.values()],strong=candidates.some(x=>x.evidence.some(e=>e.kind!=='nameConceptEvidence'));
+   chapter.suppressedNameOnly=strong?candidates.filter(x=>x.evidence.every(e=>e.kind==='nameConceptEvidence')).length:0;
+   chapter.links=candidates.filter(x=>!strong||x.evidence.some(e=>e.kind!=='nameConceptEvidence')).sort((a,b)=>a.file.localeCompare(b.file)).map(edge=>({...edge,confidence:edge.evidence.every(e=>e.kind==='nameConceptEvidence')?'nameOnly':'direct',evidence:edge.evidence.sort((a,b)=>priority[a.kind]-priority[b.kind]).slice(0,5).map(({key,...ev})=>ev)}));
+   for(let link of chapter.links)sourceLinks.get(link.file)?.push({chapter:chapter.id,file:chapter.file,num:chapter.num,name:chapter.name,label:chapter.label,origin:chapter.origin,headingDoc:chapter.headingDoc,confidence:link.confidence,evidence:link.evidence});
+   chapters.push(chapter)
+  }
+ }
+ let reverse=sourceNames.map(file=>({file,source:bySource.get(file)?.source.id||'',readable:bySource.has(file),chapters:sourceLinks.get(file)||[]}));
+ return {chapters,reverse};
+}
+
+const api={chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
 })(globalThis);

@@ -1,0 +1,53 @@
+{
+  "version": "0.4.4",
+  "nativeBrowser": false,
+  "environment": "Node.js v24.24.0 production handlers in simulated DOM",
+  "cases": [
+    {
+      "test": "DOCX structured TOC copied in order, page numbers separated, body-only headings not substituted; keyword matching untouched",
+      "result": "PASS"
+    },
+    {
+      "test": "unique file name, function and name/design terms; unnumbered body resolved to numbered TOC",
+      "result": "PASS"
+    },
+    {
+      "test": "subchapter-specific identifier and comment evidence",
+      "result": "PASS"
+    },
+    {
+      "test": "ambiguous basenames and shared identifiers do not assign; exact path resolves; unknown and TOC-only chapters retained",
+      "result": "PASS"
+    },
+    {
+      "test": "DOC fallback, unreadable document, every selected source including unlinked source and reverse links",
+      "result": "PASS"
+    },
+    {
+      "test": "chapter tab links open paired source/design evidence previews",
+      "result": "PASS"
+    },
+    {
+      "test": "both tab tables and CSV exports include unresolved rows",
+      "result": "PASS"
+    },
+    {
+      "test": "XLSX contains original traceability sheet plus two bidirectional mapping sheets",
+      "result": "PASS"
+    },
+    {
+      "test": "saved standalone HTML retains both correspondence lists",
+      "result": "PASS"
+    },
+    {
+      "test": "English language and global user search continue working with chapter mapping",
+      "result": "PASS"
+    },
+    {
+      "test": "repeated unnumbered headings are resolved using the TOC/body parent hierarchy",
+      "result": "PASS"
+    }
+  ],
+  "total": 11,
+  "failed": 0
+}
