@@ -1,4 +1,10 @@
-# Traceability Tool HTML v0.4.17 (prototype)
+# Traceability Tool HTML v0.4.18 (prototype)
+
+## v0.4.18
+
+The workflow is unchanged. When a cell would exceed 32,767 characters, Excel export uses continuation rows. The reverse sheet repeats the source filename. CSV columns and records stay unchanged.
+
+If a design fails to load, check the log and recreate the matching CSV after correcting the input. Export errors identify the format. On write failure the tool attempts to remove only the empty result CSV it just allocated. It never deletes files chosen in a save dialog. Do not use empty files left by failed saves.
 
 ## v0.4.17
 

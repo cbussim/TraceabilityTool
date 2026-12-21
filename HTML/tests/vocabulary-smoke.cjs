@@ -32,7 +32,7 @@ const toc=(s,p)=>'<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr><w:r><w:t>'+s+'</w
 const p=(s)=>'<w:p><w:r><w:t>'+s+'</w:t></w:r></w:p>';
 const xml='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+toc('1 概要','12')+toc('2 仕様','27')+toc('3 確認','42')+heading('1 概要')+p('（１）電圧監視を行う')+p('（２）FIFOを使用する')+p('担当者と予定、会議')+p('セマフォを使用')+p('割込みハンドラを登録')+p('デッドロックの説明')+heading('2 仕様')+'<w:p><w:r><w:t>GPIO</w:t><w:br/><w:t>DMA</w:t><w:br/><w:t>ネットワーク</w:t></w:r></w:p>'+heading('3 確認')+p('クロック信号')+'</w:body></w:document>';
 const fixture=new File([Z.write({'word/document.xml':xml})],'scope.docx');
-const report={version:'0.4.17',environment:'Node.js '+process.version+'; production handlers in simulated DOM; native Chromium unavailable',nativeBrowser:false,windowsNativePicker:false,cases:[],corpora:[]};
+const report={version:'0.4.18',environment:'Node.js '+process.version+'; production handlers in simulated DOM; native Chromium unavailable',nativeBrowser:false,windowsNativePicker:false,cases:[],corpora:[]};
 const pass=(name)=>{report.cases.push({name,status:'PASS'});console.log('PASS',name)};
 const saved=async(a,id)=>{assert(!a.ids[id].disabled);await a.ids[id].onclick();return await a.downloads.at(-1).text()};
 const create=async(a)=>{let before=a.downloads.length;await a.ids.extractSpecialist.onclick();assert.equal(a.downloads.length,before+1,a.ids.specialistStatus.textContent);return a.downloads.at(-1).text()};

@@ -48,7 +48,7 @@ mark{color:inherit;background:linear-gradient(transparent 14%,#ffe454 14%,#ffe45
 .tablewrap tbody tr.current-trace td:first-child{box-shadow:inset 4px 0 #185f9a}
 </style></head>
 <body>
-<header><div><h1>Traceability Tool <small>HTML v0.4.17</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
+<header><div><h1>Traceability Tool <small>HTML v0.4.18</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
 <main>
 <section class="panel" id="inputPanel"><div class="head"><h2 data-t="input"></h2><span class="muted" data-t="offline"></span></div>
 <div class="inputs">
@@ -705,23 +705,66 @@ files['xl/workbook.xml']='<?xml version="1.0" encoding="UTF-8"?><workbook xmlns=
 files['xl/_rels/workbook.xml.rels']='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels.join('')+'</Relationships>';return TraceZip.write(files)}
 // Row-wise export, with inline strings. Workbook metadata is proportional to
 // sheet count; the dimensions and auto-filter are finalized after each sheet.
+// Preserve the original columns. Only oversized records use continuation rows.
+// Parallel lists (such as chapters and evidence) share their line breaks.
+function* excelRows(row,sheet){
+ const limit=32767, values=row.map(x=>String(x??''));
+ if(values.every(x=>x.length<=limit)){yield row;return}
+ const groups=sheet.parallel||[],parts=new Map;
+ for(const group of groups){
+  if(!group.some(j=>values[j]?.length>limit))continue;
+  const cols=group.map(j=>values[j].split('\n'));
+  if(!cols.every(c=>c.length===cols[0].length))continue;
+  let lengths=group.map(()=>0),start=0;
+  group.forEach(j=>parts.set(j,[]));
+  function flush(end){
+   const pieces=cols.map(c=>splitCell(c.slice(start,end).join('\n')));
+   const size=Math.max(...pieces.map(a=>a.length));
+   group.forEach((j,k)=>{for(let i=0;i<size;i++)parts.get(j).push(pieces[k][i]||'')});
+   lengths.fill(0);start=end;
+  }
+  for(let i=0;i<cols[0].length;i++){
+   if(i>start&&(i-start>=253||cols.some((c,k)=>lengths[k]+1+c[i].length>limit)))flush(i);
+   cols.forEach((c,k)=>lengths[k]+=c[i].length+(i>start?1:0));
+  }
+  flush(cols[0].length);
+ }
+ function splitCell(s){
+  const chunks=[];let i=0;
+  while(s.length-i>limit){
+   let end=i+limit,nl=s.lastIndexOf('\n',end-1);
+   if(nl>i)end=nl+1;
+   else if(/[\uD800-\uDBFF]/.test(s[end-1]))end--;
+   chunks.push(s.slice(i,end));i=end;
+  }
+  chunks.push(s.slice(i));return chunks;
+ }
+ values.forEach((x,j)=>{if(!parts.has(j)&&x.length>limit)parts.set(j,splitCell(x))});
+ const n=Math.max(...Array.from(parts.values(),x=>x.length));
+ for(let i=0;i<n;i++)yield row.map((v,j)=>parts.has(j)?(parts.get(j)[i]??''):
+   (!i||sheet.repeat?.includes(j)?v:''));
+}
+async function* expanded(sheet){
+ let count=0;
+ for await(const row of sheet.rows){count++;yield* excelRows(row,sheet)}
+ if(count!==sheet.count)throw Error('Worksheet record count mismatch: '+sheet.name);
+}
 async function streamXlsx(writer,sheets,zip,check){
  async function* entries(){
   const filenames=[],rels=[],types=[];
   for(const sheet of sheets){
-   const it=sheet.rows[Symbol.asyncIterator]();
-   let nParts=Math.max(1,Math.ceil(sheet.count/1048575));
-   for(let part=0;part<nParts;part++){
+   const it=expanded(sheet);let next=await it.next(),part=0;
+   do{
     const n=filenames.length+1,suffix=part?'_'+(part+1):'',name=sheet.name.slice(0,31-suffix.length)+suffix;
-    const limit=Math.min(1048575,sheet.count-part*1048575);
+    let emitted=0;
     filenames.push('<sheet name="'+esc(name)+'" sheetId="'+n+'" r:id="rId'+n+'"/>');
     rels.push('<Relationship Id="rId'+n+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+n+'.xml"/>');
     types.push('<Override PartName="/xl/worksheets/sheet'+n+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
     async function* xml(){
      const cols=sheet.widths?'<cols>'+sheet.widths.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"'+(sheet.hiddenColumns?.includes(j+1)?' hidden="1"':'')+'/>').join('')+'</cols>':'';
      yield '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+cols+'<sheetData>';
-     for(let i=0;i<=limit;i++){
-      check();const row=i?(await it.next()).value:sheet.header;
+     for(let i=0;i<=1048575&&(!i||!next.done);i++){
+      check();const row=i?next.value:sheet.header;
       if(!row)throw Error('Missing worksheet row');
       const depth=i&&sheet.depth?sheet.depth(row):0;
       let s='<row r="'+(i+1)+'">';
@@ -733,12 +776,13 @@ async function streamXlsx(writer,sheets,zip,check){
        s+='<c r="'+col(j)+(i+1)+'" t="inlineStr"'+(sheet.widths?' s="'+style+'"':'')+'><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
       }
       yield s+'</row>';
+      if(i){emitted++;next=await it.next()}
      }
-     yield '</sheetData><autoFilter ref="A1:'+col(sheet.header.length-1)+(limit+1)+'"/></worksheet>';
+     yield '</sheetData><autoFilter ref="A1:'+col(sheet.header.length-1)+(emitted+1)+'"/></worksheet>';
     }
     yield ['xl/worksheets/sheet'+n+'.xml',xml()];
-   }
-   if(!(await it.next()).done)throw Error('Unexpected worksheet row');
+    part++;
+   }while(!next.done);
   }
   const files={},extraSheets=sheets;
   const sheetNames=filenames;
@@ -774,6 +818,8 @@ Object.assign(L.ja,{extractSpecialist:'検索語候補を抽出',specialistLabel
 Object.assign(L.en,{extractSpecialist:'Extract search-term candidates',specialistLabel:'Search-term candidates (headings, figure/table titles, body technical nouns; review and edit)',specialistApprove:'Use reviewed search terms in chapter analysis',specialistHelp:'Extracted candidates are never applied automatically. Remove unwanted terms and tick after review. One term or phrase per line.',specialistStage:'Extracting search-term candidates',specialistDone:'Search-term candidates ready',manualMode:'Detailed search with user-specified terms (optional)',specialistCount:'Search-term candidates',specialistTitles:'Headings and figure/table titles',dictionary:'Source summary dictionary (never adds search words)'});
 Object.assign(L.ja,{bodyLineCount:'見出し直後の本文行数（0～100）',extractSpecialist:'検索語CSVを作成',vocabularySave:'検索語CSV保存',vocabularyCount:'CSV行数',csvInput:'確認済み検索語CSVを指定',csvRun:'CSVでプログラム照合（設計書の再指定不要）',csvRecordType:'区分',csvRefNo:'図表番号',csvRefName:'図表名',csvTerms:'登録検索語',csvHelp:'① 設計書から検索語CSVを作成・保存 → ② Excel等で行ごとの検索語を確認・編集 → ③ 確認済みCSVとソースを指定して照合。本文は見出し直後の指定行数（既定5、次の見出しで終了）から電気・電子・ソフトウェアの技術名詞を抽出します。A列は表示用、B列は照合用の設計書名です。図表の行は各文書の目次の後ろに並びます。検索語は同じセル内で1行1語（ExcelではAlt＋Enterで改行）。半角 | と全角 ｜ は検索文字として扱います。',csvResumeHelp:'中断時はHTML保存。再度開いて同じソースフォルダーを選択し、CSV照合で未処理ファイルから再開できます。',csvRestartConfirm:'CSVまたはソースのファイル情報が変更されています。途中経過を使わず最初から照合しますか？',csvReadFailed:'検索語CSVの読み取りに失敗しました',csvLoaded:'登録済み検索語CSV',csvHeading:'見出し',csvFigure:'図',csvTable:'表',csvDocument:'文書'});
 Object.assign(L.en,{bodyLineCount:'Body lines after heading (0–100)',extractSpecialist:'Create search-term CSV',vocabularySave:'Save search-term CSV',vocabularyCount:'CSV rows',csvInput:'Select reviewed search-term CSV',csvRun:'Match source files using CSV (no design reload)',csvRecordType:'Record type',csvRefNo:'Figure/table no.',csvRefName:'Figure/table title',csvTerms:'Registered search terms',csvHelp:'1. Create and save the CSV from design documents. 2. Review/edit terms per row in Excel or a CSV editor. 3. Select the reviewed CSV and source files, then match. Extract electrical, electronic and software domain nouns from the configured number of body lines (default 5, stops at next heading). Column A is for display; B contains the full file name. Figure/table rows follow each document TOC. Enter one search term per line in the same cell (Alt+Enter in Excel). Halfwidth | and fullwidth ｜ are search characters.',csvResumeHelp:'If interrupted, save HTML. Reopen it, select the same source folder, and run CSV matching again to resume at unprocessed files.',csvRestartConfirm:'CSV or source file metadata changed. Start a new run instead of resuming?',csvReadFailed:'Could not read search-term CSV',csvLoaded:'Registered search-term CSV',csvHeading:'Heading',csvFigure:'Figure',csvTable:'Table',csvDocument:'Document'});
+Object.assign(L.ja,{inputErrors:'設計書の読み取りに失敗（実行ログを確認）',incompleteCsv:'不完全なCSVを保存（照合には使用しないでください）'});
+Object.assign(L.en,{inputErrors:'Design document read failed (see log)',incompleteCsv:'Incomplete CSV saved. Do not use it for matching.'});
 Object.assign(L.ja,{exportDocLabel:'CSV出力対象',exportAllDocs:'全設計書（個別CSVをZIPに格納）',exportDocError:'CSV保存に失敗しました'});
 Object.assign(L.en,{exportDocLabel:'CSV document',exportAllDocs:'All documents (separate CSVs in ZIP)',exportDocError:'CSV export failed'});
 Object.assign(L.ja,{extractSpecialist:'照合用CSVを作成',specialistStage:'照合用CSVを作成中',csvLoaded:'確認済み照合用CSV',csvReadFailed:'照合用CSVの読み取りに失敗しました',specialistCount:'候補キーワード',specialistDone:'照合用CSVの作成・保存完了',csvInput:'確認済み照合用CSVを指定',csvRun:'CSVでプログラム照合（設計書の再指定不要）',csvTerms:'照合キーワード',specialistLabel:'章対応表用の候補語（CSV照合には使用しません）',csvHelp:'① 照合用CSVを作成（保存先を指定すると、抽出済み行を順次書き込みます） → ② Excel等でI列の照合キーワードを確認・編集 → ③ 確認済みCSVとソースを指定して照合。本文は見出し直後の指定行数（既定5、次の見出しで終了）。A列は表示用、B列は照合用の設計書名。キーワードは同じセル内で1行1語（ExcelではAlt＋Enter）。',csvSaved:'保存完了',csvPartial:'中止：途中までのCSVを保存',csvSaveCancelled:'保存先の指定を中止しました',csvSaveUnsupported:'このブラウザーはファイルへの逐次保存に対応していません。EdgeまたはChromeを使用してください。',csvSaveFailed:'CSV作成・保存失敗',csvSaving:'書き込み済みCSV行数'});
@@ -942,7 +988,7 @@ async function extractSpecialist(){
   }
   check();await writer.close();writer=null;
   if(!errors&&count&&typeof handle.getFile==='function')savedCsvHandle=handle;
-  let list=[...terms.values()].sort((a,b)=>a.rank-b.rank||b.count-a.count||a.term.localeCompare(b.term));$('specialistInput').value=list.map(v=>v.term).join('\n');$('specialistApproved').checked=false;$('specialistStatus').textContent=t('csvSaved')+' '+handle.name+' / '+t('vocabularyCount')+' '+fmt(count)+' / '+t('specialistCount')+' '+fmt(list.length)+' / '+t('specialistTitles')+' '+fmt(titles)+(errors?' / '+t('errors')+' '+fmt(errors):'');elapsedMs=performance.now()-start;updateStage('specialistDone',100);log('CSV SAVED '+handle.name+' / '+count+' rows / '+errors+' errors');
+  let list=[...terms.values()].sort((a,b)=>a.rank-b.rank||b.count-a.count||a.term.localeCompare(b.term));$('specialistInput').value=list.map(v=>v.term).join('\n');$('specialistApproved').checked=false;$('specialistStatus').textContent=t(errors?'incompleteCsv':'csvSaved')+' '+handle.name+' / '+t('vocabularyCount')+' '+fmt(count)+' / '+t('specialistCount')+' '+fmt(list.length)+' / '+t('specialistTitles')+' '+fmt(titles)+(errors?' / '+t('errors')+' '+fmt(errors):'');elapsedMs=performance.now()-start;updateStage(errors?'inputErrors':'specialistDone',errors?progressN:100,errors?t('errors')+' '+fmt(errors):'');log((errors?'CSV INCOMPLETE ':'CSV SAVED ')+handle.name+' / '+count+' rows / '+errors+' errors');
  }catch(e){
   if(e.name==='AbortError'&&!handle){$('specialistStatus').textContent=t('csvSaveCancelled')}
   else if(e.message==='__cancel__'&&writer){try{await writer.close();writer=null;$('specialistStatus').textContent=t('csvPartial')+' '+handle.name+' / '+fmt(count);updateStage('stopped',progressN);log('CSV PARTIAL '+count+' rows')}catch(err){$('specialistStatus').textContent=t('csvSaveFailed')+': '+err.message;updateStage('failed',progressN,err.message)}}
@@ -993,8 +1039,20 @@ async function allocateCsv(out,base,suffix){
   const handle=await out.root.getFileHandle(name,{create:true});
   if((await handle.getFile()).size)continue;
   out.nextIndex.set(key,i+1);
-  return {name,handle};
+  out.pendingCsv={name,handle};return out.pendingCsv;
  }
+}
+// Only clean up an empty CSV that this run allocated in the selected directory.
+// Never remove files chosen via a save dialog, prior output or a nonempty file.
+async function cleanupPending(out){
+ const p=out.pendingCsv;if(!p)return '';
+ try{
+  const h=await out.root.getFileHandle(p.name,{create:false});
+  if(await p.handle.isSameEntry(h)&&(await h.getFile()).size===0){
+   await out.root.removeEntry(p.name);return '';
+  }
+ }catch(e){if(e.name==='NotFoundError')return ''}
+ return (lang==='ja'?' / 未完了ファイルを確認してください ':' / Check incomplete file ')+p.name;
 }
 function matchEvidence(term){return {kind:'specifiedEvidence',value:term,sourceValue:term,doc:'',location:'',passage:'',sourceLine:0}}
 function singleLine(x){return String(x??'').replace(/[\r\n]/g,' ')}
@@ -1018,6 +1076,7 @@ async function closeLog(out){
  try{await writer.close()}catch(e){try{await writer.abort()}catch{}throw e}
  out.log=await out.handle.getFile();
  if(out.log.size!==out.offset)throw Error('Matches.csv: incomplete file');
+ out.pendingCsv=null;
 }
 // Each source occupies one sorted run in the journal. Only one cursor per
 // source, with a bounded byte buffer, is needed for the forward merge.
@@ -1080,7 +1139,7 @@ async function saveDesignCSVs(out){
   await writer.close();writer=null;
   current.file=await current.handle.getFile();
   if(current.file.size!==offset)throw Error('CSV size mismatch');
-  out.docs.set(current.doc,current);
+  out.pendingCsv=null;out.docs.set(current.doc,current);
  }
  try{
   for await(const c of forwardRecords(out,check)){
@@ -1197,7 +1256,8 @@ async function runCsv(){
    out.hits.fill(0);out.matched=0;out.count=0;
    for(let i=0;i<out.segments.length;i++)for await(let {j} of sourceHits(out,i)){if(!out.hits[j]){out.hits[j]=1;out.matched++}out.count++}
   }
-  note.textContent=(stopped?t('csvPartial'):t('csvSaveFailed'))+' '+out.path+' / '+(stopped?(out.logName||''):e.message);
+  const cleanup=await cleanupPending(out);
+  note.textContent=(stopped?t('csvPartial'):t('csvSaveFailed'))+' '+out.path+' / '+(stopped?(out.logName||''):e.message)+cleanup;
   updateStage(stopped?'stopped':'failed',progressN,note.textContent);log(note.textContent);
  }finally{
   clearInterval(timer);elapsedMs=state.elapsedMs=performance.now()-start;busy=false;$('lang').disabled=false;
@@ -1382,6 +1442,8 @@ async function withOutputFile(name,write){
  if(busy||selecting)return;
  const note=$('exportDocStatus');note.textContent='';
  if(!globalThis.showSaveFilePicker){note.textContent=t('csvSaveUnsupported');return}
+ const format=name.endsWith('.xlsx')?'Excel':name.split('.').pop().toUpperCase();
+ const failed=lang==='ja'?format+'保存に失敗しました':format+' export failed';
  let writer,handle;
  busy=true;cancelled=false;$('lang').disabled=true;renderFiles();updateKeywordControls();
  try{
@@ -1390,7 +1452,8 @@ async function withOutputFile(name,write){
   await write(writer);check();await writer.close();writer=null;note.textContent=t('csvSaved')+' '+handle.name;
  }catch(e){
   if(writer)try{await writer.abort()}catch{}
-  note.textContent=(e.name==='AbortError'&&!handle)||e.message==='__cancel__'?t('csvSaveCancelled'):t('exportDocError')+' '+e.message;
+  note.textContent=(e.name==='AbortError'&&!handle)||e.message==='__cancel__'?t('csvSaveCancelled'):failed+' '+e.message;
+  if(handle)try{if(!(await handle.getFile()).size)note.textContent+=(lang==='ja'?' / 空ファイル（使用不可） ':' / Empty file (unusable) ')+handle.name}catch{}
  }finally{busy=false;$('lang').disabled=false;renderFiles();updateKeywordControls()}
 }
 function saveWorkbook(){
@@ -1408,8 +1471,8 @@ function saveWorkbook(){
  sheets.push({name:lang==='ja'?'設計書→実装ファイル':'Design to Source',header:forwardHeader(),hiddenColumns:[2],
   headingColumn:state.csvMode?4:3,
   depth:row=>state.csvMode&&row[2]!==kindLabel('heading')?0:headingDepth(row[state.csvMode?3:2]),
-  count:mappingRows().length,rows:outputRows(),widths:state.csvMode?[32,32,12,18,42,14,38,12,42,38,56,78,26]:[32,32,18,42,24,12,38,56,78,26]},
- {name:lang==='ja'?'実装ファイル→設計書':'Source to Design',header:columns.reverse.map(t),count:mappingRows(true).length,rows:outputRows(true),widths:[38,56,70,100,28]});
+  parallel:state.csvMode?[[9,10,11],[9,11]]:[[7,8,9],[7,9]],repeat:state.csvMode?[1,2,3,4,5,6,7,12]:[1,2,3,4,5,6,10],count:mappingRows().length,rows:outputRows(),widths:state.csvMode?[32,32,12,18,42,14,38,12,42,38,56,78,26]:[32,32,18,42,24,12,38,56,78,26]},
+ {name:lang==='ja'?'実装ファイル→設計書':'Source to Design',header:columns.reverse.map(t),parallel:[[2,3]],repeat:[0,4],count:mappingRows(true).length,rows:outputRows(true),widths:[38,56,70,100,28]});
  return withOutputFile('Traceability.xlsx',w=>makeXlsx.stream(w,sheets,zip,check));
 }
 function reexportDisk(out){

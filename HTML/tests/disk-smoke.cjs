@@ -91,7 +91,7 @@ async function measure(label,files,records,expected){
   assert.equal(actual.length,250);
   for(let r of actual){
    const paths=r[9].split('\n');
-   if(label==='fixture'){let j=Number(r[8].slice(6))-1;assert.equal(paths.length,1);assert(r[9].includes('module'+String(j%65).padStart(3,'0')+'/'));assert.equal(Number(r[7]),Number(r[3])+10)}
+   if(label==='fixture'){let j=Number(r[8].split(/\r?\n/).find(x=>/^TRACE_\d+$/.test(x)).slice(6))-1;assert.equal(paths.length,1);assert(r[9].includes('module'+String(j%65).padStart(3,'0')+'/'));assert.equal(Number(r[7]),j%250+11)}
    else{assert.equal(paths.length,files.length);assert.equal(new Set(paths).size,files.length)}
    checked++;total+=paths.length;
   }
@@ -103,7 +103,8 @@ async function measure(label,files,records,expected){
 (async()=>{
  console.log(rootOut);
  const base=process.argv[2];
- let a=C.parseVocabularyCsv(fs.readFileSync(path.join(base,'SearchTerms_reviewed.csv'),'utf8'));
+ const input=process.argv[3]||path.join(base,'TraceabilityInput.csv');
+ let a=C.parseVocabularyCsv(fs.readFileSync(input,'utf8'));
  const files=readTree(path.join(base,'Source'),/\.c$/i);assert.equal(files.length,65);
  const tests=[];
  const b=a.map((r,i)=>({...r,file:(i<250?'A':'B')+'/同名.docx',name:'項目'+i,terms:['MATCH_ALL']}));

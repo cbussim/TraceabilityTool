@@ -13,23 +13,66 @@ files['xl/workbook.xml']='<?xml version="1.0" encoding="UTF-8"?><workbook xmlns=
 files['xl/_rels/workbook.xml.rels']='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels.join('')+'</Relationships>';return TraceZip.write(files)}
 // Row-wise export, with inline strings. Workbook metadata is proportional to
 // sheet count; the dimensions and auto-filter are finalized after each sheet.
+// Preserve the original columns. Only oversized records use continuation rows.
+// Parallel lists (such as chapters and evidence) share their line breaks.
+function* excelRows(row,sheet){
+ const limit=32767, values=row.map(x=>String(x??''));
+ if(values.every(x=>x.length<=limit)){yield row;return}
+ const groups=sheet.parallel||[],parts=new Map;
+ for(const group of groups){
+  if(!group.some(j=>values[j]?.length>limit))continue;
+  const cols=group.map(j=>values[j].split('\n'));
+  if(!cols.every(c=>c.length===cols[0].length))continue;
+  let lengths=group.map(()=>0),start=0;
+  group.forEach(j=>parts.set(j,[]));
+  function flush(end){
+   const pieces=cols.map(c=>splitCell(c.slice(start,end).join('\n')));
+   const size=Math.max(...pieces.map(a=>a.length));
+   group.forEach((j,k)=>{for(let i=0;i<size;i++)parts.get(j).push(pieces[k][i]||'')});
+   lengths.fill(0);start=end;
+  }
+  for(let i=0;i<cols[0].length;i++){
+   if(i>start&&(i-start>=253||cols.some((c,k)=>lengths[k]+1+c[i].length>limit)))flush(i);
+   cols.forEach((c,k)=>lengths[k]+=c[i].length+(i>start?1:0));
+  }
+  flush(cols[0].length);
+ }
+ function splitCell(s){
+  const chunks=[];let i=0;
+  while(s.length-i>limit){
+   let end=i+limit,nl=s.lastIndexOf('\n',end-1);
+   if(nl>i)end=nl+1;
+   else if(/[\uD800-\uDBFF]/.test(s[end-1]))end--;
+   chunks.push(s.slice(i,end));i=end;
+  }
+  chunks.push(s.slice(i));return chunks;
+ }
+ values.forEach((x,j)=>{if(!parts.has(j)&&x.length>limit)parts.set(j,splitCell(x))});
+ const n=Math.max(...Array.from(parts.values(),x=>x.length));
+ for(let i=0;i<n;i++)yield row.map((v,j)=>parts.has(j)?(parts.get(j)[i]??''):
+   (!i||sheet.repeat?.includes(j)?v:''));
+}
+async function* expanded(sheet){
+ let count=0;
+ for await(const row of sheet.rows){count++;yield* excelRows(row,sheet)}
+ if(count!==sheet.count)throw Error('Worksheet record count mismatch: '+sheet.name);
+}
 async function streamXlsx(writer,sheets,zip,check){
  async function* entries(){
   const filenames=[],rels=[],types=[];
   for(const sheet of sheets){
-   const it=sheet.rows[Symbol.asyncIterator]();
-   let nParts=Math.max(1,Math.ceil(sheet.count/1048575));
-   for(let part=0;part<nParts;part++){
+   const it=expanded(sheet);let next=await it.next(),part=0;
+   do{
     const n=filenames.length+1,suffix=part?'_'+(part+1):'',name=sheet.name.slice(0,31-suffix.length)+suffix;
-    const limit=Math.min(1048575,sheet.count-part*1048575);
+    let emitted=0;
     filenames.push('<sheet name="'+esc(name)+'" sheetId="'+n+'" r:id="rId'+n+'"/>');
     rels.push('<Relationship Id="rId'+n+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+n+'.xml"/>');
     types.push('<Override PartName="/xl/worksheets/sheet'+n+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
     async function* xml(){
      const cols=sheet.widths?'<cols>'+sheet.widths.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"'+(sheet.hiddenColumns?.includes(j+1)?' hidden="1"':'')+'/>').join('')+'</cols>':'';
      yield '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+cols+'<sheetData>';
-     for(let i=0;i<=limit;i++){
-      check();const row=i?(await it.next()).value:sheet.header;
+     for(let i=0;i<=1048575&&(!i||!next.done);i++){
+      check();const row=i?next.value:sheet.header;
       if(!row)throw Error('Missing worksheet row');
       const depth=i&&sheet.depth?sheet.depth(row):0;
       let s='<row r="'+(i+1)+'">';
@@ -41,12 +84,13 @@ async function streamXlsx(writer,sheets,zip,check){
        s+='<c r="'+col(j)+(i+1)+'" t="inlineStr"'+(sheet.widths?' s="'+style+'"':'')+'><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
       }
       yield s+'</row>';
+      if(i){emitted++;next=await it.next()}
      }
-     yield '</sheetData><autoFilter ref="A1:'+col(sheet.header.length-1)+(limit+1)+'"/></worksheet>';
+     yield '</sheetData><autoFilter ref="A1:'+col(sheet.header.length-1)+(emitted+1)+'"/></worksheet>';
     }
     yield ['xl/worksheets/sheet'+n+'.xml',xml()];
-   }
-   if(!(await it.next()).done)throw Error('Unexpected worksheet row');
+    part++;
+   }while(!next.done);
   }
   const files={},extraSheets=sheets;
   const sheetNames=filenames;

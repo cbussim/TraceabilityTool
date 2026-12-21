@@ -1,46 +1,41 @@
 {
-  "version": "0.4.11",
-  "environment": "Node.js v24.24.0 simulated DOM using production handlers; actual DOC and generated DOCX",
-  "nativeBrowser": false,
-  "nativeBrowserLimitation": "Chromium executable unavailable in test environment",
+  "version": "0.4.18",
+  "environment": "Native Chromium via Playwright (Linux)",
   "cases": [
     {
-      "test": "blank input yields no automatic keywords; four complete files and mixed DOC/DOCX indexed",
+      "test": "blank keywords: zero hits, 4 whole files, DOC/DOCX indexed",
       "result": "PASS"
     },
     {
-      "test": "normalized single input shared across every selected file and range; draft persists on view/language changes",
+      "test": "one input normalized/deduplicated and applied to every file; no automatic keywords",
       "result": "PASS"
     },
     {
-      "test": "paired preview and original spelling highlighted",
+      "test": "global replacement re-search, original document index preserved",
       "result": "PASS"
     },
     {
-      "test": "replacement searches all files using existing index with no automatic or prior terms",
+      "test": "CSV/XLSX exports reflect only active terms",
       "result": "PASS"
     },
     {
-      "test": "CSV and XLSX contain only the current search terms",
+      "test": "saved HTML reload preserves global specified terms",
       "result": "PASS"
     },
     {
-      "test": "HTML export and re-open preserve shared keywords",
+      "test": "discard and global clearing do not reintroduce automatic terms",
       "result": "PASS"
     },
     {
-      "test": "discard and interrupted global re-search leave applied results unchanged",
+      "test": "explicitly typed keyword before generation is used, not auto-added",
       "result": "PASS"
     },
     {
-      "test": "clear all terms does not restore automatically generated words",
-      "result": "PASS"
-    },
-    {
-      "test": "explicit user entry before generation is respected even if it is a language word",
+      "test": "no browser errors or HTTP requests",
       "result": "PASS"
     }
   ],
-  "total": 9,
-  "failed": 0
+  "total": 8,
+  "failed": 0,
+  "windowsNativePicker": false
 }
