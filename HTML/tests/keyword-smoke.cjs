@@ -20,6 +20,7 @@ function loadApp(html){
  const tabs=[...html.matchAll(/<button data-tab="([^"]+)"/g)].map(m=>{let x=new N('button');x.dataset.tab=m[1];return x});
  const original=new N('html');original.cloneNode=()=>({cloneNode(){let parts={'#embedded':new N,'#dictionaryData':new N};return {querySelector:q=>parts[q],get outerHTML(){return html.replace(embed,()=>'<script type="application/json" id="embedded">'+parts['#embedded'].textContent+'</script>').replace(dict,()=>'<script id="dictionaryData" type="application/json">'+parts['#dictionaryData'].textContent+'</script>')}}}});
  let downloads=[];let ctx={TraceCore:C,TraceZip:Z,makeXlsx:global.makeXlsx,console,Map,Set,Blob,File,TextEncoder,TextDecoder,performance,setTimeout,clearTimeout,setInterval,clearInterval,confirm:()=>true,URL:{createObjectURL:b=>{downloads.push(b);return 'blob:test'},revokeObjectURL:()=>{}},document:{documentElement:original,body:new N('body'),getElementById:k=>ids[k]||null,createElement:k=>new N(k),createTextNode:t=>String(t),querySelectorAll:q=>q==='[data-t]'?trans:q==='[data-tab]'?tabs:[]}};
+ require('./output-fixture.cjs')(ctx,downloads);
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'app.js'),'utf8'),ctx);
  return {ids,trans,tabs,downloads};
 }
@@ -27,7 +28,7 @@ function localFiles(dir){return fs.readdirSync(dir).filter(n=>/\.(c|h|cpp|hpp|cs
 async function generate(app,s,d){let i=app.ids;i.sourceFiles.handlers.change({target:{files:localFiles(s),value:'x'}});i.docFiles.handlers.change({target:{files:localFiles(d),value:'x'}});await i.run.onclick();assert.equal(i.bar.style.width,'100%');assert(!i.exportHTML.disabled)}
 function select(app,s){let i=app.ids;i.sourcePick.value=s.file;i.sourcePick.handlers.change();i.rangePick.value=s.id;i.rangePick.handlers.change()}
 function edit(app,text){app.ids.keywordInput.value=text;app.ids.keywordInput.oninput()}
-async function exportBlob(app,btn){assert(!app.ids[btn].disabled);app.ids[btn].onclick();return app.downloads.at(-1)}
+async function exportBlob(app,btn){assert(!app.ids[btn].disabled);await app.ids[btn].onclick();return app.downloads.at(-1)}
 async function saved(app){let html=await (await exportBlob(app,'exportHTML')).text();return {html,data:JSON.parse(html.match(/<script type="application\/json" id="embedded">([^]*?)<\/script>/)[1])}}
 const hits=x=>x.filter(r=>r.doc).length;
 const src=[
@@ -57,6 +58,6 @@ function assertAll(state,words){assert.deepEqual(state.keywords.map(x=>x[0]),wor
  edit(app,'cancel test');let pending=i.searchKeywords.onclick();i.cancel.onclick();await pending;assert(i.exportHTML.disabled);i.discardKeywords.onclick();let retained=(await saved(app)).data;assert.deepEqual(retained.matches,second.matches);assert.deepEqual(retained.chapterMap,second.chapterMap);pass('discard and interrupted global re-search leave applied results unchanged');
  await i.restoreKeywords.onclick();let cleared=(await saved(app)).data;assertAll(cleared,[]);assert.equal(hits(cleared.matches),0);pass('clear all terms does not restore automatically generated words');
  app=loadApp(template);i=app.ids;edit(app,'return');await loadAndRun(app);let explicit=(await saved(app)).data;assertAll(explicit,['return']);assert(hits(explicit.matches)>=4);pass('explicit user entry before generation is respected even if it is a language word');
- const result={version:'0.4.3',environment:'Node.js v'+process.versions.node+' simulated DOM using production handlers; actual DOC and generated DOCX',nativeBrowser:false,nativeBrowserLimitation:'Chromium executable unavailable in test environment',cases:evidence,total:evidence.length,failed:0};
+ const result={version:'0.4.11',environment:'Node.js v'+process.versions.node+' simulated DOM using production handlers; actual DOC and generated DOCX',nativeBrowser:false,nativeBrowserLimitation:'Chromium executable unavailable in test environment',cases:evidence,total:evidence.length,failed:0};
  fs.writeFileSync(path.join(__dirname,'global-keyword-test-results.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 })().catch(e=>{console.error(e);process.exit(1)});

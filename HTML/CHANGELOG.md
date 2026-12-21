@@ -1,5 +1,29 @@
 # Changelog
 
+## HTML v0.4.15 — 2026-12-22
+- Write CSVs directly to the selected folder and number colliding file names. Keep optional ZIP folder paths.
+- Show design paths once per document in column A and on every row in B. Hide B by default in the Excel mapping. Use bold chapter headings and indent subsections on screen and in XLSX.
+- Exercise four-level outline labels, repeated titles, two 10-page tables of contents, 65 sources and 500 records, plus a separate 60,000-match disk test.
+
+## HTML v0.4.14 — private development
+- Persist a CSV record per matching source/design pair and merge disk cursors into one CSV per document. Keep only per-source byte positions and row metadata for later reads.
+- Replace obsolete counters in CSV mode. Stream XLSX rows and ZIP entries, and page results from disk. Re-export and resume remain available.
+- Disk tests: node --expose-gc HTML/tests/disk-smoke.cjs /path/to/unpacked-fixture (10-page fixture with Source and SearchTerms_reviewed.csv). Picker and DOM simulated. Native Windows/Edge still to be verified.
+
+## HTML v0.4.13 — 2026-12-21 (private development)
+- Create matching CSV opens the save picker first and streams each completed document heading/figure/table row to disk; remove separate save action and all-document row retention. Column I renamed Matching keywords; legacy headers accepted. Report save completion only after closing the file; commit partial CSV on user stop and abort on write failure.
+
+## HTML v0.4.12 — 2026-12-21 (private development)
+- Export design-to-source results as one CSV per design document, preserving the original extension in the output name. Select one document for direct download; all documents are grouped in a ZIP with safe relative paths. Other export formats and tabs are unchanged.
+- Generate each CSV separately and avoid a single contiguous ZIP byte array. Verified document isolation, duplicate filenames, DOC/DOCX, path sanitization, and standard/extended data in simulated DOM. Native Windows browser testing remains pending.
+
+## HTML v0.4.11 — 2026-12-21 (private development)
+- Add configurable 0–100 post-heading body lines (default 5), domain-specific technical noun extraction, explicit line-break and list handling, and two document-name CSV columns (A display, B matching). Preserve original TOC pages, figure/table rows, legacy CSV compatibility and newline-only term splitting.
+- Tested the standard mixed corpus and Extended-v1.0 using production handlers in a simulated DOM; native Windows browser testing remains pending.
+
+## HTML v0.4.10 — 2026-12-21 (private development)
+- Use only in-cell newline separators for search-term CSV. Preserve literal ASCII and fullwidth pipes, including A||B. Update bilingual UI, manuals and design specifications. Existing pipe-delimited CSVs require manual migration.
+
 ## HTML v0.4.9 — 2026-12-21
 - Add explicit local-only compatible folder selection when the read-only directory picker is unavailable or fails. Preserve relative paths, extension filtering and previous selections on cancellation or empty input. The compatibility dialog may display Upload; confirmation explains local-only reading. Native browser regression is pending.
 

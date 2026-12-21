@@ -1,5 +1,5 @@
 {
-  "version": "0.4.3",
+  "version": "0.4.11",
   "environment": "Node.js v24.24.0 simulated DOM using production handlers; actual DOC and generated DOCX",
   "nativeBrowser": false,
   "nativeBrowserLimitation": "Chromium executable unavailable in test environment",

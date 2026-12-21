@@ -1,0 +1,146 @@
+{
+  "version": "0.4.12",
+  "nativeBrowser": false,
+  "copies": 50,
+  "documents": 950,
+  "sources": 1650,
+  "bytes": {
+    "sources": 152900,
+    "designs": 27137250,
+    "largestSource": 178,
+    "largestDesign": 44517
+  },
+  "unit": "MiB",
+  "checkpoints": [
+    {
+      "label": "after Node/runtime/module load",
+      "rss": 41.7,
+      "heapTotal": 12.37,
+      "heapUsed": 7.27,
+      "external": 3.83,
+      "arrayBuffers": 0.14,
+      "maxRSSMiB": 41.7
+    },
+    {
+      "label": "initialized app",
+      "rss": 46.12,
+      "heapTotal": 12.75,
+      "heapUsed": 7.81,
+      "external": 3.83,
+      "arrayBuffers": 0.14,
+      "maxRSSMiB": 46.12
+    },
+    {
+      "label": "selected files",
+      "rss": 58.87,
+      "heapTotal": 19,
+      "heapUsed": 10.2,
+      "external": 3.9,
+      "arrayBuffers": 0.72,
+      "maxRSSMiB": 58.87
+    },
+    {
+      "label": "after extraction, before GC",
+      "rss": 222.05,
+      "heapTotal": 152.7,
+      "heapUsed": 67.85,
+      "external": 9.6,
+      "arrayBuffers": 6.88,
+      "maxRSSMiB": 230.41
+    },
+    {
+      "label": "after extraction, after GC",
+      "rss": 215.56,
+      "heapTotal": 146.08,
+      "heapUsed": 13.26,
+      "external": 9.6,
+      "arrayBuffers": 1.21,
+      "maxRSSMiB": 230.41
+    },
+    {
+      "label": "fresh app with sources",
+      "rss": 215.68,
+      "heapTotal": 144.33,
+      "heapUsed": 14.08,
+      "external": 3.93,
+      "arrayBuffers": 1.21,
+      "maxRSSMiB": 230.41
+    },
+    {
+      "label": "after match and HTML export before GC",
+      "rss": 327.94,
+      "heapTotal": 215.79,
+      "heapUsed": 139.61,
+      "external": 40.75,
+      "arrayBuffers": 31.34,
+      "maxRSSMiB": 327.94
+    },
+    {
+      "label": "after match and HTML export after GC",
+      "rss": 270.6,
+      "heapTotal": 170.4,
+      "heapUsed": 31.6,
+      "external": 40.75,
+      "arrayBuffers": 8.26,
+      "maxRSSMiB": 327.94
+    },
+    {
+      "label": "before ZIP export after releasing HTML download",
+      "rss": 225.45,
+      "heapTotal": 163.4,
+      "heapUsed": 31.24,
+      "external": 3.93,
+      "arrayBuffers": 0.72,
+      "maxRSSMiB": 327.94
+    },
+    {
+      "label": "after ZIP export before GC",
+      "rss": 225.45,
+      "heapTotal": 163.4,
+      "heapUsed": 73.42,
+      "external": 5.99,
+      "arrayBuffers": 4.77,
+      "maxRSSMiB": 327.94
+    },
+    {
+      "label": "after ZIP export after GC",
+      "rss": 225.45,
+      "heapTotal": 163.4,
+      "heapUsed": 31.35,
+      "external": 5.99,
+      "arrayBuffers": 4.24,
+      "maxRSSMiB": 327.94
+    },
+    {
+      "label": "after validating every ZIP CSV",
+      "rss": 225.87,
+      "heapTotal": 162.82,
+      "heapUsed": 30.84,
+      "external": 5.78,
+      "arrayBuffers": 2.71,
+      "maxRSSMiB": 327.94
+    }
+  ],
+  "extractionSampledPeak": {
+    "heapUsed": 82.4,
+    "external": 12.63,
+    "arrayBuffers": 9.31,
+    "rss": 230.04
+  },
+  "matchingSampledPeak": {
+    "heapUsed": 139.61,
+    "external": 40.75,
+    "arrayBuffers": 31.34,
+    "rss": 327.94
+  },
+  "processed": 1650,
+  "rows": 3450,
+  "zip": {
+    "archiveBytes": 2080272,
+    "zipMs": 53,
+    "checkedFiles": 950,
+    "checkedRows": 3450
+  },
+  "failed": 0,
+  "note": "Simulated DOM and saved HTML output included. 1ms sampling may miss synchronous allocations; GC measurements indicate retained memory only."
+}

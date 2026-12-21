@@ -8,13 +8,13 @@ C/C++/C#ソースコードとWord基本設計書のトレーサビリティ候�
 
 | 版 | 入力 | 出力 |
 |---|---|---|
-| [HTML v0.4.8](HTML/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc/.docx | HTML・CSV・Excel |
+| [HTML v0.4.15](HTML/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc/.docx | HTML・CSV・Excel |
 | [VBScript v0.4](VBS/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc | Excel、ソースリンク、Wordコピー内ブックマークリンク |
 
 ## 操作
 
-リポジトリ一式をダウンロードまたはクローンし、ローカルに配置します。
-- HTML版：ブラウザーで [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html) を開き、検索語CSVを作成、行ごとの語を確認・編集、確認済みCSVと全ソースを指定して照合します。設計書は再解析せず、目次とその後ろの図表番号ごとに対応ファイル・コメント概要を表示。中断時はHTML保存し同じソース指定で再開可能。直接章対応／使用者指定語の詳細検索も利用可能です。
+[公開版一式をダウンロード（ZIP）](https://github.com/cbussim/TraceabilityTool/archive/refs/heads/main.zip)。展開後、HTML版は Edge または Chrome で開いてください。
+- HTML版：ブラウザーで [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html) を開き、照合用CSVを作成し、各行のキーワードを確認・編集します。確認済みCSVと全ソースを指定して「CSVでプログラム照合・結果を保存」を押すと、選んだフォルダー直下に明細と設計書別CSVを保存します。設計書は再解析せず、目次とその後ろの図表番号ごとに対応ファイル・コメント概要を表示。中断時はHTML保存し同じソース指定で再開可能。直接章対応／使用者指定語の詳細検索も利用可能です。
 - VBScript版：Windows Script Host、デスクトップ版Word・Excelが必要です。`VBS/RunTool.cmd` で起動します。標準試験は `VBS/TestSample.cmd`、日本語パス試験は `VBS/TestUnicode.cmd`。Word原本は変更せず、リンク用コピーを作成します。
 
 ## ドキュメント・生成例

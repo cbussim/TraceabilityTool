@@ -1,0 +1,310 @@
+{
+  "version": "0.4.12",
+  "synthetic": true,
+  "format": "DOCX TOC content control with 49 explicit page breaks",
+  "tocPages": 50,
+  "expectedEntries": 1250,
+  "actualEntries": 1250,
+  "correctHeadingNumbers": 1250,
+  "correctPrintedPageReferences": 1250,
+  "bodyTechnicalNounRows": 1250,
+  "boundaries": [
+    {
+      "beforeHeading": "25",
+      "beforeReference": "30",
+      "afterHeading": "26",
+      "afterReference": "31"
+    },
+    {
+      "beforeHeading": "50",
+      "beforeReference": "55",
+      "afterHeading": "51",
+      "afterReference": "56"
+    },
+    {
+      "beforeHeading": "75",
+      "beforeReference": "80",
+      "afterHeading": "76",
+      "afterReference": "81"
+    },
+    {
+      "beforeHeading": "100",
+      "beforeReference": "105",
+      "afterHeading": "101",
+      "afterReference": "106"
+    },
+    {
+      "beforeHeading": "125",
+      "beforeReference": "130",
+      "afterHeading": "126",
+      "afterReference": "131"
+    },
+    {
+      "beforeHeading": "150",
+      "beforeReference": "155",
+      "afterHeading": "151",
+      "afterReference": "156"
+    },
+    {
+      "beforeHeading": "175",
+      "beforeReference": "180",
+      "afterHeading": "176",
+      "afterReference": "181"
+    },
+    {
+      "beforeHeading": "200",
+      "beforeReference": "205",
+      "afterHeading": "201",
+      "afterReference": "206"
+    },
+    {
+      "beforeHeading": "225",
+      "beforeReference": "230",
+      "afterHeading": "226",
+      "afterReference": "231"
+    },
+    {
+      "beforeHeading": "250",
+      "beforeReference": "255",
+      "afterHeading": "251",
+      "afterReference": "256"
+    },
+    {
+      "beforeHeading": "275",
+      "beforeReference": "280",
+      "afterHeading": "276",
+      "afterReference": "281"
+    },
+    {
+      "beforeHeading": "300",
+      "beforeReference": "305",
+      "afterHeading": "301",
+      "afterReference": "306"
+    },
+    {
+      "beforeHeading": "325",
+      "beforeReference": "330",
+      "afterHeading": "326",
+      "afterReference": "331"
+    },
+    {
+      "beforeHeading": "350",
+      "beforeReference": "355",
+      "afterHeading": "351",
+      "afterReference": "356"
+    },
+    {
+      "beforeHeading": "375",
+      "beforeReference": "380",
+      "afterHeading": "376",
+      "afterReference": "381"
+    },
+    {
+      "beforeHeading": "400",
+      "beforeReference": "405",
+      "afterHeading": "401",
+      "afterReference": "406"
+    },
+    {
+      "beforeHeading": "425",
+      "beforeReference": "430",
+      "afterHeading": "426",
+      "afterReference": "431"
+    },
+    {
+      "beforeHeading": "450",
+      "beforeReference": "455",
+      "afterHeading": "451",
+      "afterReference": "456"
+    },
+    {
+      "beforeHeading": "475",
+      "beforeReference": "480",
+      "afterHeading": "476",
+      "afterReference": "481"
+    },
+    {
+      "beforeHeading": "500",
+      "beforeReference": "505",
+      "afterHeading": "501",
+      "afterReference": "506"
+    },
+    {
+      "beforeHeading": "525",
+      "beforeReference": "530",
+      "afterHeading": "526",
+      "afterReference": "531"
+    },
+    {
+      "beforeHeading": "550",
+      "beforeReference": "555",
+      "afterHeading": "551",
+      "afterReference": "556"
+    },
+    {
+      "beforeHeading": "575",
+      "beforeReference": "580",
+      "afterHeading": "576",
+      "afterReference": "581"
+    },
+    {
+      "beforeHeading": "600",
+      "beforeReference": "605",
+      "afterHeading": "601",
+      "afterReference": "606"
+    },
+    {
+      "beforeHeading": "625",
+      "beforeReference": "630",
+      "afterHeading": "626",
+      "afterReference": "631"
+    },
+    {
+      "beforeHeading": "650",
+      "beforeReference": "655",
+      "afterHeading": "651",
+      "afterReference": "656"
+    },
+    {
+      "beforeHeading": "675",
+      "beforeReference": "680",
+      "afterHeading": "676",
+      "afterReference": "681"
+    },
+    {
+      "beforeHeading": "700",
+      "beforeReference": "705",
+      "afterHeading": "701",
+      "afterReference": "706"
+    },
+    {
+      "beforeHeading": "725",
+      "beforeReference": "730",
+      "afterHeading": "726",
+      "afterReference": "731"
+    },
+    {
+      "beforeHeading": "750",
+      "beforeReference": "755",
+      "afterHeading": "751",
+      "afterReference": "756"
+    },
+    {
+      "beforeHeading": "775",
+      "beforeReference": "780",
+      "afterHeading": "776",
+      "afterReference": "781"
+    },
+    {
+      "beforeHeading": "800",
+      "beforeReference": "805",
+      "afterHeading": "801",
+      "afterReference": "806"
+    },
+    {
+      "beforeHeading": "825",
+      "beforeReference": "830",
+      "afterHeading": "826",
+      "afterReference": "831"
+    },
+    {
+      "beforeHeading": "850",
+      "beforeReference": "855",
+      "afterHeading": "851",
+      "afterReference": "856"
+    },
+    {
+      "beforeHeading": "875",
+      "beforeReference": "880",
+      "afterHeading": "876",
+      "afterReference": "881"
+    },
+    {
+      "beforeHeading": "900",
+      "beforeReference": "905",
+      "afterHeading": "901",
+      "afterReference": "906"
+    },
+    {
+      "beforeHeading": "925",
+      "beforeReference": "930",
+      "afterHeading": "926",
+      "afterReference": "931"
+    },
+    {
+      "beforeHeading": "950",
+      "beforeReference": "955",
+      "afterHeading": "951",
+      "afterReference": "956"
+    },
+    {
+      "beforeHeading": "975",
+      "beforeReference": "980",
+      "afterHeading": "976",
+      "afterReference": "981"
+    },
+    {
+      "beforeHeading": "1000",
+      "beforeReference": "1005",
+      "afterHeading": "1001",
+      "afterReference": "1006"
+    },
+    {
+      "beforeHeading": "1025",
+      "beforeReference": "1030",
+      "afterHeading": "1026",
+      "afterReference": "1031"
+    },
+    {
+      "beforeHeading": "1050",
+      "beforeReference": "1055",
+      "afterHeading": "1051",
+      "afterReference": "1056"
+    },
+    {
+      "beforeHeading": "1075",
+      "beforeReference": "1080",
+      "afterHeading": "1076",
+      "afterReference": "1081"
+    },
+    {
+      "beforeHeading": "1100",
+      "beforeReference": "1105",
+      "afterHeading": "1101",
+      "afterReference": "1106"
+    },
+    {
+      "beforeHeading": "1125",
+      "beforeReference": "1130",
+      "afterHeading": "1126",
+      "afterReference": "1131"
+    },
+    {
+      "beforeHeading": "1150",
+      "beforeReference": "1155",
+      "afterHeading": "1151",
+      "afterReference": "1156"
+    },
+    {
+      "beforeHeading": "1175",
+      "beforeReference": "1180",
+      "afterHeading": "1176",
+      "afterReference": "1181"
+    },
+    {
+      "beforeHeading": "1200",
+      "beforeReference": "1205",
+      "afterHeading": "1201",
+      "afterReference": "1206"
+    },
+    {
+      "beforeHeading": "1225",
+      "beforeReference": "1230",
+      "afterHeading": "1226",
+      "afterReference": "1231"
+    }
+  ],
+  "maxRSSMiB": 75.01,
+  "failed": 0,
+  "limitations": "Physical Word pagination is not computed; native Word and legacy DOC multi-page TOC are not verified."
+}

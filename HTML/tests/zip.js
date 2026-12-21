@@ -24,5 +24,31 @@ async function loadBlob(blob){
  return {file:n=>files.get(n)}
 }
 function write(files){let parts=[],central=[],off=0,csize=0,count=0;for(let [name,data] of Object.entries(files)){let n=enc.encode(name),a=typeof data==='string'?enc.encode(data):u8(data),check=crc(a),h=new Uint8Array(30+n.length),v=view(h);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,check,true);v.setUint32(18,a.length,true);v.setUint32(22,a.length,true);v.setUint16(26,n.length,true);h.set(n,30);parts.push(h,a);let c=new Uint8Array(46+n.length),d=view(c);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint32(16,check,true);d.setUint32(20,a.length,true);d.setUint32(24,a.length,true);d.setUint16(28,n.length,true);d.setUint32(42,off,true);c.set(n,46);central.push(c);off+=h.length+a.length;csize+=c.length;count++}let end=new Uint8Array(22),d=view(end);d.setUint32(0,0x06054b50,true);d.setUint16(8,count,true);d.setUint16(10,count,true);d.setUint32(12,csize,true);d.setUint32(16,off,true);let out=new Uint8Array(off+csize+end.length),p=0;for(let x of [...parts,...central,end]){out.set(x,p);p+=x.length}return out}
-g.TraceZip={loadAsync,loadBlob,write,crc};if(typeof module!=='undefined')module.exports=g.TraceZip;
+// Per-entry Blob snapshots avoid a second archive-sized contiguous array.
+function writeBlob(entries){let parts=[],central=[],off=0,csize=0,count=0;for(let [name,data] of entries){let n=enc.encode(name),a=typeof data==='string'?enc.encode(data):u8(data),check=crc(a);if(n.length>65535||a.length>=0xffffffff||count>=65534||off+30+n.length+a.length>=0xffffffff)throw Error('ZIP32 size limit; select one document');let h=new Uint8Array(30+n.length),v=view(h);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,check,true);v.setUint32(18,a.length,true);v.setUint32(22,a.length,true);v.setUint16(26,n.length,true);h.set(n,30);parts.push(new Blob([h,a]));let c=new Uint8Array(46+n.length),d=view(c);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint32(16,check,true);d.setUint32(20,a.length,true);d.setUint32(24,a.length,true);d.setUint16(28,n.length,true);d.setUint32(42,off,true);c.set(n,46);central.push(c);off+=h.length+a.length;csize+=c.length;count++}let end=new Uint8Array(22),d=view(end);d.setUint32(0,0x06054b50,true);d.setUint16(8,count,true);d.setUint16(10,count,true);d.setUint32(12,csize,true);d.setUint32(16,off,true);if(off+csize+end.length>=0xffffffff)throw Error('ZIP32 size limit; select one document');return new Blob([...parts,...central,end],{type:'application/zip'})}
+// Store entries with a ZIP data descriptor so neither sizes nor CRCs require
+// buffering a whole worksheet. The central directory has one entry per sheet.
+async function streamZip(writer,entries){
+ const directory=[];let offset=0;
+ async function write(a){if(offset+a.length>=0xffffffff)throw Error('ZIP32 size limit');await writer.write(a);offset+=a.length}
+ for await(const [path,chunks] of entries){
+  let n=enc.encode(path),start=offset,h=new Uint8Array(30+n.length),v=view(h);
+  if(n.length>65535||directory.length>=65534)throw Error('ZIP32 entry limit');
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x808,true);v.setUint16(26,n.length,true);h.set(n,30);await write(h);
+  let crc=0xffffffff,size=0;
+  for await(let part of chunks){
+   const a=typeof part==='string'?enc.encode(part):u8(part);
+   for(const b of a)crc=table[(crc^b)&255]^(crc>>>8);
+   size+=a.length;await write(a);
+  }
+  crc=(crc^0xffffffff)>>>0;
+  const desc=new Uint8Array(16),d=view(desc);d.setUint32(0,0x08074b50,true);d.setUint32(4,crc,true);d.setUint32(8,size,true);d.setUint32(12,size,true);await write(desc);
+  const c=new Uint8Array(46+n.length),q=view(c);
+  q.setUint32(0,0x02014b50,true);q.setUint16(4,20,true);q.setUint16(6,20,true);q.setUint16(8,0x808,true);
+  q.setUint32(16,crc,true);q.setUint32(20,size,true);q.setUint32(24,size,true);q.setUint16(28,n.length,true);q.setUint32(42,start,true);c.set(n,46);directory.push(c);
+ }
+ const start=offset;for(const part of directory)await write(part);
+ const end=new Uint8Array(22),d=view(end);d.setUint32(0,0x06054b50,true);d.setUint16(8,directory.length,true);d.setUint16(10,directory.length,true);d.setUint32(12,offset-start,true);d.setUint32(16,start,true);await write(end);
+}
+g.TraceZip={streamZip,loadAsync,loadBlob,write,writeBlob,crc};if(typeof module!=='undefined')module.exports=g.TraceZip;
 })(globalThis);

@@ -1,0 +1,39 @@
+{
+  "version": "0.4.11",
+  "synthetic": true,
+  "format": "DOCX TOC content control with four explicit page breaks",
+  "tocPages": 5,
+  "expectedEntries": 125,
+  "actualEntries": 125,
+  "correctHeadingNumbers": 125,
+  "correctPrintedPageReferences": 125,
+  "bodyTechnicalNounRows": 125,
+  "boundaries": [
+    {
+      "beforeHeading": "25",
+      "beforeReference": "30",
+      "afterHeading": "26",
+      "afterReference": "31"
+    },
+    {
+      "beforeHeading": "50",
+      "beforeReference": "55",
+      "afterHeading": "51",
+      "afterReference": "56"
+    },
+    {
+      "beforeHeading": "75",
+      "beforeReference": "80",
+      "afterHeading": "76",
+      "afterReference": "81"
+    },
+    {
+      "beforeHeading": "100",
+      "beforeReference": "105",
+      "afterHeading": "101",
+      "afterReference": "106"
+    }
+  ],
+  "failed": 0,
+  "limitations": "Physical Word pagination is not computed; native Word and legacy DOC five-page TOC are not verified."
+}

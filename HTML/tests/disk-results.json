@@ -1,0 +1,133 @@
+{
+  "test": "Node.js simulated DOM and picker, actual file writes and disk-backed reads, GC samples, not browser peak memory",
+  "tests": [
+    {
+      "label": "dense",
+      "sources": 120,
+      "rows": 500,
+      "hits": 60000,
+      "csvMs": 1185,
+      "xlsxMs": 503,
+      "hitWritesIncludingHeader": 60001,
+      "xlsxWrites": 653,
+      "output": [
+        {
+          "name": "Matches.csv",
+          "bytes": 3853049
+        },
+        {
+          "name": "同名.docx_Traceability.csv",
+          "bytes": 2074954
+        },
+        {
+          "name": "同名.docx_2_Traceability.csv",
+          "bytes": 2075064
+        },
+        {
+          "name": "Traceability.xlsx",
+          "bytes": 10391686
+        }
+      ]
+    },
+    {
+      "label": "fixture",
+      "sources": 65,
+      "rows": 500,
+      "hits": 500,
+      "csvMs": 17607,
+      "xlsxMs": 70,
+      "hitWritesIncludingHeader": 501,
+      "xlsxWrites": 598,
+      "output": [
+        {
+          "name": "Matches.csv",
+          "bytes": 60339
+        },
+        {
+          "name": "同名.docx_Traceability.csv",
+          "bytes": 77219
+        },
+        {
+          "name": "同名.docx_2_Traceability.csv",
+          "bytes": 78976
+        },
+        {
+          "name": "Traceability.xlsx",
+          "bytes": 647521
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "stage": "dense input",
+      "heapMiB": 8.73,
+      "rssMiB": 137.9
+    },
+    {
+      "stage": "dense 0 hits",
+      "heapMiB": 9.36,
+      "rssMiB": 138.4
+    },
+    {
+      "stage": "dense 10000 hits",
+      "heapMiB": 9.67,
+      "rssMiB": 144.15
+    },
+    {
+      "stage": "dense 20000 hits",
+      "heapMiB": 9.69,
+      "rssMiB": 144.4
+    },
+    {
+      "stage": "dense 30000 hits",
+      "heapMiB": 9.71,
+      "rssMiB": 144.53
+    },
+    {
+      "stage": "dense 40000 hits",
+      "heapMiB": 9.73,
+      "rssMiB": 144.9
+    },
+    {
+      "stage": "dense 50000 hits",
+      "heapMiB": 9.74,
+      "rssMiB": 144.9
+    },
+    {
+      "stage": "dense 60000 hits",
+      "heapMiB": 9.75,
+      "rssMiB": 145.03
+    },
+    {
+      "stage": "dense after CSV",
+      "heapMiB": 10.69,
+      "rssMiB": 177.61
+    },
+    {
+      "stage": "dense after Excel",
+      "heapMiB": 10.83,
+      "rssMiB": 181.48
+    },
+    {
+      "stage": "fixture input",
+      "heapMiB": 11.41,
+      "rssMiB": 256.88
+    },
+    {
+      "stage": "fixture 0 hits",
+      "heapMiB": 12.04,
+      "rssMiB": 258.26
+    },
+    {
+      "stage": "fixture after CSV",
+      "heapMiB": 11.21,
+      "rssMiB": 362.13
+    },
+    {
+      "stage": "fixture after Excel",
+      "heapMiB": 11.21,
+      "rssMiB": 362.88
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "version": "0.4.15",
+  "synthetic": true,
+  "nativeBrowser": false,
+  "environment": "Node.js production handlers in simulated DOM; fixture blobs retained by test harness",
+  "tocPages": [
+    10,
+    10
+  ],
+  "sourceFiles": 65,
+  "documents": 2,
+  "rows": 500,
+  "correctMatches": 500,
+  "hierarchyLevels": 4,
+  "verifiedChapterStringsInCsvAndXlsx": 500,
+  "bytes": {
+    "sourceTotal": 75507860,
+    "designTotal": 21972588,
+    "largestSource": 8388800,
+    "largestDesign": 10986344
+  },
+  "elapsedMs": {
+    "extract": 1208,
+    "matchAndHTML": 18034,
+    "zip": 5
+  },
+  "zipBytes": 154299,
+  "memory": [
+    {
+      "name": "runtime initialized",
+      "heapUsedMiB": 7.35,
+      "rssMiB": 41.95,
+      "maxRSSMiB": 41.95
+    },
+    {
+      "name": "selected all inputs",
+      "heapUsedMiB": 8.14,
+      "rssMiB": 98.75,
+      "maxRSSMiB": 134.83
+    },
+    {
+      "name": "after CSV extraction",
+      "heapUsedMiB": 8.21,
+      "rssMiB": 156.26,
+      "maxRSSMiB": 185
+    },
+    {
+      "name": "after matching and HTML export",
+      "heapUsedMiB": 12,
+      "rssMiB": 252.46,
+      "maxRSSMiB": 368.91
+    },
+    {
+      "name": "after ZIP export and validation",
+      "heapUsedMiB": 14.1,
+      "rssMiB": 257.71,
+      "maxRSSMiB": 368.91
+    }
+  ],
+  "failed": 0,
+  "limitations": "Synthetic DOCX uses explicit page breaks, not physical Word page layout. Reviewed CSV has one unique term per chapter; worst-case many-to-many matching not represented."
+}

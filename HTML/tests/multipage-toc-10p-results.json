@@ -1,0 +1,70 @@
+{
+  "version": "0.4.12",
+  "synthetic": true,
+  "format": "DOCX TOC content control with 9 explicit page breaks",
+  "tocPages": 10,
+  "expectedEntries": 250,
+  "actualEntries": 250,
+  "correctHeadingNumbers": 250,
+  "correctPrintedPageReferences": 250,
+  "bodyTechnicalNounRows": 250,
+  "boundaries": [
+    {
+      "beforeHeading": "25",
+      "beforeReference": "30",
+      "afterHeading": "26",
+      "afterReference": "31"
+    },
+    {
+      "beforeHeading": "50",
+      "beforeReference": "55",
+      "afterHeading": "51",
+      "afterReference": "56"
+    },
+    {
+      "beforeHeading": "75",
+      "beforeReference": "80",
+      "afterHeading": "76",
+      "afterReference": "81"
+    },
+    {
+      "beforeHeading": "100",
+      "beforeReference": "105",
+      "afterHeading": "101",
+      "afterReference": "106"
+    },
+    {
+      "beforeHeading": "125",
+      "beforeReference": "130",
+      "afterHeading": "126",
+      "afterReference": "131"
+    },
+    {
+      "beforeHeading": "150",
+      "beforeReference": "155",
+      "afterHeading": "151",
+      "afterReference": "156"
+    },
+    {
+      "beforeHeading": "175",
+      "beforeReference": "180",
+      "afterHeading": "176",
+      "afterReference": "181"
+    },
+    {
+      "beforeHeading": "200",
+      "beforeReference": "205",
+      "afterHeading": "201",
+      "afterReference": "206"
+    },
+    {
+      "beforeHeading": "225",
+      "beforeReference": "230",
+      "afterHeading": "226",
+      "afterReference": "231"
+    }
+  ],
+  "maxRSSMiB": 59.38,
+  "failed": 0,
+  "limitations": "Physical Word pagination is not computed; native Word and legacy DOC multi-page TOC are not verified."
+}

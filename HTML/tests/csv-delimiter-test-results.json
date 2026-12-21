@@ -1,0 +1,29 @@
+{
+  "version": "0.4.11",
+  "nativeBrowser": false,
+  "environment": "Node.js v24.24.0 simulated DOM and parser",
+  "total": 5,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "round-trip ja CSV: embedded and standalone pipes, multiple lines",
+      "status": "PASS"
+    },
+    {
+      "name": "round-trip en CSV: embedded and standalone pipes, multiple lines",
+      "status": "PASS"
+    },
+    {
+      "name": "Excel-style mixed in-cell CRLF/CR/LF",
+      "status": "PASS"
+    },
+    {
+      "name": "actual CSV matching: literal pipes, no false split matches, original heading retained",
+      "status": "PASS"
+    },
+    {
+      "name": "standalone HTML and test JavaScript agree",
+      "status": "PASS"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ Date: 2026-12-20. Scope of original screening: HTML v0.3, VBScript v0.4, extende
 | Integrity | Original component SHA256SUMS verified before integration. Root SHA256SUMS separately records the integrated tree. VBS packaging .gitattributes was adjusted to preserve exact CRLF/encoding bytes in Git, and its manifest entry updated; launchers and tool code are unchanged. |
 | Outstanding validation | HTML native browser and VBScript Windows/Office COM acceptance are not completed. Advanced matching/Word extraction limitations are documented. |
 
-公開前に、権利保有・所属組織の承認の要否を最終確認し、実環境試験を行うこと。上記は対象ファイルと既知のパターンに対する技術点検であり、機密情報や権利問題が絶対に存在しないことを保証するものではありません。現段階は非公開開発登録用です。
+公開前に、権利保有・所属組織の承認の要否を最終確認し、実環境試験を行うこと。上記は対象ファイルと既知のパターンに対する技術点検であり、機密情報や権利問題が絶対に存在しないことを保証するものではありません。初回点検時は非公開開発版を対象としました。
 
 ## Project v0.8 development preview
 
@@ -42,3 +42,6 @@ Recommended flow: Create technical-term CSV → Save technical-term CSV → revi
 - 32/32 simulated DOM cases and 9/9 manual keyword regressions. Standard DOC, DOCX and mixed direct-batch fixtures each retain all 400 expected correspondences. Real Windows/browser peak memory and elapsed time remain unmeasured. VBScript unchanged.
 
 Only synthetic and bundled fixture data were used. No company data was uploaded.
+
+## HTML v0.4.15 — 2026-12-22
+The public package includes both editions, manuals, test scripts, examples and standard synthetic fixtures. Large synthetic input archives are excluded. The 500-row, four-level scenario and the separate 60,000-pair disk test used Node.js with simulated DOM and file pickers. Workbook structure, text labels, indentation and output paths were independently checked. Native Windows browser and Office acceptance for this revision remains pending. VBScript is unchanged.

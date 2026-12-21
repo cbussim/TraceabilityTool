@@ -35,7 +35,7 @@ function xml(s){ // small non-validating XML parser, ignores DTDs, preserves tex
  return root;
 }
 const kids=(n,k)=>n?.c.filter(x=>typeof x==='object'&&x.n===k)||[],child=(n,k)=>kids(n,k)[0],walk=(n,k)=>{let r=[];for(let c of n?.c||[])if(typeof c==='object'){if(c.n===k)r.push(c);r.push(...walk(c,k))}return r},txt=n=>n?.c.map(c=>typeof c==='string'?c:txt(c)).join('')||'';
-function ptextRaw(p){let r='';function f(n){if(n.n==='t')r+=txt(n);else if(n.n==='tab')r+='\t';else if(n.n==='br')r+=' ';else if(n.n!=='drawing'&&n.n!=='pict'&&n.n!=='instrText')for(let c of n.c)if(typeof c==='object')f(c)}f(p);return r}
+function ptextRaw(p,logicalLines=false){let r='';function f(n){if(n.n==='t')r+=txt(n);else if(n.n==='tab')r+='\t';else if(n.n==='br'||n.n==='cr')r+=logicalLines?'\n':' ';else if(n.n!=='drawing'&&n.n!=='pict'&&n.n!=='instrText')for(let c of n.c)if(typeof c==='object')f(c)}f(p);return r}
 function ptext(p){return clean(ptextRaw(p))}
 function heading(t,level=0){let m=t.match(/^([０-９0-9]+(?:[.．][０-９0-9]+)*[.)．]?)\s+(.+)$/);if(m&&(level||t.length<=100))return {level:level||norm(m[1]).replace(/[.)]$/,'').split('.').length,num:m[1],name:m[2]};m=t.match(/^(第[0-9０-９一二三四五六七八九十]+[章节節])\s*(.+)$/);if(m)return {level:level||1,num:m[1],name:m[2]};return level?{level,num:'',name:t}:null}
 function caption(t){let m=norm(t).match(/^(表|図|table|figure|fig\.)\s*([0-9]+(?:[.\-－–―][0-9a-z]+)*[a-z]?)\s*[:：.．)）\-－]?\s*/);if(!m)return null;let name=t.slice(m[0].length).trim();if(/^(を|に|の|へ|は|が|参照)/.test(name))return null;let kind=/^(表|table)$/.test(m[1])?'table':'figure';return {kind,num:(kind==='table'?'表':'図')+m[2],name}}
@@ -57,7 +57,7 @@ function resolveHeadings(blocks,legacy=false){
  const key=(stack,level,name)=>{stack.length=level;stack[level-1]=norm(name);return stack.filter(Boolean).join('\x1f')};
  const normNum=n=>norm(n||'').replace(/[.)]+$/,'');
  let names=new Map,legacyTitles=new Set(legacy?toc.map(t=>norm(t.name)):[]);
- for(let b of blocks){if(b.type==='table'||b.toc||b.tocTitle||caption(b.text))continue;let h=heading(b.text,b.level||0);if(h&&h.level>=1&&h.level<=9){if(b.numLabel)h={...h,num:b.numLabel,name:b.text};b.h=h}
+ for(let b of blocks){if(b.type==='table'||b.toc||b.tocTitle||caption(b.text)||b.listItem)continue;let h=heading(b.text,b.level||0);if(h&&h.level>=1&&h.level<=9){if(b.numLabel)h={...h,num:b.numLabel,name:b.text};b.h=h}
   if(legacyTitles.size){let n=norm(b.text);if(legacyTitles.has(n)){if(!names.has(n))names.set(n,[]);names.get(n).push(b)}}}
  // Binary DOC lacks the outline-style information in our text extractor.
  // Recover a heading only if its TOC title and exact body paragraph are both unique.
@@ -111,7 +111,7 @@ async function docxProperties(read){
 async function docxIndex(bytes,file,ziplib){
  let z=await ziplib.loadAsync(bytes),read=async n=>z.file(n)?xml(await z.file(n).async('string')):null,root=await read('word/document.xml');if(!root)throw Error('Missing document.xml');
  let {style,number}=await docxProperties(read),body=walk(root,'body')[0],blocks=[];
- function visit(b,withinToc=false){if(b.n==='p'){let raw=ptextRaw(b),text=clean(raw),st=style(b),numLabel=number(b,st);if(text)blocks.push({text,raw,level:st.level,tocLevel:st.toc,tocField:withinToc,numLabel})}
+ function visit(b,withinToc=false){if(b.n==='p'){let raw=ptextRaw(b),text=clean(raw),st=style(b),numLabel=number(b,st);if(text)blocks.push({text,raw,level:st.level,tocLevel:st.toc,tocField:withinToc,numLabel,listItem:!st.level&&!!(child(child(b,'pPr'),'numPr')||st.numId)})}
  else if(b.n==='tbl'){let cells=[];kids(b,'tr').forEach((r,ri)=>kids(r,'tc').forEach((c,ci)=>{for(let p of walk(c,'p'))number(p,style(p));let t=kids(c,'p').map(ptext).filter(Boolean).join(' ');if(t)cells.push({text:t,row:ri+1,col:ci+1})}));blocks.push({type:'table',cells})}
  else if(b.n==='sdt'){let props=child(b,'sdtPr'),gallery=walk(props,'docPartGallery').map(x=>x.a.val||'').join(' '),content=child(b,'sdtContent');for(let c of content?.c||[])if(typeof c==='object')visit(c,withinToc||/table of contents|目次/i.test(gallery))}
  else if(b.n==='customXml')for(let c of b.c||[])if(typeof c==='object')visit(c,withinToc)}
@@ -149,7 +149,7 @@ async function* xmlChunkTokens(chunks){
 async function* docxBlocks(blob,ziplib){
  let z=await ziplib.loadBlob(blob),entry=z.file('word/document.xml');if(!entry)throw Error('Missing document.xml');let read=async n=>z.file(n)?xml(await z.file(n).async('string')):null,{style,number}=await docxProperties(read),path=[],sdt=[],capture=null,table=null,tableNum=0,seenBody=false;
  function block(c){let node=xml(c.parts.join('')).c.find(x=>typeof x==='object');if(!node)return null;
-  if(c.name==='p'){let raw=ptextRaw(node),text=clean(raw),st=style(node),numLabel=number(node,st);return text?{text,raw,level:st.level,tocLevel:st.toc,tocField:c.toc,numLabel}:null}
+  if(c.name==='p'){let raw=ptextRaw(node),text=clean(raw),st=style(node),numLabel=number(node,st);return text?{text,raw,bodyRaw:ptextRaw(node,true),level:st.level,tocLevel:st.toc,tocField:c.toc,numLabel,listItem:!st.level&&!!(child(child(node,'pPr'),'numPr')||st.numId)}:null}
   let cells=[];kids(node,'tc').forEach((cell,ci)=>{for(let p of walk(cell,'p'))number(p,style(p));let text=kids(cell,'p').map(ptext).filter(Boolean).join(' ');if(text)cells.push({text,row:c.row,col:ci+1})});return {type:'table',tableOrdinal:c.table,cells}
  }
  for await(let token of xmlChunkTokens(entry.chunks())){
@@ -203,7 +203,7 @@ async function* taggedDocumentBlocks(blob,file,ziplib){
  }
  if(pending)yield pending
 }
-function blockHeading(b){if(b.type==='table'||b.toc||b.tocTitle||caption(b.text))return null;let h=heading(b.text,b.level||0);if(!h||h.level<1||h.level>9)return null;return b.numLabel?{...h,num:b.numLabel,name:b.text}:h}
+function blockHeading(b){if(b.type==='table'||b.toc||b.tocTitle||caption(b.text)||b.listItem)return null;let h=heading(b.text,b.level||0);if(!h||h.level<1||h.level>9)return null;return b.numLabel?{...h,num:b.numLabel,name:b.text}:h}
 function documentRow(file,b,head,id,extra={}){let cap=caption(b.text||'');return {id,file,text:b.text||'',type:b.toc?'toc':b.tocTitle?'tocTitle':b.type==='cell'?'cell':cap?(cap.kind==='table'?'tableCaption':'figureCaption'):b.h?'heading':'body',loc:b.loc||('paragraph '+b.ordinal),headingNum:head?.num||'',headingName:head?.name||'',headingPath:[head?.num,head?.name].filter(Boolean).join(' '),tableNum:cap?.kind==='table'?cap.num:'',tableName:cap?.kind==='table'?cap.name:'',figureNum:cap?.kind==='figure'?cap.num:'',figureName:cap?.kind==='figure'?cap.name:'',...(b.h?{headingLevel:b.h.level}:{}),...extra}}
 // The first pass keeps only TOC entries and heading metadata. A second pass
 // yields each chapter in body order; the plan preserves the original TOC order.
@@ -301,25 +301,73 @@ function specialistTerms(label){
  if(phrase!==label&&label.length<=48)add(label,3);
  return [...terms.values()]
 }
-async function collectSpecialistTerms(blob,file,ziplib,check=()=>{}){
- let {plan,headings,captionRows}=await scanDocumentPlan(blob,file,ziplib,'V',check,true),records=[],results=new Map,titles=0;
- function add(record,label){let terms=specialistTerms(label||'');record.terms=terms.map(t=>t.term);records.push(record);if(label)titles++;for(let v of terms){let k=norm(v.term),old=results.get(k);if(old){old.count++;old.rank=Math.min(old.rank,v.rank)}else results.set(k,{...v,count:1})}}
- for(let e of plan)add({file,kind:e.origin==='wholeDocOrigin'||e.origin==='unreadableOrigin'?'document':'heading',number:e.num,name:e.name,refNumber:'',refName:'',page:e.tocPage||''},e.name||'');
- // Figures and tables follow all TOC entries for this document, in body order.
+// Offline domain noun recognition, longest matching technical noun/compound.
+// This is a curated lexicon, not a general morphological/POS analyzer.
+const domainNouns = [
+ '電圧','電流','抵抗','容量','静電容量','インダクタンス','インピーダンス','導通','絶縁','接地','電源','電源電圧','電源回路','直流','交流','周波数','波形','振幅','位相','ノイズ','雑音','信号','信号処理','デジタル信号','アナログ信号','クロック','クロック信号','発振器','発振回路','パルス','パルス幅','立上り','立ち上がり','立下り','立ち下がり','デューティ比','論理回路','論理ゲート','フリップフロップ','トランジスタ','ダイオード','コンデンサ','コンデンサー','コイル','半導体','集積回路','増幅器','フィルタ','フィルター','変調','復調','アンテナ','受信機','送信機','受信回路','送信回路','センサ','センサー','アクチュエータ','モータ','モーター','リレー','スイッチ','基板','プリント基板','コネクタ','コネクター','端子','配線','ケーブル','電流検出','電圧監視','電流センサ','電圧センサ','熱電対','温度センサ','マイクロコントローラ','マイコン','プロセッサ','メモリ','メモリー','レジスタ','レジスター','バッファ','バッファー','キャッシュ','バス','バス占有','バスサイクル','データバス','アドレスバス','割込み','割り込み','割込みハンドラ','割込み優先度','タイマ','タイマー','カウンタ','カウンター','ウォッチドッグ','アドレス','ビット','バイト','ワード','ビット割付','ビットマスク','チェックサム','通信プロトコル','通信','通信処理','パケット','フレーム','ヘッダ','ペイロード','受信チャネル','送信チャネル','チャネル','チャンネル','モノパルス','モードS','レーダ','レーダー','トリガ','トリガー','変換器','A/D変換','D/A変換','ADC','DAC','GPIO','IRQ','DMA','PWM','UART','SPI','I2C','I²C','CAN','LIN','RS-232','RS-485','USB','Ethernet','TCP/IP','UDP','TCP','IPアドレス','MACアドレス','FIFO','LIFO','FPGA','ASIC','CPU','MPU','MCU','RAM','ROM','SRAM','SDRAM','MRAM','DRAM','EEPROM','PLC','RTOS','FreeRTOS','ATCRBS','SSR','Mode-S','RXTRACK',
+ 'ソフトウェア','ファームウェア','ドライバ','ドライバー','デバイスドライバ','カーネル','スケジューラ','タスク','スレッド','プロセス','セマフォ','ミューテックス','排他制御','デッドロック','キュー','メッセージキュー','コールバック','ハンドラ','イベント','イベント通知','タイムアウト','例外','例外処理','エラーコード','戻り値','引数','関数','メソッド','クラス','オブジェクト','インスタンス','インターフェース','インタフェース','API','ライブラリ','モジュール','コンポーネント','変数','定数','構造体','列挙型','ポインタ','ポインター','配列','リスト','ハッシュテーブル','データ構造','アルゴリズム','ステートマシン','状態遷移','状態遷移表','状態遷移図','マッピング','再構築','シリアライズ','デシリアライズ','コンパイラ','リンカ','デバッガ','スタック','ヒープ','メモリマップ','スタックオーバーフロー','バッファオーバーフロー','ログ','ログファイル','実行ログ','トレース','ブレークポイント','ソースコード','ヘッダファイル','オブジェクトファイル','実行ファイル','ビルド','テストケース','単体試験','結合試験','回帰試験','プロトコル','ネットワーク','ソケット','サーバ','クライアント','データベース','ファイルシステム','チェックポイント','ハンドシェイク',
+ 'voltage','current','resistance','capacitance','impedance','circuit','oscillator','clock','pulse','frequency','amplitude','phase','signal','filter','sensor','actuator','relay','connector','transistor','diode','capacitor','inductor','microcontroller','processor','memory','register','buffer','cache','bus','address','interrupt','interrupt handler','timer','counter','watchdog','packet','frame','header','payload','protocol','channel','firmware','software','driver','kernel','scheduler','task','thread','process','semaphore','mutex','deadlock','queue','callback','handler','timeout','exception','function','method','class','object','interface','module','pointer','array','algorithm','state machine','state transition','compiler','linker','debugger','stack','heap','socket','database','file system','source code','test case','checkpoint','handshake','checksum'
+];
+const domainNormalized=[...new Set(domainNouns.map(norm))].sort((a,b)=>b.length-a.length||a.localeCompare(b));
+const domainPattern=new RegExp(domainNormalized.map(s=>{
+ let esc=s.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&');
+ return (/^[a-z0-9_]/.test(s)?'(?<![a-z0-9_])':'')+esc+(/[a-z0-9_]$/.test(s)?'(?![a-z0-9_])':'')
+}).join('|'),'g');
+function technicalNouns(text){
+ let value=String(text).replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)),normalized=value.toLowerCase(),found=new Map,prior=null;
+ for(let m of normalized.matchAll(domainPattern)){
+  let start=m.index,end=start+m[0].length;
+  // Adjacent Japanese technical nouns form one compound; don't join English tokens.
+  if(prior&&prior.end===start&&/[一-龯ァ-ヺー]$/.test(prior.text)&&/^[一-龯ァ-ヺー]/.test(m[0])){prior={start:prior.start,end,text:value.slice(prior.start,end)}}
+  else {if(prior)found.set(norm(prior.text),prior.text);prior={start,end,text:value.slice(start,end)}}
+ }
+ if(prior)found.set(norm(prior.text),prior.text);
+ return [...found.values()]
+}
+function bodyLineLimit(value=5){let n=Number(value);return value===''||!Number.isFinite(n)?5:Math.max(0,Math.min(100,Math.trunc(n)))}
+
+async function collectSpecialistTerms(blob,file,ziplib,check=()=>{},bodyLines=5,onRecord=null){
+ let {plan,headings,captionRows,id}=await scanDocumentPlan(blob,file,ziplib,'V',check,true),pending=new Map,ready=new Set,records=[],results=new Map,titles=0,next=0;
+ function add(record,label){let terms=specialistTerms(label||'');record.terms=terms.map(t=>t.term);if(label)titles++;for(let v of terms){let k=norm(v.term),old=results.get(k);if(old){old.count++;old.rank=Math.min(old.rank,v.rank)}else results.set(k,{...v,count:1})}return record}
+ function init(i){let rec=pending.get(i);if(!rec){let e=plan[i];rec=add({file,kind:e.origin==='wholeDocOrigin'||e.origin==='unreadableOrigin'?'document':'heading',number:e.num,name:e.name,refNumber:'',refName:'',page:e.tocPage||''},e.name||'');pending.set(i,rec)}return rec}
+ async function emit(rec){check();if(onRecord)await onRecord(rec);else records.push(rec)}
+ async function flush(){while(ready.has(next)){let rec=init(next);await emit(rec);ready.delete(next);pending.delete(next);next++}}
+ let limit=bodyLineLimit(bodyLines),byBody=new Map;
+ for(let [i,e] of plan.entries()){if(limit&&e.bodyDoc&&e.origin!=='wholeDocOrigin'&&e.origin!=='unreadableOrigin'){let arr=byBody.get(e.bodyDoc)||[];arr.push(i);byBody.set(e.bodyDoc,arr)}else ready.add(i)}
+ await flush();
+ // Finalize a chapter when its body window is exhausted or the next heading
+ // begins. Emit in original TOC order; only unresolved/out-of-order rows wait.
+ if(limit&&byBody.size){let indices=[],used=0;
+  async function finish(){for(let i of indices)ready.add(i);indices=[];await flush()}
+  for await(let b of taggedDocumentBlocks(blob,file,ziplib)){
+   if(b.ordinal%512===0){await new Promise(r=>setTimeout(r,0));check()}if(b.toc||b.tocTitle)continue;
+   if(headings.has(b.ordinal)){if(indices.length)await finish();indices=byBody.get(id(b))||[];used=0;continue}
+   if(!indices.length||used>=limit)continue;
+   let lines=b.type==='table'?[b.cells.map(c=>c.text).join(' ')]:String(b.bodyRaw??b.raw??b.text??'').split(/\r\n?|\n|\x0b/);
+   for(let line of lines){if(!line.trim()||used>=limit)continue;used++;if(!caption(line.trim()))for(let term of technicalNouns(line)){let k=norm(term);for(let i of indices){let rec=init(i);if(rec.terms.some(t=>norm(t)===k))continue;rec.terms.push(term);let old=results.get(k);if(old){old.count++;old.rank=Math.min(old.rank,4)}else results.set(k,{term,rank:4,count:1})}}}
+   if(used>=limit)await finish();
+  }
+  if(indices.length)await finish();
+ }
+ // Any unresolved body references retain the metadata-only TOC row.
+ for(let i=next;i<plan.length;i++)ready.add(i);await flush();
+ // Figures/tables are emitted after TOC rows, in body order.
  let h=[...headings.entries()].sort((a,b)=>a[0]-b[0]),hi=0,head=null,seen=new Set;
- for(let c of captionRows){while(hi<h.length&&h[hi][0]<=c.ordinal)head=h[hi++][1];let k=[c.kind,c.num,norm(c.name),head?.num||'',head?.name||''].join('\x1f');if(seen.has(k))continue;seen.add(k);add({file,kind:c.kind,number:head?.num||'',name:head?.name||'',refNumber:c.num,refName:c.name,page:''},c.name)}
+ for(let c of captionRows){while(hi<h.length&&h[hi][0]<=c.ordinal)head=h[hi++][1];let k=[c.kind,c.num,norm(c.name),head?.num||'',head?.name||''].join('\x1f');if(seen.has(k))continue;seen.add(k);await emit(add({file,kind:c.kind,number:head?.num||'',name:head?.name||'',refNumber:c.num,refName:c.name,page:''},c.name))}
  return {titles,terms:[...results.values()],records}
 }
-const vocabHeaders={ja:['設計書','区分','見出し番号','見出し','図表番号','図表名','目次記載ページ','検索語'],en:['Design document','Record type','Heading no.','Heading','Figure/table no.','Figure/table title','TOC page','Search terms']};
+const vocabHeaders={ja:['設計書','区分','見出し番号','見出し','図表番号','図表名','目次記載ページ','照合キーワード'],en:['Design document','Record type','Heading no.','Heading','Figure/table no.','Figure/table title','TOC page','Matching keywords']};
 const vocabKinds={ja:{heading:'見出し',figure:'図',table:'表',document:'文書'},en:{heading:'Heading',figure:'Figure',table:'Table',document:'Document'}};
 function csvString(rows){return '\ufeff'+rows.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n')}
-function vocabularyCsv(records,lang='ja'){let l=lang==='en'?'en':'ja';return csvString([vocabHeaders[l],...records.map(r=>[r.file,vocabKinds[l][r.kind],r.number,r.name,r.refNumber,r.refName,r.page,r.terms.join('\n')])])}
+function vocabularyCsvHeader(lang='ja'){let l=lang==='en'?'en':'ja';return csvString([[l==='ja'?'設計書（表示用）':'Design document (display)',...vocabHeaders[l]]])}
+function vocabularyCsvRow(r,lang='ja',previous=null){let l=lang==='en'?'en':'ja';return '\r\n'+csvString([[r.file===previous?'':r.file,r.file,vocabKinds[l][r.kind],r.number,r.name,r.refNumber,r.refName,r.page,r.terms.join('\n')]]).slice(1)}
+function vocabularyCsv(records,lang='ja'){let previous=null;return vocabularyCsvHeader(lang)+records.map(r=>{let line=vocabularyCsvRow(r,lang,previous);previous=r.file;return line}).join('')}
 function parseCsv(text){text=String(text).replace(/^\ufeff/,'');let rows=[],row=[],field='',quoted=false,closed=false;function endField(){row.push(field);field='';closed=false}function endRow(){endField();if(row.some(x=>x!==''))rows.push(row);row=[]}
  for(let i=0;i<text.length;i++){let c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){field+='"';i++}else{quoted=false;closed=true}}else field+=c;continue}if(c==='"'&&!field&&!closed){quoted=true;continue}if(c===','){endField();continue}if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;endRow();continue}if(closed)throw Error('Invalid CSV quoted field');field+=c}
  if(quoted)throw Error('Unclosed CSV quote');if(field||row.length||closed)endRow();return rows
 }
-function parseVocabularyCsv(text){let rows=parseCsv(text);if(!rows.length)throw Error('Empty vocabulary CSV');let headers=rows.shift().map(x=>x.trim());for(let [old,current] of [['専門語','検索語'],['Technical terms','Search terms']])if(!headers.includes(current))headers=headers.map(x=>x===old?current:x);let lang=['ja','en'].find(l=>vocabHeaders[l].every(x=>headers.includes(x)));if(!lang)throw Error('Invalid vocabulary CSV header');
- let at=vocabHeaders[lang].map(x=>headers.indexOf(x)),kindMap=new Map(Object.entries(vocabKinds[lang]).map(([k,v])=>[v,k]));return rows.map((row,i)=>{let a=at.map(j=>row[j]??''),kind=kindMap.get(a[1].trim());if(!a[0].trim()||!kind)throw Error('Invalid vocabulary CSV record '+(i+2));let terms=new Map;for(let s of a[7].split(/\r\n?|\n|[|｜]/)){let v=s.trim(),k=norm(v);if(k&&!terms.has(k))terms.set(k,v)}return {file:a[0],kind,number:a[2],name:a[3],refNumber:a[4],refName:a[5],page:a[6],terms:[...terms.values()]}})
+function parseVocabularyCsv(text){let rows=parseCsv(text);if(!rows.length)throw Error('Empty vocabulary CSV');let headers=rows.shift().map(x=>x.trim());for(let [old,current] of [['専門語','照合キーワード'],['検索語','照合キーワード'],['Technical terms','Matching keywords'],['Search terms','Matching keywords']])if(!headers.includes(current))headers=headers.map(x=>x===old?current:x);let lang=['ja','en'].find(l=>vocabHeaders[l].every(x=>headers.includes(x)));if(!lang)throw Error('Invalid vocabulary CSV header');
+ let at=vocabHeaders[lang].map(x=>headers.indexOf(x)),kindMap=new Map(Object.entries(vocabKinds[lang]).map(([k,v])=>[v,k]));return rows.map((row,i)=>{let a=at.map(j=>row[j]??''),kind=kindMap.get(a[1].trim());if(!a[0].trim()||!kind)throw Error('Invalid vocabulary CSV record '+(i+2));let terms=new Map;for(let s of a[7].split(/\r\n?|\n/)){let v=s.trim(),k=norm(v);if(k&&!terms.has(k))terms.set(k,v)}return {file:a[0],kind,number:a[2],name:a[3],refNumber:a[4],refName:a[5],page:a[6],terms:[...terms.values()]}})
 }
 function preparedSize(i){let n=1024;for(let map of [i.tokens,i.functions,i.literals,i.keywordLines])for(let [k,v] of map)n+=128+2*(k.length+String(v?.value??v).length);for(let c of i.comments)n+=80+2*c.text.length;for(let s of i.signatures)n+=256+2*JSON.stringify(s).length;return n+2*(i.overview?.text.length||0)}
 function sourceMappingInfo(s,rules,options=null){
@@ -411,5 +459,5 @@ function createChapterMapper(sourceNames,keywords=[],rules=new Map,evidenceLimit
 }
 function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new Map,options=null){let mapper=createChapterMapper(sourceNames,keywords,rules,Infinity,options);for(let s of sources)mapper.addSource(s);for(let file of docNames)mapper.mapDocument(file,index.filter(d=>d.file===file));return mapper.finish()}
 
-const api={vocabHeaders,vocabKinds,vocabularyCsv,parseVocabularyCsv,csvString,collectSpecialistTerms,specialistTerms,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
+const api={vocabHeaders,vocabKinds,vocabularyCsvHeader,vocabularyCsvRow,vocabularyCsv,parseVocabularyCsv,parseCsv,csvString,collectSpecialistTerms,specialistTerms,technicalNouns,bodyLineLimit,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
 })(globalThis);

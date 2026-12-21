@@ -1,0 +1,310 @@
+{
+  "version": "0.4.11",
+  "nativeBrowser": false,
+  "environment": "Node.js v24.24.0 with production handlers in a simulated DOM",
+  "runs": [
+    {
+      "copies": 1,
+      "documents": 19,
+      "sources": 33,
+      "bytes": {
+        "sources": 3058,
+        "designs": 542745,
+        "largestSource": 178,
+        "largestDesign": 44517
+      },
+      "unit": "MiB",
+      "checkpoints": [
+        {
+          "label": "after Node/runtime/module load",
+          "rss": 42.07,
+          "heapTotal": 12.36,
+          "heapUsed": 7.26,
+          "external": 3.83,
+          "arrayBuffers": 0.14,
+          "maxRSSMiB": 42.07
+        },
+        {
+          "label": "initialized app",
+          "rss": 46.27,
+          "heapTotal": 12.86,
+          "heapUsed": 7.79,
+          "external": 3.83,
+          "arrayBuffers": 0.14,
+          "maxRSSMiB": 46.27
+        },
+        {
+          "label": "selected files",
+          "rss": 50.64,
+          "heapTotal": 13.11,
+          "heapUsed": 8.3,
+          "external": 4.36,
+          "arrayBuffers": 0.72,
+          "maxRSSMiB": 50.64
+        },
+        {
+          "label": "after extraction, before GC",
+          "rss": 136.07,
+          "heapTotal": 87.33,
+          "heapUsed": 20.96,
+          "external": 6.18,
+          "arrayBuffers": 2.98,
+          "maxRSSMiB": 136.07
+        },
+        {
+          "label": "after extraction, after GC",
+          "rss": 129.3,
+          "heapTotal": 77.11,
+          "heapUsed": 9.92,
+          "external": 6.18,
+          "arrayBuffers": 0.73,
+          "maxRSSMiB": 136.07
+        },
+        {
+          "label": "fresh app with sources",
+          "rss": 129.3,
+          "heapTotal": 75.36,
+          "heapUsed": 10.09,
+          "external": 3.93,
+          "arrayBuffers": 0.73,
+          "maxRSSMiB": 136.07
+        },
+        {
+          "label": "after match and HTML export before GC",
+          "rss": 130.68,
+          "heapTotal": 76.55,
+          "heapUsed": 16.11,
+          "external": 4.6,
+          "arrayBuffers": 1.62,
+          "maxRSSMiB": 136.07
+        },
+        {
+          "label": "after match and HTML export after GC",
+          "rss": 129.88,
+          "heapTotal": 76.76,
+          "heapUsed": 11.27,
+          "external": 4.6,
+          "arrayBuffers": 0.95,
+          "maxRSSMiB": 136.07
+        }
+      ],
+      "extractionSampledPeak": {
+        "heapUsed": 43.31,
+        "external": 8.29,
+        "arrayBuffers": 4.97,
+        "rss": 136.07
+      },
+      "matchingSampledPeak": {
+        "heapUsed": 16.11,
+        "external": 4.6,
+        "arrayBuffers": 1.62,
+        "rss": 130.68
+      },
+      "processed": 33,
+      "rows": 69,
+      "note": "Simulated DOM and saved HTML output included. 1ms sampling may miss synchronous allocations; GC measurements indicate retained memory only."
+    },
+    {
+      "copies": 10,
+      "documents": 190,
+      "sources": 330,
+      "bytes": {
+        "sources": 30580,
+        "designs": 5427450,
+        "largestSource": 178,
+        "largestDesign": 44517
+      },
+      "unit": "MiB",
+      "checkpoints": [
+        {
+          "label": "after Node/runtime/module load",
+          "rss": 41.95,
+          "heapTotal": 12.61,
+          "heapUsed": 7.25,
+          "external": 3.83,
+          "arrayBuffers": 0.14,
+          "maxRSSMiB": 41.95
+        },
+        {
+          "label": "initialized app",
+          "rss": 46.02,
+          "heapTotal": 12.86,
+          "heapUsed": 7.79,
+          "external": 3.83,
+          "arrayBuffers": 0.14,
+          "maxRSSMiB": 46.02
+        },
+        {
+          "label": "selected files",
+          "rss": 54.4,
+          "heapTotal": 17.11,
+          "heapUsed": 8.62,
+          "external": 3.89,
+          "arrayBuffers": 0.72,
+          "maxRSSMiB": 54.4
+        },
+        {
+          "label": "after extraction, before GC",
+          "rss": 221.96,
+          "heapTotal": 151.25,
+          "heapUsed": 71.57,
+          "external": 8.85,
+          "arrayBuffers": 5.73,
+          "maxRSSMiB": 239.4
+        },
+        {
+          "label": "after extraction, after GC",
+          "rss": 213.89,
+          "heapTotal": 141.53,
+          "heapUsed": 10.26,
+          "external": 8.84,
+          "arrayBuffers": 0.82,
+          "maxRSSMiB": 239.4
+        },
+        {
+          "label": "fresh app with sources",
+          "rss": 213.89,
+          "heapTotal": 140.78,
+          "heapUsed": 10.46,
+          "external": 3.93,
+          "arrayBuffers": 0.82,
+          "maxRSSMiB": 239.4
+        },
+        {
+          "label": "after match and HTML export before GC",
+          "rss": 223.95,
+          "heapTotal": 149.14,
+          "heapUsed": 33.47,
+          "external": 6.48,
+          "arrayBuffers": 4.22,
+          "maxRSSMiB": 239.4
+        },
+        {
+          "label": "after match and HTML export after GC",
+          "rss": 219.56,
+          "heapTotal": 145.38,
+          "heapUsed": 14.58,
+          "external": 6.48,
+          "arrayBuffers": 1.67,
+          "maxRSSMiB": 239.4
+        }
+      ],
+      "extractionSampledPeak": {
+        "heapUsed": 90.34,
+        "external": 15.51,
+        "arrayBuffers": 12.3,
+        "rss": 239.4
+      },
+      "matchingSampledPeak": {
+        "heapUsed": 65.17,
+        "external": 6.48,
+        "arrayBuffers": 4.22,
+        "rss": 223.95
+      },
+      "processed": 330,
+      "rows": 690,
+      "note": "Simulated DOM and saved HTML output included. 1ms sampling may miss synchronous allocations; GC measurements indicate retained memory only."
+    },
+    {
+      "copies": 50,
+      "documents": 950,
+      "sources": 1650,
+      "bytes": {
+        "sources": 152900,
+        "designs": 27137250,
+        "largestSource": 178,
+        "largestDesign": 44517
+      },
+      "unit": "MiB",
+      "checkpoints": [
+        {
+          "label": "after Node/runtime/module load",
+          "rss": 41.82,
+          "heapTotal": 12.11,
+          "heapUsed": 7.25,
+          "external": 3.83,
+          "arrayBuffers": 0.14,
+          "maxRSSMiB": 41.82
+        },
+        {
+          "label": "initialized app",
+          "rss": 46.04,
+          "heapTotal": 12.86,
+          "heapUsed": 7.78,
+          "external": 3.83,
+          "arrayBuffers": 0.14,
+          "maxRSSMiB": 46.04
+        },
+        {
+          "label": "selected files",
+          "rss": 58.65,
+          "heapTotal": 19.11,
+          "heapUsed": 10.28,
+          "external": 3.9,
+          "arrayBuffers": 0.72,
+          "maxRSSMiB": 58.79
+        },
+        {
+          "label": "after extraction, before GC",
+          "rss": 231.48,
+          "heapTotal": 154.74,
+          "heapUsed": 34.56,
+          "external": 7.45,
+          "arrayBuffers": 4.73,
+          "maxRSSMiB": 252.04
+        },
+        {
+          "label": "after extraction, after GC",
+          "rss": 223.36,
+          "heapTotal": 147.19,
+          "heapUsed": 13.25,
+          "external": 7.45,
+          "arrayBuffers": 1.21,
+          "maxRSSMiB": 252.04
+        },
+        {
+          "label": "fresh app with sources",
+          "rss": 223.36,
+          "heapTotal": 144.19,
+          "heapUsed": 14.07,
+          "external": 3.93,
+          "arrayBuffers": 1.21,
+          "maxRSSMiB": 252.04
+        },
+        {
+          "label": "after match and HTML export before GC",
+          "rss": 331.56,
+          "heapTotal": 215.13,
+          "heapUsed": 139.03,
+          "external": 40.72,
+          "arrayBuffers": 31.32,
+          "maxRSSMiB": 331.56
+        },
+        {
+          "label": "after match and HTML export after GC",
+          "rss": 274.16,
+          "heapTotal": 170.02,
+          "heapUsed": 31.14,
+          "external": 40.72,
+          "arrayBuffers": 8.25,
+          "maxRSSMiB": 331.56
+        }
+      ],
+      "extractionSampledPeak": {
+        "heapUsed": 97.59,
+        "external": 17.31,
+        "arrayBuffers": 14.01,
+        "rss": 252.04
+      },
+      "matchingSampledPeak": {
+        "heapUsed": 139.03,
+        "external": 40.72,
+        "arrayBuffers": 31.32,
+        "rss": 331.56
+      },
+      "processed": 1650,
+      "rows": 3450,
+      "note": "Simulated DOM and saved HTML output included. 1ms sampling may miss synchronous allocations; GC measurements indicate retained memory only."
+    }
+  ]
+}

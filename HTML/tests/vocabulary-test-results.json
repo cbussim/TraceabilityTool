@@ -1,0 +1,82 @@
+{
+  "version": "0.4.15",
+  "environment": "Node.js v24.24.0; production handlers in simulated DOM; native Chromium unavailable",
+  "nativeBrowser": false,
+  "windowsNativePicker": false,
+  "cases": [
+    {
+      "name": "default 5 logical lines; numbered bullets; hard breaks; next heading boundary; technical nouns; TOC pages; A/B columns",
+      "status": "PASS"
+    },
+    {
+      "name": "2/6/0 lines, stale CSV invalidated after setting change",
+      "status": "PASS"
+    },
+    {
+      "name": "save picker cancellation, disk write failure, and partial output on stop",
+      "status": "PASS"
+    },
+    {
+      "name": "reviewed CSV without documents; display column ignored; literal pipe; deep folders and duplicate filenames",
+      "status": "PASS"
+    },
+    {
+      "name": "single-document result saves directly with original extension",
+      "status": "PASS"
+    },
+    {
+      "name": "Direct output, duplicate names and existing files preserved on second run",
+      "status": "PASS"
+    },
+    {
+      "name": "document-specific ZIP/CSV: duplicate basenames, DOC/DOCX, case collision, path traversal, unmatched rows, individual selection, unchanged reverse",
+      "status": "PASS"
+    },
+    {
+      "name": "standard mixed: CSV generation, clean reimport, complete source scan, HTML/CSV/XLSX export",
+      "status": "PASS"
+    },
+    {
+      "name": "Extended-v1.0: CSV generation, clean reimport, complete source scan, HTML/CSV/XLSX export",
+      "status": "PASS"
+    }
+  ],
+  "corpora": [
+    {
+      "name": "standard mixed",
+      "sources": 20,
+      "designs": 20,
+      "expectedReadErrors": 0,
+      "actualReadErrors": [],
+      "rows": 840,
+      "uniqueTerms": 452,
+      "rowsWithCandidates": 262,
+      "links": 318,
+      "extractMs": 1509,
+      "matchMs": 144,
+      "status": "保存完了 TraceabilityInput.csv / CSV行数 840 / 候補キーワード 452 / 対象の見出し・図表名 840",
+      "maxRSSKiB": 147128
+    },
+    {
+      "name": "Extended-v1.0",
+      "sources": 33,
+      "designs": 19,
+      "expectedReadErrors": 2,
+      "actualReadErrors": [
+        "ERROR TERM Extended-v1.0/10_ReadErrors/design/Invalid_DO_NOT_OPEN.doc: Unsupported compound file",
+        "ERROR TERM Extended-v1.0/10_ReadErrors/design/Invalid_DO_NOT_OPEN.docx: ZIP directory not found"
+      ],
+      "rows": 69,
+      "uniqueTerms": 34,
+      "rowsWithCandidates": 3,
+      "links": 3,
+      "extractMs": 679,
+      "matchMs": 51,
+      "status": "保存完了 TraceabilityInput.csv / CSV行数 69 / 候補キーワード 34 / 対象の見出し・図表名 67 / エラーあり（ログを確認） 2",
+      "maxRSSKiB": 167996
+    }
+  ],
+  "total": 9,
+  "failed": 0,
+  "maxRSSKiB": 167996
+}

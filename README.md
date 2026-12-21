@@ -8,13 +8,13 @@ An offline tool for finding candidate traceability links between C/C++/C# source
 
 | Edition | Input | Output |
 |---|---|---|
-| [HTML v0.4.8](HTML/README.md) | C, C++, C#, .h, .hpp; DOC and DOCX | Interactive HTML, CSV, XLSX |
+| [HTML v0.4.15](HTML/README.md) | C, C++, C#, .h, .hpp; DOC and DOCX | Interactive HTML, CSV, XLSX |
 | [VBScript v0.4](VBS/README.md) | C, C++, C#, .h, .hpp; DOC | XLSX, source links, Word bookmark links in copies |
 
 ## Quick start
 
-Download or clone the complete repository and extract it locally.
-- HTML: Open [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html). Create, save and review the per-record search-term CSV, then select it and the source folder to match without rereading design documents. TOC rows and following figure/table entries retain corresponding source files and comment overviews. Interrupted CSV matching can resume from saved HTML with the same source selection. Direct chapter mapping and user-specified detailed search remain available.
+[Download the complete public ZIP](https://github.com/cbussim/TraceabilityTool/archive/refs/heads/main.zip) and extract it locally. Open the HTML edition in Edge or Chrome.
+- HTML: Open [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html). Create, save and review the per-record search-term CSV, then select it and the source folder to match and save results directly in the selected folder. TOC rows and following figure/table entries retain corresponding source files and comment overviews. Interrupted CSV matching can resume from saved HTML with the same source selection. Direct chapter mapping and user-specified detailed search remain available.
 - VBScript: On Windows with Windows Script Host and desktop Word and Excel, run `VBS/RunTool.cmd`. Run `VBS/TestSample.cmd` for the bundled standard fixture, or `VBS/TestUnicode.cmd` for the Japanese-path sample. Word bookmark links target copies, not original documents.
 
 ## Documentation and examples
