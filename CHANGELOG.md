@@ -1,5 +1,10 @@
 # Changelog
 
+## HTML v0.4.6 — 2026-12-21
+- Add the containing (deepest) original heading number to keyword results and the design index. Read literal heading numbers, supported DOCX list numbering, and numbers from unambiguously matched cached TOC entries. Leave unavailable numbers blank; binary DOC automatic numbering definitions are not decoded.
+- Chapter mapping only (low memory) processes one design plus one source at a time. Retain only correspondence results and bounded evidence excerpts (800 characters plus ellipsis), not full source text, global document index, keyword match rows or full-text previews. Cross-file identifier ownership and cross-file name-only suppression are not applied in this mode; candidate counts can differ. CSV exports the selected mapping, XLSX has only the two correspondence sheets, and saved HTML retains mappings. Repeated file reads may take longer. Peak heap on the target browser and extremely large single files/results remain unverified.
+- 21/21 simulated DOM cases and 9/9 manual keyword regressions passed. In each standard DOC, DOCX and mixed variant (20 sources, 20 documents, 400 pages), all 400 expected associations and 20 reverse files were present. Batch mode returned 402 candidates versus 400 in full mode (no cross-file suppression). VBScript unchanged.
+
 ## HTML v0.4.5 — 2026-12-21
 - Unlinked chapter/file rows retain their labels and have empty correspondence, evidence and status cells in both lists and CSV/XLSX. True empty Excel cells. Chapter tests 12/12 passed. VBScript unchanged.
 
@@ -14,7 +19,7 @@
 - 9/9 simulated DOM tests passed, including DOC/DOCX, saved HTML, CSV/XLSX and cancellation. Native browser test blocked by missing Chromium executable. VBScript unchanged.
 
 ## Project v0.8 — In development (preview)
-- Project-level development preview: HTML v0.4.5 and VBScript v0.4. Component versions remain independent.
+- Project-level development preview: HTML v0.4.6 and VBScript v0.4. Component versions remain independent.
 - Windows/Office COM acceptance and native-browser verification of the latest HTML changes remain pending.
 
 ## HTML v0.4.2 — 2026-12-21

@@ -1,5 +1,5 @@
 {
-  "version": "0.4.5",
+  "version": "0.4.6",
   "nativeBrowser": false,
   "environment": "Node.js v24.24.0 production handlers in simulated DOM",
   "cases": [
@@ -50,8 +50,44 @@
     {
       "test": "no candidate: preserve chapter/file labels and blank all mapping, evidence, status cells in UI, CSV and XLSX",
       "result": "PASS"
+    },
+    {
+      "test": "original DOCX automatic numbering: inherited styles, explicit ilvl, start override, nested reset, table cell, unnumbered section and preface",
+      "result": "PASS"
+    },
+    {
+      "test": "matching passage heading number in trace table, index, CSV, XLSX and reloaded HTML",
+      "result": "PASS"
+    },
+    {
+      "test": "cached TOC number propagated to actual passage and identical child titles distinguished by parent",
+      "result": "PASS"
+    },
+    {
+      "test": "pairwise batch stores only result mappings, not source text/full index/match rows; no cross-file content comparison",
+      "result": "PASS"
+    },
+    {
+      "test": "batch CSV, two-sheet Excel and standalone HTML reload without full-text preview",
+      "result": "PASS"
+    },
+    {
+      "test": "batch full standard DOC fixture: all 400 expected chapter-file associations present; 20 reverse files; no retained full index/source text (402 candidate links)",
+      "result": "PASS"
+    },
+    {
+      "test": "batch full standard DOCX fixture: all 400 expected chapter-file associations present; 20 reverse files; no retained full index/source text (402 candidate links)",
+      "result": "PASS"
+    },
+    {
+      "test": "batch full standard Mixed DOC/DOCX fixture: all 400 expected chapter-file associations present; 20 reverse files; no retained full index/source text (402 candidate links)",
+      "result": "PASS"
+    },
+    {
+      "test": "batch cancellation does not publish partial mapping",
+      "result": "PASS"
     }
   ],
-  "total": 12,
+  "total": 21,
   "failed": 0
 }

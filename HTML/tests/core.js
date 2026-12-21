@@ -50,19 +50,66 @@ function tocEntry(raw,level=0,explicit=false){
 function markToc(blocks){let scanning=false,title=null;for(let b of blocks){if(b.type==='table'){scanning=false;title=null;continue}if(tocTitle(b.text)){title=b;scanning=true;continue}
  let entry=tocEntry(b.raw??b.text,b.tocLevel||0,!!(b.tocLevel||b.tocField));if(entry&&(scanning||b.tocLevel||b.tocField)){if(title)title.tocTitle=true;b.toc=entry;continue}scanning=false;title=null}
 }
-function paragraphsToIndex(blocks,file){markToc(blocks);let stack=[],idx=[],seq=0,tableNum=0;let head=()=>{let h=stack.filter(Boolean),a=h.at(-1)||{};return {headingNum:a.num||'',headingName:a.name||'',headingPath:h.map(x=>[x.num,x.name].filter(Boolean).join(' ')).join(' > ')}};
+// Use the original heading number, never invent a new sequence.
+// A cached TOC can recover missing numbers only for unambiguous body headings.
+function resolveHeadings(blocks,legacy=false){
+ let toc=blocks.filter(b=>b.toc).map(b=>b.toc),actual=[],bodyStack=[],tocStack=[];
+ const key=(stack,level,name)=>{stack.length=level;stack[level-1]=norm(name);return stack.filter(Boolean).join('\x1f')};
+ const normNum=n=>norm(n||'').replace(/[.)]+$/,'');
+ let names=new Map,legacyTitles=new Set(legacy?toc.map(t=>norm(t.name)):[]);
+ for(let b of blocks){if(b.type==='table'||b.toc||b.tocTitle||caption(b.text))continue;let h=heading(b.text,b.level||0);if(h&&h.level>=1&&h.level<=9){if(b.numLabel)h={...h,num:b.numLabel,name:b.text};b.h=h}
+  if(legacyTitles.size){let n=norm(b.text);if(legacyTitles.has(n)){if(!names.has(n))names.set(n,[]);names.get(n).push(b)}}}
+ // Binary DOC lacks the outline-style information in our text extractor.
+ // Recover a heading only if its TOC title and exact body paragraph are both unique.
+ if(legacy){let counts=new Map;for(let t of toc){let n=norm(t.name);counts.set(n,(counts.get(n)||0)+1)}
+  for(let t of toc){let n=norm(t.name),bs=names.get(n)||[];if(t.num&&counts.get(n)===1&&bs.length===1&&!bs[0].h&&t.level>=1&&t.level<=9)bs[0].h={name:bs[0].text,num:t.num,level:t.level}}}
+ for(let b of blocks)if(b.h)actual.push({h:b.h,path:key(bodyStack,b.h.level,b.h.name)});
+ let proposals=new Map;
+ for(let t of toc){let path=key(tocStack,Math.max(1,Math.min(9,t.level||1)),t.name);if(!t.num)continue;
+  let candidates=actual.filter(a=>norm(a.h.name)===norm(t.name)&&(!a.h.num||normNum(a.h.num)===normNum(t.num))),exact=candidates.filter(a=>a.h.num&&normNum(a.h.num)===normNum(t.num)),samePath=candidates.filter(a=>a.path===path),found=exact.length===1?exact[0]:samePath.length===1?samePath[0]:candidates.length===1?candidates[0]:null;
+  if(found&&!found.h.num){let ns=proposals.get(found)||new Set;ns.add(t.num);proposals.set(found,ns)}}
+ for(let [a,ns] of proposals)if(ns.size===1)a.h.num=[...ns][0];
+}
+function paragraphsToIndex(blocks,file,legacy=false){markToc(blocks);resolveHeadings(blocks,legacy);let stack=[],idx=[],seq=0,tableNum=0;let head=()=>{let h=stack.filter(Boolean),a=h.at(-1)||{};return {headingNum:a.num||'',headingName:a.name||'',headingPath:h.map(x=>[x.num,x.name].filter(Boolean).join(' ')).join(' > ')}};
  function add(text,type,loc,cap=null,extra={}){if(!text)return;idx.push({id:'D'+String(++seq).padStart(6,'0'),file,text,type,loc,...head(),tableNum:cap?.kind==='table'?cap.num:'',tableName:cap?.kind==='table'?cap.name:'',figureNum:cap?.kind==='figure'?cap.num:'',figureName:cap?.kind==='figure'?cap.name:'',...extra})}
  for(let i=0;i<blocks.length;i++){let b=blocks[i];if(b.type==='table'){tableNum++;let prev=caption(blocks[i-1]?.text||''),next=caption(blocks[i+1]?.text||''),inner=caption(b.cells[0]?.text||'');let candidates=[prev,next,inner].filter(c=>c?.kind==='table');let cap=candidates.length&&candidates.every(c=>c.num===candidates[0].num&&c.name===candidates[0].name)?candidates[0]:null;for(let c of b.cells)add(c.text,'cell','table#'+tableNum+' row='+c.row+' col='+c.col,cap,{page:b.page||'',positionStatus:cap?'caption candidate':'caption unavailable; heading retained'});continue}
- if(b.tocTitle){add(b.text,'tocTitle',b.loc||('paragraph '+(i+1)));continue}if(b.toc){add(b.toc.label,'toc',b.loc||('paragraph '+(i+1)),null,{tocNum:b.toc.num,tocName:b.toc.name,tocLevel:b.toc.level,tocPage:b.toc.page});continue}let cap=caption(b.text);let h=cap?null:heading(b.text,b.level||0);if(h&&h.level>=1&&h.level<=9){stack.length=h.level;stack[h.level-1]=h}add(b.text,cap?(cap.kind==='table'?'tableCaption':'figureCaption'):h?'heading':'body',b.loc||('paragraph '+(i+1)),cap,{page:b.page||'',positionStatus:h&&!h.num?'heading number unavailable':'',...(h?{headingLevel:h.level}:{})})}
+ if(b.tocTitle){add(b.text,'tocTitle',b.loc||('paragraph '+(i+1)));continue}if(b.toc){add(b.toc.label,'toc',b.loc||('paragraph '+(i+1)),null,{tocNum:b.toc.num,tocName:b.toc.name,tocLevel:b.toc.level,tocPage:b.toc.page});continue}let cap=caption(b.text),h=b.h;if(h){stack.length=h.level;stack[h.level-1]=h}add(b.text,cap?(cap.kind==='table'?'tableCaption':'figureCaption'):h?'heading':'body',b.loc||('paragraph '+(i+1)),cap,{page:b.page||'',positionStatus:h&&!h.num?'heading number unavailable':'',...(h?{headingLevel:h.level}:{})})}
  return idx;
+}
+// OOXML numbering is separate from paragraph text. Track each concrete numId
+// in document order, including ordinary numbered paragraphs and table cells.
+function wordNumbering(root,styleMap){
+ const val=(n,k)=>child(n,k)?.a.val,integer=(x,fallback)=>x===undefined?fallback:/^\d+$/.test(x)&&Number.isSafeInteger(+x)?+x:null;
+ const abstract=new Map(walk(root,'abstractNum').map(a=>[a.a.abstractNumId,a])),nums=new Map(walk(root,'num').map(n=>[n.a.numId,n])),lists=new Map,counters=new Map;
+ function getList(id,seen=new Set){if(lists.has(id))return lists.get(id);if(seen.has(id))return null;seen.add(id);let n=nums.get(id),a=abstract.get(val(n,'abstractNumId'));if(!a)return null;
+  let levels=new Map,link=val(a,'numStyleLink');if(link){let linked=styleMap[link]?.numId,base=linked&&getList(linked,seen);if(!base)return null;for(let [i,l] of base)levels.set(i,{...l})}
+  function level(l,base={}){return {start:integer(val(l,'start'),base.start??0),format:val(l,'numFmt')??base.format??'decimal',text:val(l,'lvlText')??base.text,style:val(l,'pStyle')??base.style,restart:integer(val(l,'lvlRestart'),base.restart),legal:child(l,'isLgl')? !['0','false','off'].includes(val(l,'isLgl')):base.legal}}
+  for(let l of kids(a,'lvl')){let i=integer(l.a.ilvl,null);if(i!==null&&i<=8)levels.set(i,level(l,levels.get(i)))}
+  for(let o of kids(n,'lvlOverride')){let i=integer(o.a.ilvl,null);if(i===null||i>8)continue;let l=child(o,'lvl'),v=l?level(l,levels.get(i)):{...levels.get(i)};v.start=child(o,'startOverride')?integer(val(o,'startOverride'),null):levels.get(i)?.start;levels.set(i,v)}
+  lists.set(id,levels);return levels
+ }
+ function format(n,f){if(n===null||n===undefined||!Number.isSafeInteger(n)||n<0)return null;
+  if(f==='decimal')return String(n);if(f==='decimalZero')return String(n).padStart(2,'0');if(f==='decimalFullWidth')return String(n).replace(/\d/g,c=>String.fromCharCode(c.charCodeAt(0)+65248));
+  if(f==='upperLetter'||f==='lowerLetter'){if(n<1||n>26)return null;return String.fromCharCode((f==='upperLetter'?65:97)+n-1)}
+  if(f==='upperRoman'||f==='lowerRoman'){if(n<1||n>3999)return null;let out='';for(let [v,t] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){out+=t;n-=v}return f==='lowerRoman'?out.toLowerCase():out}
+  return null
+ }
+ return (p,st)=>{let pr=child(child(p,'pPr'),'numPr'),id=val(pr,'numId')??st.numId;if(id===undefined||id==='0')return '';let levels=getList(id);if(!levels)return '';
+  let direct=integer(val(pr,'ilvl'),undefined),linkedId=st.ids.find(id=>[...levels.values()].some(l=>l.style===id)),linked=linkedId?[...levels].filter(([,l])=>l.style===linkedId):[];let i=direct??(linked.length===1?linked[0][0]:st.ilvl??0),l=levels.get(i);if(!l||l.start===null||l.start===undefined)return '';
+  let c=counters.get(id)||new Map;counters.set(id,c);c.set(i,c.has(i)?c.get(i)+1:l.start);
+  for(let [j,v] of levels)if(j>i){let restart=v.restart===undefined?j:v.restart;if(restart!==0&&restart!==null&&restart<=j&&i<restart)c.delete(j)}
+  if(!l.text||!/%[1-9]/.test(l.text)||['bullet','none'].includes(l.format))return '';
+  let valid=true,label=l.text.replace(/%([1-9])/g,(_,n)=>{let j=+n-1,v=levels.get(j);if(!v||j>i){valid=false;return ''}let x=format(c.get(j)??v.start,l.legal?'decimal':v.format);if(x===null){valid=false;return ''}return x});
+  return valid?label.trim():''
+ }
 }
 async function docxIndex(bytes,file,ziplib){
  let z=await ziplib.loadAsync(bytes),read=async n=>z.file(n)?xml(await z.file(n).async('string')):null,root=await read('word/document.xml');if(!root)throw Error('Missing document.xml');
- let styles=await read('word/styles.xml'),styleMap={};for(let s of walk(styles,'style')){let pr=child(s,'pPr'),o=child(pr,'outlineLvl'),nm=child(s,'name')?.a.val||'',id=s.a.styleId;let h=(nm+' '+id).match(/(?:heading|見出し)[ _-]*([1-9])/i),toc=(nm+' '+id).match(/(?:toc|目次)[ _-]*([1-9])/i);styleMap[id]={level:o?+o.a.val+1:h?+h[1]:0,toc:toc?+toc[1]:0,parent:child(s,'basedOn')?.a.val}}
- function style(p){let pr=child(p,'pPr'),o=child(pr,'outlineLvl'),id=child(pr,'pStyle')?.a.val,level=o?+o.a.val+1:0,toc=0;for(let n=0;id&&n<20;n++){let m=String(id).match(/^(?:toc|目次)[ _-]*([1-9])$/i);if(m)toc=+m[1];let s=styleMap[id];if(!s)break;level||=s.level;toc||=s.toc;id=s.parent}return {level,toc}}
- let body=walk(root,'body')[0],blocks=[];
- function visit(b,withinToc=false){if(b.n==='p'){let raw=ptextRaw(b),text=clean(raw),st=style(b);if(text)blocks.push({text,raw,level:st.level,tocLevel:st.toc,tocField:withinToc})}
- else if(b.n==='tbl'){let cells=[];kids(b,'tr').forEach((r,ri)=>kids(r,'tc').forEach((c,ci)=>{let t=kids(c,'p').map(ptext).filter(Boolean).join(' ');if(t)cells.push({text:t,row:ri+1,col:ci+1})}));blocks.push({type:'table',cells})}
+ let styles=await read('word/styles.xml'),styleMap={};for(let s of walk(styles,'style')){let pr=child(s,'pPr'),o=child(pr,'outlineLvl'),nm=child(s,'name')?.a.val||'',id=s.a.styleId,np=child(pr,'numPr');let h=(nm+' '+id).match(/(?:heading|見出し)[ _-]*([1-9])/i),toc=(nm+' '+id).match(/(?:toc|目次)[ _-]*([1-9])/i);styleMap[id]={level:o?+o.a.val+1:h?+h[1]:0,toc:toc?+toc[1]:0,parent:child(s,'basedOn')?.a.val,numId:child(np,'numId')?.a.val,ilvl:child(np,'ilvl')?+child(np,'ilvl').a.val:undefined}}
+ function style(p){let pr=child(p,'pPr'),o=child(pr,'outlineLvl'),id=child(pr,'pStyle')?.a.val,level=o?+o.a.val+1:0,toc=0,numId,ilvl,ids=[];for(let n=0;id&&n<20;n++){ids.push(id);let m=String(id).match(/^(?:toc|目次)[ _-]*([1-9])$/i);if(m)toc=+m[1];let s=styleMap[id];if(!s)break;level||=s.level;toc||=s.toc;numId??=s.numId;ilvl??=s.ilvl;id=s.parent}return {level,toc,numId,ilvl,ids}}
+ let number=wordNumbering(await read('word/numbering.xml'),styleMap),body=walk(root,'body')[0],blocks=[];
+ function visit(b,withinToc=false){if(b.n==='p'){let raw=ptextRaw(b),text=clean(raw),st=style(b),numLabel=number(b,st);if(text)blocks.push({text,raw,level:st.level,tocLevel:st.toc,tocField:withinToc,numLabel})}
+ else if(b.n==='tbl'){let cells=[];kids(b,'tr').forEach((r,ri)=>kids(r,'tc').forEach((c,ci)=>{for(let p of walk(c,'p'))number(p,style(p));let t=kids(c,'p').map(ptext).filter(Boolean).join(' ');if(t)cells.push({text:t,row:ri+1,col:ci+1})}));blocks.push({type:'table',cells})}
  else if(b.n==='sdt'){let props=child(b,'sdtPr'),gallery=walk(props,'docPartGallery').map(x=>x.a.val||'').join(' '),content=child(b,'sdtContent');for(let c of content?.c||[])if(typeof c==='object')visit(c,withinToc||/table of contents|目次/i.test(gallery))}
  else if(b.n==='customXml')for(let c of b.c||[])if(typeof c==='object')visit(c,withinToc)}
  for(let b of body?.c||[])if(typeof b==='object')visit(b);
@@ -84,7 +131,7 @@ function docIndex(bytes,file){
   if(c==='\x13'||c==='\x14'||c==='\x15'||c==='\x01'||c==='\x08')continue;part+=c
  }
  if(table)flushTable();flushPart(raw.length);
- return paragraphsToIndex(blocks,file);
+ return paragraphsToIndex(blocks,file,true);
 }
 const stop=new Set('int void char bool short long float double unsigned signed const static extern inline auto struct class union enum namespace template typename typedef return break continue switch case default while for if else do new delete sizeof nullptr null true false public private protected include define pragma endif ifdef ifndef uint std this using throw try catch main size value result temp tmp ptr index num len test get set is has to from with and or not the of'.split(' '));
 function dict(text){let out=new Map;for(let s of text.split(/\r?\n/)){if(!s||s.startsWith('#'))continue;let a=s.split('\t');if(a.length===3)out.set(a[0].trim().toLowerCase(),[a[1].split('|'),a[2].toLowerCase()])}return out}
@@ -138,16 +185,19 @@ function sourceMappingInfo(s,rules){
  }
  return {source:s,full:foldedPath(s.file),base:foldedPath(baseName(s.file)),tokens,functions,literals,comments,signatures};
 }
-function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new Map){
+function createChapterMapper(sourceNames,keywords=[],rules=new Map,evidenceLimit=Infinity){
  // Mapping-only supplemental vocabulary; never inserted into the manual search list.
  let added=dict('channel\tチャネル|チャンネル\tconcept\nconfigure\t設定|構成\taction\nconfiguration\t設定|構成\tconcept\ndevice\t装置|デバイス\tconcept\ndiagnostic\t診断\tconcept\nsensor\tセンサ|センサー\tconcept\ncontrol\t制御\tconcept\ntimer\tタイマ|タイマー\tconcept\ncommunication\t通信\tconcept\nnetwork\tネットワーク\tconcept');
- rules=new Map([...added,...rules]);let infos=sources.map(s=>sourceMappingInfo(s,rules)),bySource=new Map(infos.map(i=>[i.source.file,i])),symbolOwners=new Map,signatureOwners=new Map,baseOwners=new Map,keywordOwners=new Map,literalOwners=new Map;
+ rules=new Map([...added,...rules]);let infos=[],bySource=new Map,symbolOwners=new Map,signatureOwners=new Map,baseOwners=new Map,keywordOwners=new Map,literalOwners=new Map;
  const own=(map,key,info)=>{let a=map.get(key)||new Set;a.add(info.source.file);map.set(key,a)};
- for(let i of infos){own(baseOwners,i.base,i);for(let k of new Set([...i.tokens.keys(),...i.functions.keys()]))own(symbolOwners,k,i);for(let k of i.literals.keys())own(literalOwners,k,i);for(let k of new Set([...i.tokens.keys(),...i.functions.keys()]))own(literalOwners,k,i);for(let sig of i.signatures)own(signatureOwners,sig.key,i);for(let [k] of keywords)if(k&&contains(norm(i.source.code||''),k))own(keywordOwners,k,i)}
+ function addSource(s){let i=sourceMappingInfo(s,rules),raw=String(s.code||'');i.source={id:s.id,file:s.file};i.keywordLines=new Map;
+  if(keywords.length){let full=norm(raw),lines=raw.split('\n');for(let [k] of keywords)if(k&&contains(full,k)){own(keywordOwners,k,i);i.keywordLines.set(k,lines.findIndex(x=>contains(norm(x),k))+1)}}
+  infos.push(i);bySource.set(s.file,i);own(baseOwners,i.base,i);for(let k of new Set([...i.tokens.keys(),...i.functions.keys()]))own(symbolOwners,k,i);for(let k of i.literals.keys())own(literalOwners,k,i);for(let k of new Set([...i.tokens.keys(),...i.functions.keys()]))own(literalOwners,k,i);for(let sig of i.signatures)own(signatureOwners,sig.key,i)
+ }
  const unique=(map,key)=>map.get(key)?.size===1?[...map.get(key)][0]:'';
  let chapters=[],sourceLinks=new Map(sourceNames.map(f=>[f,[]]));
- for(let file of docNames){
-  let rows=index.filter(d=>d.file===file),actual=[],prefix=[],current=null,bodyStack=[];
+ function mapDocument(file,rows){
+  let actual=[],prefix=[],current=null,bodyStack=[];
   const headingNumber=n=>norm(n||'').replace(/[.)]+$/,'');
   const headingPathKey=(stack,level,name)=>{level=Math.max(1,Math.min(9,Number.isFinite(level)?Math.trunc(level):1));stack.length=level;stack[level-1]=norm(name);return stack.filter(Boolean).join('\x1f')};
   for(let d of rows){if(d.type==='toc'||d.type==='tocTitle')continue;if(d.type==='heading'){let level=d.headingLevel||headingNumber(d.headingNum).split('.').length||1;current={heading:d,path:headingPathKey(bodyStack,level,d.headingName||d.text),rows:[]};actual.push(current)}if(current)current.rows.push(d);else prefix.push(d)}
@@ -163,7 +213,7 @@ function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new M
   for(let e of entries){
    let chapter={id:'C'+String(chapters.length+1).padStart(6,'0'),file,num:e.num,name:e.name,label:e.label,level:e.level,origin:e.origin,tocPage:e.tocPage,headingDoc:e.headingDoc,bodyDoc:e.bodyDoc,reason:e.reason,links:[]},edges=new Map;
    function add(info,kind,value,d,line=0,sourceValue=''){if(!info||!d||!value)return;let f=info.source.file,edge=edges.get(f);if(!edge){edge={source:info.source.id,file:f,evidence:[]};edges.set(f,edge)}
-    let k=kind+'|'+norm(value)+'|'+norm(sourceValue);if(edge.evidence.some(x=>x.key===k))return;let item={key:k,kind,value,sourceValue,doc:d.id,location:d.loc||'',passage:d.text,sourceLine:line};edge.evidence.push(item);
+    let k=kind+'|'+norm(value)+'|'+norm(sourceValue);if(edge.evidence.some(x=>x.key===k))return;let item={key:k,kind,value,sourceValue,doc:d.id,location:d.loc||'',passage:d.text.length>evidenceLimit?d.text.slice(0,evidenceLimit)+'…':d.text,sourceLine:line};edge.evidence.push(item);
    }
    for(let d of e.rows){let text=norm(d.text),paths=foldedPath(d.text);
     if(/\.(?:c|cpp|cs|h|hpp)(?![a-z0-9_])/i.test(paths)){
@@ -171,7 +221,7 @@ function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new M
     }
     for(let m of text.matchAll(/[a-z_][a-z_0-9]*/g)){let k=m[0],owner=unique(symbolOwners,k),i=bySource.get(owner);if(!i)continue;let fn=i.functions.get(k),token=i.tokens.get(k);if(fn)add(i,'functionEvidence',fn.value,d,fn.line,fn.value);else if(token)add(i,'identifierEvidence',token.value,d,token.line,token.value)}
     for(let i of infos)for(let [k,lit] of i.literals){if(unique(literalOwners,k)===i.source.file&&contains(text,k))add(i,lit.kind,lit.value,d,lit.line,lit.value)}
-    for(let [k] of keywords){let i=bySource.get(unique(keywordOwners,k));if(i&&contains(text,k)){let line=(i.source.code||'').split('\n').findIndex(x=>contains(norm(x),k))+1;add(i,'specifiedEvidence',k,d,line,k)}}
+    for(let [k] of keywords){let i=bySource.get(unique(keywordOwners,k));if(i&&contains(text,k)){let line=i.keywordLines.get(k)||0;add(i,'specifiedEvidence',k,d,line,k)}}
     for(let i of infos)for(let sig of i.signatures){if(unique(signatureOwners,sig.key)!==i.source.file)continue;let matched=sig.parts.map(p=>p.find(k=>contains(text,k)));if(matched.every(Boolean)&&matched[0]!==matched[1])add(i,'nameConceptEvidence',matched.join(' + '),d,sig.line,sig.name)}
    }
    // The heading phrase itself may be copied verbatim into implementation comments.
@@ -188,9 +238,11 @@ function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new M
    chapters.push(chapter)
   }
  }
- let reverse=sourceNames.map(file=>({file,source:bySource.get(file)?.source.id||'',readable:bySource.has(file),chapters:sourceLinks.get(file)||[]}));
- return {chapters,reverse};
+ function finish(){let reverse=sourceNames.map(file=>({file,source:bySource.get(file)?.source.id||'',readable:bySource.has(file),chapters:sourceLinks.get(file)||[]}));
+ return {chapters,reverse}}
+ return {addSource,mapDocument,finish};
 }
+function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new Map){let mapper=createChapterMapper(sourceNames,keywords,rules);for(let s of sources)mapper.addSource(s);for(let file of docNames)mapper.mapDocument(file,index.filter(d=>d.file===file));return mapper.finish()}
 
-const api={chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
+const api={createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
 })(globalThis);
