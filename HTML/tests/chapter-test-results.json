@@ -1,5 +1,5 @@
 {
-  "version": "0.4.6",
+  "version": "0.4.7",
   "nativeBrowser": false,
   "environment": "Node.js v24.24.0 production handlers in simulated DOM",
   "cases": [
@@ -8,7 +8,7 @@
       "result": "PASS"
     },
     {
-      "test": "unique file name, function and name/design terms; unnumbered body resolved to numbered TOC",
+      "test": "unique file name and function; no dictionary/name-only estimate; unnumbered body resolved to numbered TOC",
       "result": "PASS"
     },
     {
@@ -72,22 +72,62 @@
       "result": "PASS"
     },
     {
-      "test": "batch full standard DOC fixture: all 400 expected chapter-file associations present; 20 reverse files; no retained full index/source text (402 candidate links)",
+      "test": "batch full standard DOC fixture: all 400 expected chapter-file associations present; 20 reverse files; no retained full index/source text (400 candidate links; peak chapter rows 28; source reads 20)",
       "result": "PASS"
     },
     {
-      "test": "batch full standard DOCX fixture: all 400 expected chapter-file associations present; 20 reverse files; no retained full index/source text (402 candidate links)",
+      "test": "batch full standard DOCX fixture: all 400 expected chapter-file associations present; 20 reverse files; no retained full index/source text (400 candidate links; peak chapter rows 28; source reads 20)",
       "result": "PASS"
     },
     {
-      "test": "batch full standard Mixed DOC/DOCX fixture: all 400 expected chapter-file associations present; 20 reverse files; no retained full index/source text (402 candidate links)",
+      "test": "batch full standard Mixed DOC/DOCX fixture: all 400 expected chapter-file associations present; 20 reverse files; no retained full index/source text (400 candidate links; peak chapter rows 28; source reads 20)",
       "result": "PASS"
     },
     {
       "test": "batch cancellation does not publish partial mapping",
       "result": "PASS"
+    },
+    {
+      "test": "candidate extraction from headings and figure/table titles only, excludes generic nouns, does not apply terms or modify manual keywords",
+      "result": "PASS"
+    },
+    {
+      "test": "one chapter lists multiple files from figure/table labels and table cells with verbatim comment overview; generic and unapproved terms do not link",
+      "result": "PASS"
+    },
+    {
+      "test": "only reviewed technical terms affect analysis, never the manual term list; approved terms persisted in HTML",
+      "result": "PASS"
+    },
+    {
+      "test": "analysis setting toggles control evidence categories independently",
+      "result": "PASS"
+    },
+    {
+      "test": "streaming DOCX reads by Blob slice without whole archive; only current chapter, captions and table cells",
+      "result": "PASS"
+    },
+    {
+      "test": "editable bilingual technical-term CSV preserves TOC order and lists figure/table numbers and terms per record",
+      "result": "PASS"
+    },
+    {
+      "test": "source-only CSV matching uses registered terms per row, no design input or automatic general/manual keywords; result CSV and XLSX retain figure/table records",
+      "result": "PASS"
+    },
+    {
+      "test": "compiled multi-term scanner matches literal boundary behavior",
+      "result": "PASS"
+    },
+    {
+      "test": "interrupted source-only CSV matching saves checkpoint HTML and resumes with same file metadata; completed file not read again",
+      "result": "PASS"
+    },
+    {
+      "test": "standard 400 TOC headings plus 440 figure/table records: source-only CSV path with explicitly reviewed file-name terms maps every record; 20 sources; no design reload",
+      "result": "PASS"
     }
   ],
-  "total": 21,
+  "total": 31,
   "failed": 0
 }

@@ -1,5 +1,5 @@
 {
-  "version": "0.4.6",
+  "version": "0.4.7",
   "fixture": "standard 20 sources and 20 design documents (400 pages; DOC, DOCX and mixed variants)",
   "formats": [
     {
@@ -15,12 +15,12 @@
       "links": 400,
       "expectedAssociations": 400,
       "expectedAssociationsVerified": true,
-      "suppressedNameOnly": 2,
+      "suppressedNameOnly": 0,
       "reverseConsistency": true,
       "allHeadingRowsPreserved": true,
       "evidenceReferencesValid": true,
       "automaticSearchTerms": 0,
-      "elapsedMs": 203
+      "elapsedMs": 226
     },
     {
       "format": "DOCX",
@@ -35,12 +35,12 @@
       "links": 400,
       "expectedAssociations": 400,
       "expectedAssociationsVerified": true,
-      "suppressedNameOnly": 2,
+      "suppressedNameOnly": 0,
       "reverseConsistency": true,
       "allHeadingRowsPreserved": true,
       "evidenceReferencesValid": true,
       "automaticSearchTerms": 0,
-      "elapsedMs": 152
+      "elapsedMs": 139
     },
     {
       "format": "Mixed DOC/DOCX",
@@ -55,12 +55,12 @@
       "links": 400,
       "expectedAssociations": 400,
       "expectedAssociationsVerified": true,
-      "suppressedNameOnly": 2,
+      "suppressedNameOnly": 0,
       "reverseConsistency": true,
       "allHeadingRowsPreserved": true,
       "evidenceReferencesValid": true,
       "automaticSearchTerms": 0,
-      "elapsedMs": 132
+      "elapsedMs": 102
     }
   ]
 }

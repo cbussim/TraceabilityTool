@@ -1,5 +1,14 @@
 # Changelog
 
+## HTML v0.4.7 — 2026-12-21
+- Recommended flow: Create technical-term CSV → Save technical-term CSV → review/edit each row in Excel or a CSV editor → select the reviewed CSV and source folder → Match source files using CSV. The eight columns are design document, record type, heading no., heading, figure/table no., figure/table title, TOC page, and technical terms. Each document’s TOC (or body headings if unavailable) is followed by its figures/tables in body order. Separate terms with a newline or |. Save UTF-8 CSV and keep number columns as text.
+- Heuristic technical-term candidates are extracted from headings and figure/table titles (distinctive phrases, acronyms, identifiers and katakana), not dictionary expansion. Review is required; no figure image recognition is performed.
+- CSV matching does not reopen design files. It searches only terms registered for each CSV row against the source file path and its contents, including comments. One source file at a time is scanned using a compiled multi-pattern matcher; only correspondence results are retained. Preserve the TOC and figure/table rows, list multiple candidate source files, matched terms and verbatim file/header-comment excerpts. Missing candidates and missing descriptions are blank. Correspondence is not proof of implementation.
+- When CSV matching is interrupted, save HTML, reopen it, select the same source folder and start CSV matching again to resume at unprocessed files. The CSV and paths, sizes and modification timestamps must match. There is no automatic recovery from an unsaved browser crash.
+- Direct chapter mapping now streams one chapter at a time: Blob range reads and incremental decompression for DOCX; decoded text chunks for DOC while retaining one packed CFB document in memory. A metadata-only pass preserves TOC order. Source descriptors can be reused within an estimated 16 MiB cache budget (not a measured heap limit). Analysis settings select file names, functions/identifiers, specific comments, figure/table names and literals. No generic-word or dictionary-based name guess. Detailed manual search still creates a full index and uses only user-entered terms.
+- Target Windows/browser timing and peak heap with production files are unmeasured. Very large individual chapters, documents without headings, old DOC numbering/binary size, and huge output remain limitations.
+- 31/31 simulated DOM cases and 9/9 keyword regressions. Each standard 400-page DOC, DOCX and mixed direct-batch fixture: 400/400 expected links, no extra candidates, peak 28 current-chapter rows, 20 source reads. Separate CSV matching, figure/table rows, comment overviews, interruption and saved-HTML resume are tested. VBScript unchanged.
+
 ## HTML v0.4.6 — 2026-12-21
 - Add the containing (deepest) original heading number to keyword results and the design index. Read literal heading numbers, supported DOCX list numbering, and numbers from unambiguously matched cached TOC entries. Leave unavailable numbers blank; binary DOC automatic numbering definitions are not decoded.
 - Chapter mapping only (low memory) processes one design plus one source at a time. Retain only correspondence results and bounded evidence excerpts (800 characters plus ellipsis), not full source text, global document index, keyword match rows or full-text previews. Cross-file identifier ownership and cross-file name-only suppression are not applied in this mode; candidate counts can differ. CSV exports the selected mapping, XLSX has only the two correspondence sheets, and saved HTML retains mappings. Repeated file reads may take longer. Peak heap on the target browser and extremely large single files/results remain unverified.
@@ -19,7 +28,7 @@
 - 9/9 simulated DOM tests passed, including DOC/DOCX, saved HTML, CSV/XLSX and cancellation. Native browser test blocked by missing Chromium executable. VBScript unchanged.
 
 ## Project v0.8 — In development (preview)
-- Project-level development preview: HTML v0.4.6 and VBScript v0.4. Component versions remain independent.
+- Project-level development preview: HTML v0.4.7 and VBScript v0.4. Component versions remain independent.
 - Windows/Office COM acceptance and native-browser verification of the latest HTML changes remain pending.
 
 ## HTML v0.4.2 — 2026-12-21

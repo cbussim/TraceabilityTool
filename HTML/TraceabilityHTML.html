@@ -39,6 +39,7 @@ mark{color:inherit;background:linear-gradient(transparent 14%,#ffe454 14%,#ffe45
 #keywordEditor{border:1px solid #c5d5e2;border-radius:6px;padding:12px;margin:10px 0;background:#fff}
 #keywordEditor textarea{min-height:100px;resize:vertical;font:13px/1.5 system-ui,"Yu Gothic UI",Meiryo,sans-serif}
 #keywordEditor .controls{margin-top:8px}
+#specialistInput{width:100%;display:block;resize:vertical;min-height:90px}
 #keywordEditor label{display:block;font-weight:600;margin-bottom:6px}
 #keywordStatus{min-height:18px}
 .filter-label{font-weight:600;white-space:nowrap}
@@ -47,14 +48,15 @@ mark{color:inherit;background:linear-gradient(transparent 14%,#ffe454 14%,#ffe45
 .tablewrap tbody tr.current-trace td:first-child{box-shadow:inset 4px 0 #185f9a}
 </style></head>
 <body>
-<header><div><h1>Traceability Tool <small>HTML v0.4.6</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
+<header><div><h1>Traceability Tool <small>HTML v0.4.7</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
 <main>
 <section class="panel" id="inputPanel"><div class="head"><h2 data-t="input"></h2><span class="muted" data-t="offline"></span></div>
 <div class="inputs">
  <div class="inputbox"><h3 data-t="source"></h3><div class="input-actions"><button id="sourceFilesButton" type="button" data-t="selectFiles"></button><button id="sourceFolderButton" type="button" data-t="selectFolder"></button></div><input type="file" id="sourceFiles" multiple accept=".c,.h,.cpp,.hpp,.cs" hidden><div id="sourceSelected" class="files"></div></div>
  <div class="inputbox"><h3 data-t="design"></h3><div class="input-actions"><button id="docFilesButton" type="button" data-t="selectFiles"></button><button id="docFolderButton" type="button" data-t="selectFolder"></button></div><input type="file" id="docFiles" multiple accept=".doc,.docx" hidden><div id="docSelected" class="files"></div></div>
 </div>
-<div id="keywordEditor"><label for="keywordInput" data-t="editKeywords"></label><p class="muted" data-t="editHelp"></p><textarea id="keywordInput" rows="5" spellcheck="false" aria-describedby="keywordStatus"></textarea><div class="controls"><button id="searchKeywords" type="button" class="primary" data-t="reSearch" disabled></button><button id="discardKeywords" type="button" data-t="discardKeywords" disabled></button><button id="restoreKeywords" type="button" data-t="restoreKeywords" disabled></button></div><p id="keywordStatus" class="muted" aria-live="polite"></p><p class="muted" data-t="keywordReview"></p></div><p id="folderNotice" class="muted" role="status" aria-live="polite" hidden></p><div class="controls"><button id="run" class="primary" data-t="run" disabled></button><button id="runBatch" data-t="runBatch" disabled></button><button id="cancel" data-t="cancel" disabled></button><button id="clear" data-t="clear"></button><span class="muted" data-t="inputHelp"></span></div>
+<div style="margin-top:12px"><div class="controls"><button id="extractSpecialist" type="button" data-t="extractSpecialist" disabled></button><button id="vocabularySave" type="button" data-t="vocabularySave" disabled></button><span id="specialistStatus" class="muted" aria-live="polite"></span></div><p class="muted" data-t="csvHelp"></p><div class="controls"><button id="csvInputButton" data-t="csvInput"></button><input type="file" id="csvInputFile" accept=".csv,text/csv" hidden><span id="csvStatus" class="muted"></span><button id="csvRun" class="primary" data-t="csvRun" disabled></button></div><p class="muted" data-t="csvResumeHelp"></p><details style="margin-top:8px"><summary data-t="specialistLabel"></summary><label for="specialistInput" data-t="specialistLabel"></label><textarea id="specialistInput" rows="4" spellcheck="false"></textarea><label><input type="checkbox" id="specialistApproved"> <span data-t="specialistApprove"></span></label><p class="muted" data-t="specialistHelp"></p></details></div><details style="margin-top:12px"><summary data-t="analysisSettings"></summary><div class="controls"><label><input type="checkbox" id="analysisFiles" checked> <span data-t="analysisFiles"></span></label><label><input type="checkbox" id="analysisIdentifiers" checked> <span data-t="analysisIdentifiers"></span></label><label><input type="checkbox" id="analysisComments" checked> <span data-t="analysisComments"></span></label><label><input type="checkbox" id="analysisCaptions" checked> <span data-t="analysisCaptions"></span></label><label><input type="checkbox" id="analysisLiterals" checked> <span data-t="analysisLiterals"></span></label></div><p class="muted" data-t="analysisHelp"></p></details><p id="folderNotice" class="muted" role="status" aria-live="polite" hidden></p><div class="controls"><button id="runBatch" data-t="runBatch" disabled></button><button id="cancel" data-t="cancel" disabled></button><button id="clear" data-t="clear"></button><span class="muted" data-t="inputHelp"></span></div>
+<details style="margin-top:12px"><summary data-t="manualMode"></summary><div id="keywordEditor"><label for="keywordInput" data-t="editKeywords"></label><p class="muted" data-t="editHelp"></p><textarea id="keywordInput" rows="5" spellcheck="false" aria-describedby="keywordStatus"></textarea><div class="controls"><button id="run" data-t="run" disabled></button><button id="searchKeywords" type="button" class="primary" data-t="reSearch" disabled></button><button id="discardKeywords" type="button" data-t="discardKeywords" disabled></button><button id="restoreKeywords" type="button" data-t="restoreKeywords" disabled></button></div><p id="keywordStatus" class="muted" aria-live="polite"></p><p class="muted" data-t="keywordReview"></p></div></details>
 <details style="margin-top:12px"><summary data-t="dictionary"></summary><textarea id="dict" spellcheck="false" aria-label="Dictionary TSV"></textarea></details>
 </section>
 <section class="panel"><div class="head"><h2 data-t="progress"></h2><strong id="stage" aria-live="polite"></strong></div><div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar" style="width:0%"></div></div><div class="head"><span id="progressText" aria-live="polite"></span><span id="elapsed" class="muted"></span></div><details><summary data-t="logs"></summary><div class="log" id="logs"></div></details></section>
@@ -75,8 +77,27 @@ const enc=new TextEncoder(),dec=new TextDecoder(),u8=x=>x instanceof Uint8Array?
 let table=Uint32Array.from({length:256},(_,i)=>{let x=i;for(let j=0;j<8;j++)x=x&1?0xedb88320^(x>>>1):x>>>1;return x>>>0});
 function crc(a){let x=0xffffffff;for(let b of a)x=table[(x^b)&255]^(x>>>8);return (x^0xffffffff)>>>0}
 async function loadAsync(input){let a=u8(input),d=view(a),e=-1;for(let p=a.length-22;p>=Math.max(0,a.length-65557);p--)if(d.getUint32(p,true)===0x06054b50){e=p;break}if(e<0)throw Error('ZIP directory not found');let n=d.getUint16(e+10,true),p=d.getUint32(e+16,true),files=new Map;if(n===65535||p===0xffffffff)throw Error('ZIP64 not supported');for(let k=0;k<n;k++){if(p+46>a.length||d.getUint32(p,true)!==0x02014b50)throw Error('ZIP central directory invalid');let flags=d.getUint16(p+8,true),method=d.getUint16(p+10,true),check=d.getUint32(p+16,true),size=d.getUint32(p+20,true),raw=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),ex=d.getUint16(p+30,true),co=d.getUint16(p+32,true),loc=d.getUint32(p+42,true),name=dec.decode(a.subarray(p+46,p+46+nl));p+=46+nl+ex+co;if(raw>128*1024*1024)throw Error('ZIP entry exceeds 128 MiB');files.set(name,{async:async kind=>{if(flags&1||![0,8].includes(method))throw Error('Unsupported encrypted/compressed ZIP entry');if(loc+30>a.length||d.getUint32(loc,true)!==0x04034b50)throw Error('Invalid ZIP local header');let start=loc+30+d.getUint16(loc+26,true)+d.getUint16(loc+28,true);if(start+size>a.length)throw Error('Truncated ZIP entry');let out=a.slice(start,start+size);if(method===8){let s=new Blob([out]).stream().pipeThrough(new DecompressionStream('deflate-raw'));out=new Uint8Array(await new Response(s).arrayBuffer())}if(out.length!==raw||crc(out)!==check)throw Error('ZIP CRC/length mismatch');return kind==='string'?dec.decode(out):out}})}return {file:n=>files.get(n)}}
+// Blob-backed reader for batch use: the ZIP directory is small metadata;
+// document.xml is decompressed incrementally without loading the archive.
+async function loadBlob(blob){
+ if(!blob||typeof blob.slice!=='function')throw Error('ZIP Blob required');
+ const slice=async(a,b)=>new Uint8Array(await blob.slice(a,b).arrayBuffer());
+ let tail=await slice(Math.max(0,blob.size-65557),blob.size),tv=view(tail),e=-1;
+ for(let p=tail.length-22;p>=0;p--)if(tv.getUint32(p,true)===0x06054b50&&p+22+tv.getUint16(p+20,true)===tail.length){e=p;break}
+ if(e<0)throw Error('ZIP directory not found');let n=tv.getUint16(e+10,true),at=tv.getUint32(e+16,true),length=tv.getUint32(e+12,true);
+ if(n===65535||at===0xffffffff||at+length>blob.size)throw Error('ZIP64 or invalid ZIP directory');
+ let a=await slice(at,at+length),d=view(a),p=0,files=new Map;
+ for(let k=0;k<n;k++){if(p+46>a.length||d.getUint32(p,true)!==0x02014b50)throw Error('ZIP central directory invalid');
+  let flags=d.getUint16(p+8,true),method=d.getUint16(p+10,true),check=d.getUint32(p+16,true),size=d.getUint32(p+20,true),raw=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),ex=d.getUint16(p+30,true),co=d.getUint16(p+32,true),loc=d.getUint32(p+42,true);if(p+46+nl+ex+co>a.length)throw Error('Truncated directory');let name=dec.decode(a.subarray(p+46,p+46+nl));p+=46+nl+ex+co;
+  async function* chunks(){if(flags&1||![0,8].includes(method))throw Error('Unsupported encrypted/compressed ZIP entry');let h=await slice(loc,loc+30),v=view(h);if(h.length!==30||v.getUint32(0,true)!==0x04034b50)throw Error('Invalid ZIP local header');let start=loc+30+v.getUint16(26,true)+v.getUint16(28,true);if(start+size>blob.size)throw Error('Truncated ZIP entry');let stream=blob.slice(start,start+size).stream();if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'));let reader=stream.getReader(),count=0,c=0xffffffff,done=false;
+   try{while(true){let r=await reader.read();if(r.done){done=true;break}let b=u8(r.value);count+=b.length;if(count>raw)throw Error('ZIP length mismatch');for(let x of b)c=table[(c^x)&255]^(c>>>8);yield b}if(count!==raw||((c^0xffffffff)>>>0)!==check)throw Error('ZIP CRC/length mismatch')}finally{if(!done)await reader.cancel().catch(()=>{});reader.releaseLock()}
+  }
+  files.set(name,{chunks,async:async kind=>{if(raw>128*1024*1024)throw Error('ZIP metadata entry exceeds 128 MiB');let out=new Uint8Array(raw),off=0;for await(let b of chunks()){out.set(b,off);off+=b.length}return kind==='string'?dec.decode(out):out}})
+ }
+ return {file:n=>files.get(n)}
+}
 function write(files){let parts=[],central=[],off=0,csize=0,count=0;for(let [name,data] of Object.entries(files)){let n=enc.encode(name),a=typeof data==='string'?enc.encode(data):u8(data),check=crc(a),h=new Uint8Array(30+n.length),v=view(h);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,check,true);v.setUint32(18,a.length,true);v.setUint32(22,a.length,true);v.setUint16(26,n.length,true);h.set(n,30);parts.push(h,a);let c=new Uint8Array(46+n.length),d=view(c);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint32(16,check,true);d.setUint32(20,a.length,true);d.setUint32(24,a.length,true);d.setUint16(28,n.length,true);d.setUint32(42,off,true);c.set(n,46);central.push(c);off+=h.length+a.length;csize+=c.length;count++}let end=new Uint8Array(22),d=view(end);d.setUint32(0,0x06054b50,true);d.setUint16(8,count,true);d.setUint16(10,count,true);d.setUint32(12,csize,true);d.setUint32(16,off,true);let out=new Uint8Array(off+csize+end.length),p=0;for(let x of [...parts,...central,end]){out.set(x,p);p+=x.length}return out}
-g.TraceZip={loadAsync,write,crc};if(typeof module!=='undefined')module.exports=g.TraceZip;
+g.TraceZip={loadAsync,loadBlob,write,crc};if(typeof module!=='undefined')module.exports=g.TraceZip;
 })(globalThis);
 </script>
 <script>/* Traceability HTML v0.1; original implementation; Apache-2.0 */
@@ -98,16 +119,16 @@ function cfb(input){
  if(!root)throw Error('No CFB root');let ms=root.size?big(root.start).subarray(0,root.size):new Uint8Array(),mf=[],mfraw=u(64)?big(u(60)):new Uint8Array();let mv=D(mfraw);for(let i=0;i+4<=mfraw.length;i+=4)mf.push(mv.getUint32(i,true));
  return name=>{let r=entries[name];if(!r)throw Error('Missing '+name);if(!r.size)return new Uint8Array();return (r.size<u(56)?chain(r.start,i=>ms.subarray(i*mini,(i+1)*mini),mf,mf.length+1):big(r.start)).subarray(0,r.size)}
 }
-function docText(bytes){
+function* docTextChunks(bytes){
  const get=cfb(bytes),w=get('WordDocument'),v=D(w),flags=v.getUint16(10,true);
  if(v.getUint16(0,true)!==0xa5ec||flags&0x0100||flags&0x8000)throw Error('Encrypted or unsupported DOC');
  const tab=get(flags&0x0200?'1Table':'0Table'),t=D(tab),csw=v.getUint16(32,true),lwpos=34+2*csw,cslw=v.getUint16(lwpos,true),lw=lwpos+2,ccp=v.getUint32(lw+12,true),fcpos=lw+4*cslw+2,clx=v.getUint32(fcpos+33*8,true),lcb=v.getUint32(fcpos+33*8+4,true);
  if(!lcb||clx+lcb>tab.length)throw Error('DOC piece table not found');let p=clx;
  while(p<clx+lcb&&tab[p]===1)p+=3+t.getUint16(p+1,true);
  if(tab[p]!==2)throw Error('DOC piece table invalid');let len=t.getUint32(p+1,true),n=(len-4)/12,b=p+5;if(!Number.isInteger(n)||n<1||b+len>tab.length)throw Error('DOC piece count invalid');
- let text='';for(let i=0;i<n;i++){let cp=t.getUint32(b+i*4,true),end=Math.min(ccp,t.getUint32(b+(i+1)*4,true));if(cp>=ccp)break;let cnt=end-cp,fc=t.getUint32(b+4*(n+1)+i*8+2,true),compressed=!!(fc&0x40000000);fc&=0x3fffffff;if(compressed)fc/=2;let endoff=fc+cnt*(compressed?1:2);if(endoff>w.length||cnt<0)throw Error('DOC piece range invalid');text+=dec(w.subarray(fc,endoff),compressed?'windows-1252':'utf-16le')}
- return text;
+ for(let i=0;i<n;i++){let cp=t.getUint32(b+i*4,true),end=Math.min(ccp,t.getUint32(b+(i+1)*4,true));if(cp>=ccp)break;let cnt=end-cp,fc=t.getUint32(b+4*(n+1)+i*8+2,true),compressed=!!(fc&0x40000000);fc&=0x3fffffff;if(compressed)fc/=2;let endoff=fc+cnt*(compressed?1:2);if(endoff>w.length||cnt<0)throw Error('DOC piece range invalid');let decoder=new TextDecoder(compressed?'windows-1252':'utf-16le');for(let off=fc;off<endoff;off+=65536){let chunk=decoder.decode(w.subarray(off,Math.min(endoff,off+65536)),{stream:true});if(chunk)yield chunk}let rest=decoder.decode();if(rest)yield rest}
 }
+function docText(bytes){return [...docTextChunks(bytes)].join('')}
 function decodeSource(bytes){let a=U8(bytes);if(a[0]===255&&a[1]===254)return dec(a,'utf-16le');if(a[0]===254&&a[1]===255)return dec(a,'utf-16be');try{return new TextDecoder('utf-8',{fatal:true}).decode(a)}catch{return dec(a,'shift_jis')}}
 function xml(s){ // small non-validating XML parser, ignores DTDs, preserves text
  const root={n:'#',a:{},c:[]},stack=[root],entity=x=>x.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi,(_,k)=>k[0]==='#'?String.fromCodePoint(k[1]==='x'?parseInt(k.slice(2),16):+k.slice(1)):({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}[k]||''));
@@ -184,11 +205,14 @@ function wordNumbering(root,styleMap){
   return valid?label.trim():''
  }
 }
-async function docxIndex(bytes,file,ziplib){
- let z=await ziplib.loadAsync(bytes),read=async n=>z.file(n)?xml(await z.file(n).async('string')):null,root=await read('word/document.xml');if(!root)throw Error('Missing document.xml');
+async function docxProperties(read){
  let styles=await read('word/styles.xml'),styleMap={};for(let s of walk(styles,'style')){let pr=child(s,'pPr'),o=child(pr,'outlineLvl'),nm=child(s,'name')?.a.val||'',id=s.a.styleId,np=child(pr,'numPr');let h=(nm+' '+id).match(/(?:heading|見出し)[ _-]*([1-9])/i),toc=(nm+' '+id).match(/(?:toc|目次)[ _-]*([1-9])/i);styleMap[id]={level:o?+o.a.val+1:h?+h[1]:0,toc:toc?+toc[1]:0,parent:child(s,'basedOn')?.a.val,numId:child(np,'numId')?.a.val,ilvl:child(np,'ilvl')?+child(np,'ilvl').a.val:undefined}}
  function style(p){let pr=child(p,'pPr'),o=child(pr,'outlineLvl'),id=child(pr,'pStyle')?.a.val,level=o?+o.a.val+1:0,toc=0,numId,ilvl,ids=[];for(let n=0;id&&n<20;n++){ids.push(id);let m=String(id).match(/^(?:toc|目次)[ _-]*([1-9])$/i);if(m)toc=+m[1];let s=styleMap[id];if(!s)break;level||=s.level;toc||=s.toc;numId??=s.numId;ilvl??=s.ilvl;id=s.parent}return {level,toc,numId,ilvl,ids}}
- let number=wordNumbering(await read('word/numbering.xml'),styleMap),body=walk(root,'body')[0],blocks=[];
+ return {style,number:wordNumbering(await read('word/numbering.xml'),styleMap)}
+}
+async function docxIndex(bytes,file,ziplib){
+ let z=await ziplib.loadAsync(bytes),read=async n=>z.file(n)?xml(await z.file(n).async('string')):null,root=await read('word/document.xml');if(!root)throw Error('Missing document.xml');
+ let {style,number}=await docxProperties(read),body=walk(root,'body')[0],blocks=[];
  function visit(b,withinToc=false){if(b.n==='p'){let raw=ptextRaw(b),text=clean(raw),st=style(b),numLabel=number(b,st);if(text)blocks.push({text,raw,level:st.level,tocLevel:st.toc,tocField:withinToc,numLabel})}
  else if(b.n==='tbl'){let cells=[];kids(b,'tr').forEach((r,ri)=>kids(r,'tc').forEach((c,ci)=>{for(let p of walk(c,'p'))number(p,style(p));let t=kids(c,'p').map(ptext).filter(Boolean).join(' ');if(t)cells.push({text:t,row:ri+1,col:ci+1})}));blocks.push({type:'table',cells})}
  else if(b.n==='sdt'){let props=child(b,'sdtPr'),gallery=walk(props,'docPartGallery').map(x=>x.a.val||'').join(' '),content=child(b,'sdtContent');for(let c of content?.c||[])if(typeof c==='object')visit(c,withinToc||/table of contents|目次/i.test(gallery))}
@@ -213,6 +237,105 @@ function docIndex(bytes,file){
  }
  if(table)flushTable();flushPart(raw.length);
  return paragraphsToIndex(blocks,file,true);
+}
+// Tokenize XML across decompression chunk boundaries, without constructing a
+// document-wide XML tree. Only one paragraph or table row is materialized.
+async function* xmlChunkTokens(chunks){
+ let decoder=new TextDecoder(),buffer='';
+ function* take(final=false){while(buffer.length){if(buffer[0]!=='<'){let p=buffer.indexOf('<');if(p<0){yield buffer;buffer='';break}yield buffer.slice(0,p);buffer=buffer.slice(p);continue}
+   let end=-1;if(buffer.startsWith('<!--')){let i=buffer.indexOf('-->');if(i>=0)end=i+3}else if(buffer.startsWith('<?')){let i=buffer.indexOf('?>');if(i>=0)end=i+2}else if(buffer.startsWith('<![CDATA[')){let i=buffer.indexOf(']]>');if(i>=0)end=i+3}else{let quote='';for(let i=1;i<buffer.length;i++){let c=buffer[i];if(quote){if(c===quote)quote=''}else if(c==='"'||c==="'")quote=c;else if(c==='>'){end=i+1;break}}}
+   if(end<0){if(final)throw Error('Truncated document XML');break}yield buffer.slice(0,end);buffer=buffer.slice(end)
+  }}
+ for await(let bytes of chunks){buffer+=decoder.decode(bytes,{stream:true});yield* take()}buffer+=decoder.decode();yield* take(true)
+}
+async function* docxBlocks(blob,ziplib){
+ let z=await ziplib.loadBlob(blob),entry=z.file('word/document.xml');if(!entry)throw Error('Missing document.xml');let read=async n=>z.file(n)?xml(await z.file(n).async('string')):null,{style,number}=await docxProperties(read),path=[],sdt=[],capture=null,table=null,tableNum=0,seenBody=false;
+ function block(c){let node=xml(c.parts.join('')).c.find(x=>typeof x==='object');if(!node)return null;
+  if(c.name==='p'){let raw=ptextRaw(node),text=clean(raw),st=style(node),numLabel=number(node,st);return text?{text,raw,level:st.level,tocLevel:st.toc,tocField:c.toc,numLabel}:null}
+  let cells=[];kids(node,'tc').forEach((cell,ci)=>{for(let p of walk(cell,'p'))number(p,style(p));let text=kids(cell,'p').map(ptext).filter(Boolean).join(' ');if(text)cells.push({text,row:c.row,col:ci+1})});return {type:'table',tableOrdinal:c.table,cells}
+ }
+ for await(let token of xmlChunkTokens(entry.chunks())){
+  let close=token.match(/^<\/([\w:.-]+)\s*>$/),open=!close&&token.match(/^<([\w:.-]+)(?:\s|\/?>)/),self=open&&token.endsWith('/>'),name=(close||open)?.[1].split(':').pop(),parent=path.at(-1),inBody=path.includes('body');
+  if(capture)capture.parts.push(token);
+  if(open&&!capture){
+   if(name==='body')seenBody=true;
+   if(inBody&&name==='sdt'&&['body','sdtContent','customXml'].includes(parent))sdt.push({depth:path.length,toc:false});
+   if(name==='docPartGallery'&&sdt.length&&/table of contents|目次/i.test(token))sdt.at(-1).toc=true;
+   if(inBody&&name==='tbl'&&!table&&['body','sdtContent','customXml'].includes(parent))table={depth:path.length,ordinal:++tableNum,row:0};
+   if(inBody&&name==='p'&&!table&&['body','sdtContent','customXml'].includes(parent))capture={name,depth:path.length,parts:[token],toc:sdt.some(x=>x.toc)};
+   else if(table&&name==='tr'&&parent==='tbl'&&path.length===table.depth+1)capture={name,depth:path.length,parts:[token],table:table.ordinal,row:++table.row};
+  }
+  if(open&&!self)path.push(name);
+  if(close){if(path.at(-1)!==name)throw Error('Unbalanced document XML');path.pop()}
+  if(capture&&((close&&name===capture.name&&path.length===capture.depth)||(self&&name===capture.name&&path.length===capture.depth))){let c=capture;capture=null;let b=block(c);if(b)yield b}
+  if(!capture&&table&&((close&&name==='tbl'&&path.length===table.depth)||(self&&name==='tbl'&&path.length===table.depth))){if(!table.row)yield {type:'table',tableOrdinal:table.ordinal,cells:[]};table=null}
+  if(!capture&&sdt.length&&((close&&name==='sdt'&&path.length===sdt.at(-1).depth)||(self&&name==='sdt'&&path.length===sdt.at(-1).depth)))sdt.pop()
+ }
+ if(path.length||capture||!seenBody)throw Error('Missing or incomplete DOCX body')
+}
+// Legacy DOC streams decoded text from piece-table chunks. The packed CFB
+// container and its binary streams still require one file's byte buffers.
+function* legacyBlocks(bytes){
+ let cells=[],row=1,col=1,part='',table=false,fields=[],partToc=false,partStart=0,pos=0,prevCR=false,tableOrdinal=0;
+ function* flushTable(){if(cells.length)yield {type:'table',cells,tableOrdinal:++tableOrdinal,page:''};cells=[];row=1;col=1;table=false}
+ function* flushPart(i){let text=clean(part);if(text)yield {text,raw:part,loc:'character '+partStart,page:'',tocField:partToc};part='';partToc=false;partStart=i+1}
+ function* process(c,i){
+  if(prevCR){prevCR=false;if(c!=='\x07'){if(table)yield* flushTable();yield* flushPart(i-1)}}
+  if(c==='\x13'){fields.push({code:'',result:false,toc:false});return}
+  if(c==='\x14'&&fields.length){let f=fields.at(-1);f.toc=/^\s*TOC(?:\s|$)/i.test(f.code);f.result=true;return}
+  if(c==='\x15'&&fields.length){fields.pop();return}
+  if(fields.some(f=>!f.result)){fields.at(-1).code+=c;return}
+  if(fields.some(f=>f.toc))partToc=true;
+  if(c==='\x07'){table=true;let t=clean(part);if(t){cells.push({text:t,row,col});col++}else if(col>1){row++;col=1}part='';partToc=false;partStart=i+1;return}
+  if(c==='\r'){prevCR=true;return}
+  if(c==='\x0c'){if(table)yield* flushTable();yield* flushPart(i);return}
+  if(!['\x13','\x14','\x15','\x01','\x08'].includes(c))part+=c
+ }
+ for(let chunk of docTextChunks(bytes))for(let i=0;i<chunk.length;i++)yield* process(chunk[i],pos++);
+ if(prevCR){if(table)yield* flushTable();yield* flushPart(pos-1)}else{if(table)yield* flushTable();yield* flushPart(pos)}
+}
+async function* taggedDocumentBlocks(blob,file,ziplib){
+ let blocks=/\.docx$/i.test(file)?docxBlocks(blob,ziplib):legacyBlocks(new Uint8Array(await blob.arrayBuffer())),scanning=false,pending=null,ordinal=0;
+ for await(let b of blocks){b.ordinal=++ordinal;
+  if(b.type==='table'){if(pending){yield pending;pending=null}scanning=false;yield b;continue}
+  if(tocTitle(b.text)){if(pending)yield pending;pending=b;scanning=true;continue}
+  let entry=tocEntry(b.raw??b.text,b.tocLevel||0,!!(b.tocLevel||b.tocField));
+  if(entry&&(scanning||b.tocLevel||b.tocField)){if(pending){pending.tocTitle=true;yield pending;pending=null}b.toc=entry;yield b;continue}
+  if(pending){yield pending;pending=null}scanning=false;yield b
+ }
+ if(pending)yield pending
+}
+function blockHeading(b){if(b.type==='table'||b.toc||b.tocTitle||caption(b.text))return null;let h=heading(b.text,b.level||0);if(!h||h.level<1||h.level>9)return null;return b.numLabel?{...h,num:b.numLabel,name:b.text}:h}
+function documentRow(file,b,head,id,extra={}){let cap=caption(b.text||'');return {id,file,text:b.text||'',type:b.toc?'toc':b.tocTitle?'tocTitle':b.type==='cell'?'cell':cap?(cap.kind==='table'?'tableCaption':'figureCaption'):b.h?'heading':'body',loc:b.loc||('paragraph '+b.ordinal),headingNum:head?.num||'',headingName:head?.name||'',headingPath:[head?.num,head?.name].filter(Boolean).join(' '),tableNum:cap?.kind==='table'?cap.num:'',tableName:cap?.kind==='table'?cap.name:'',figureNum:cap?.kind==='figure'?cap.num:'',figureName:cap?.kind==='figure'?cap.name:'',...(b.h?{headingLevel:b.h.level}:{}),...extra}}
+// The first pass keeps only TOC entries and heading metadata. A second pass
+// yields each chapter in body order; the plan preserves the original TOC order.
+// Legacy TOC-only headings need a metadata-only exact-title pass first.
+async function scanDocumentPlan(blob,file,ziplib,prefix='D',check=()=>{},wantCaptions=false){
+ let legacy=/\.doc$/i.test(file),meta=[],first=null,total=0,captionRows=[];
+ for await(let b of taggedDocumentBlocks(blob,file,ziplib)){if(b.ordinal%512===0){await new Promise(r=>setTimeout(r,0));check()}total=Math.max(total,b.ordinal);if(!first&&!b.toc&&!b.tocTitle&&(b.text||b.cells?.[0]?.text))first={ordinal:b.ordinal,text:(b.text||b.cells[0].text).slice(0,800),loc:b.loc};if(b.toc||b.tocTitle||blockHeading(b))meta.push(b);if(wantCaptions&&!b.toc&&!b.tocTitle){for(let text of b.type==='table'?b.cells.map(c=>c.text):[b.text]){let cap=caption(text||'');if(cap)captionRows.push({ordinal:b.ordinal,...cap})}}}
+ if(legacy&&meta.some(b=>b.toc)){let titles=new Set(meta.filter(b=>b.toc?.num).map(b=>norm(b.toc.name))),seen=new Set(meta.map(b=>b.ordinal)),counts=new Map;
+  for await(let b of taggedDocumentBlocks(blob,file,ziplib)){if(b.ordinal%512===0){await new Promise(r=>setTimeout(r,0));check()}if(b.type!=='table'&&!b.toc&&!b.tocTitle&&titles.has(norm(b.text))){let key=norm(b.text),n=counts.get(key)||0;counts.set(key,n+1);if(n<2&&!seen.has(b.ordinal))meta.push(b)}}
+  meta.sort((a,b)=>a.ordinal-b.ordinal)
+ }
+ resolveHeadings(meta,legacy);
+ let headings=new Map(meta.filter(b=>b.h).map(b=>[b.ordinal,b.h])),metaRows=[],id=b=>prefix+':'+b.ordinal;
+ for(let b of meta){if(b.toc)metaRows.push(documentRow(file,{...b,text:b.toc.label},null,id(b),{tocNum:b.toc.num,tocName:b.toc.name,tocLevel:b.toc.level,tocPage:b.toc.page}));else if(b.h)metaRows.push(documentRow(file,b,b.h,id(b)))}
+ if(!metaRows.length&&first)metaRows.push(documentRow(file,first,null,id(first)));
+ let plan=documentEntries(metaRows).map(({rows,...e})=>e);return {plan,headings,total,id,captionRows}
+}
+async function* streamChapters(blob,file,ziplib,prefix='D',check=()=>{}){
+ let {plan,headings,total,id}=await scanDocumentPlan(blob,file,ziplib,prefix,check);
+ let byBody=new Map;
+ for(let [i,e] of plan.entries())if(e.bodyDoc||e.origin==='wholeDocOrigin'){let key=e.origin==='wholeDocOrigin'?'':e.bodyDoc,arr=byBody.get(key)||[];arr.push(i);byBody.set(key,arr)}
+ yield {kind:'plan',entries:plan,totalBlocks:total};
+ let current='',indices=byBody.get('')||[],rows=[],head=null,ordinal=0;
+ for await(let b of taggedDocumentBlocks(blob,file,ziplib)){if(b.ordinal%512===0){await new Promise(r=>setTimeout(r,0));check()}ordinal=b.ordinal;if(b.toc||b.tocTitle)continue;
+  if(headings.has(b.ordinal)){if(indices.length&&rows.length){yield {kind:'chapter',indices,rows,ordinal:b.ordinal};rows=[]}head=headings.get(b.ordinal);b.h=head;current=id(b);indices=byBody.get(current)||[]}
+  if(!indices.length)continue;
+  if(b.type==='table'){for(let [i,c] of b.cells.entries())rows.push(documentRow(file,{...b,type:'cell',text:c.text,loc:'table#'+b.tableOrdinal+' row='+c.row+' col='+c.col},head,id(b)+':'+i))}
+  else rows.push(documentRow(file,b,head,id(b)))
+ }
+ if(indices.length&&rows.length)yield {kind:'chapter',indices,rows,ordinal:total||ordinal}
 }
 const stop=new Set('int void char bool short long float double unsigned signed const static extern inline auto struct class union enum namespace template typename typedef return break continue switch case default while for if else do new delete sizeof nullptr null true false public private protected include define pragma endif ifdef ifndef uint std this using throw try catch main size value result temp tmp ptr index num len test get set is has to from with and or not the of'.split(' '));
 function dict(text){let out=new Map;for(let s of text.split(/\r?\n/)){if(!s||s.startsWith('#'))continue;let a=s.split('\t');if(a.length===3)out.set(a[0].trim().toLowerCase(),[a[1].split('|'),a[2].toLowerCase()])}return out}
@@ -247,37 +370,86 @@ function mappingLiteral(value){let k=norm(value);if(k.length<4||k.length>96||map
  if(/^[a-z][a-z0-9_]*$/i.test(k))return /[0-9_]/.test(k)||/[a-z][A-Z]/.test(value)?k:'';
  return /[a-z]{2}/i.test(k)&&(/[0-9_@#:/+|~()[\]-]/.test(k)||/\s+[a-z]/i.test(k))?k:'';
 }
-function sourceMappingInfo(s,rules){
+// Extract a file-level description verbatim from a leading comment or an
+// explicit file documentation block. Never synthesize a description from code.
+function sourceOverview(raw){
+ raw=String(raw||'');let previous=0,header=true,leading=[];
+ const meaningful=line=>line&&!/^[-\w.]+\.(?:c|cpp|h|hpp|cs)$/i.test(line)&&!/^(?:[-=*#~_]+|\s*@(?:file|author|date|version|copyright|license|since|param|return|see)\b.*|\\(?:file|author|date|version|copyright|license)\b.*|(?:copyright|all rights reserved|spdx-license-identifier|license|licensed under|著作権|版権|更新履歴|変更履歴|改訂履歴|作成者|作成日|更新日|日付|バージョン|version|author|date|file(?:name)?|ファイル名)\s*[:： ].*)$/i.test(line);
+ for(let m of raw.matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g)){
+  let between=raw.slice(previous,m.index);if(/\S/.test(between.replace(/^\s*#\s*(?:include|pragma)\b[^\n]*$/gm,'')))header=false;previous=m.index+m[0].length;
+  if(!m[0].startsWith('/')){header=false;continue}
+  let line=raw.slice(0,m.index).split('\n').length,block=m[0].replace(/^\/\*+!?|\*\/$|^\/\/{1,}!?/g,'').split(/\r?\n/).map(x=>x.replace(/^\s*\*+\s?/,'').trim()),fileTag=block.some(x=>/^[@\\]file\b|^ファイル名\s*[:：]/i.test(x));
+  let explicit=block.findIndex(x=>/^[@\\]brief\b|^(?:ファイル概要|処理概要|機能概要|概要|説明|目的|機能|description|purpose|summary)\s*[:：]/i.test(x));
+  if((header||fileTag)&&explicit>=0){let first=block[explicit].replace(/^[@\\]brief\s*[:：]?\s*|^(?:ファイル概要|処理概要|機能概要|概要|説明|目的|機能|description|purpose|summary)\s*[:：]\s*/i,''),rest=[];for(let x of block.slice(explicit+1)){if(!x||!meaningful(x)||/^[@\\]|^(?:履歴|変更|改訂)[:：]/.test(x))break;rest.push(x)}let text=[first,...rest].filter(Boolean).join('\n');if(text)return {text:text.length>800?text.slice(0,800)+'…':text,line:line+explicit}}
+  if(header&&!block.some(x=>/copyright|spdx-license|licensed under|all rights reserved|apache license|mit license|著作権|改訂履歴|変更履歴/i.test(x))){let text=block.filter(meaningful).filter(x=>!/^[@\\]|^<\/?(?:summary|remarks)>$/.test(x)).join('\n');if(text)leading.push({text,line})}
+ }
+ let text=leading.slice(0,3).map(x=>x.text).join('\n');return {text:text.length>800?text.slice(0,800)+'…':text,line:leading[0]?.line||0}
+}
+// Generic action nouns alone are not analysis evidence. Entire distinctive
+// labels/comments can still match, and explicit file/symbol names are retained.
+const genericLabelWords=new Set('monitor monitoring search receive reception receiving send sending transmit transmission status processing process control management configure configuration setup read write check test default result system overview description general operation function flow chart diagram table figure data input output information display record start stop error'.split(' '));
+function distinctiveLabel(value){let words=splitName(value);if(/^[a-z0-9_ .:/-]+$/i.test(norm(value))&&words.length&&words.every(w=>mapStop.has(w)||genericLabelWords.has(w)))return false;let k=norm(value).replace(/[\s:：.。・_\-]/g,'');return k.length>=4&&!mapStop.has(norm(value))&&!/^(?:(?:送受信|受信|送信|監視|検索|通信|設定|処理|制御|管理|更新|記録|表示|入力|出力|確認|初期化|終了|開始|停止|異常|正常|エラー|機能|構成|動作|システム|データ|情報|結果|概要|目的|設計|全体|説明|一覧|手順|フロー|図|表|例|その他|詳細|方法|条件|状態|共通|パラメータ|インターフェース|テスト|装置|ソフトウェア|プログラム))+$/u.test(k)&&!/^(?:overview|purpose|design|summary|introduction|description|processing|monitoring|configuration|dataflow|blockdiagram|flowchart|general|details|function|interface|system|module|status)$/i.test(k)}
+// Candidate vocabulary only. Full distinctive title phrases and technical
+// acronyms/identifiers/katakana compounds are retained without dictionary
+// expansion. The user must approve/edit before any candidate can affect mapping.
+function specialistTerms(label){
+ label=clean(label).replace(/^[（(\[【]+|[）)\]】]+$/g,'');let terms=new Map;
+ function add(v,rank){v=clean(v).replace(/^[・:：\-]+|[・:：\-]+$/g,'');if(v.length<2||v.length>80||!distinctiveLabel(v)&&!(/^[A-Z][A-Z0-9]{1,15}$/.test(v)&&!mapStop.has(norm(v))))return;let k=norm(v),old=terms.get(k);if(!old||rank<old.rank)terms.set(k,{term:v,rank})}
+ // Preserve identifiers, acronyms, protocol names and technical compounds.
+ for(let m of label.matchAll(/[A-Za-z][A-Za-z0-9_]*(?:[+./-][A-Za-z0-9_+.-]+)*/g)){let v=m[0];if(/[A-Z0-9_]/.test(v.slice(1))||/[+./-]/.test(v))add(v,0)}
+ for(let m of label.matchAll(/[ァ-ヺー]{3,}/g))add(m[0],1);
+ // Strip generic title suffixes, but preserve the complete specialized name.
+ let phrase=label.replace(/(?:について|の概要|の詳細|の説明|機能概要|処理概要|構成図|一覧表|フロー図|の構成|の一覧|の仕様|の動作|の説明)+$/u,'').trim();add(phrase,2);
+ if(phrase!==label&&label.length<=48)add(label,3);
+ return [...terms.values()]
+}
+async function collectSpecialistTerms(blob,file,ziplib,check=()=>{}){
+ let {plan,headings,captionRows}=await scanDocumentPlan(blob,file,ziplib,'V',check,true),records=[],results=new Map,titles=0;
+ function add(record,label){let terms=specialistTerms(label||'');record.terms=terms.map(t=>t.term);records.push(record);if(label)titles++;for(let v of terms){let k=norm(v.term),old=results.get(k);if(old){old.count++;old.rank=Math.min(old.rank,v.rank)}else results.set(k,{...v,count:1})}}
+ for(let e of plan)add({file,kind:e.origin==='wholeDocOrigin'||e.origin==='unreadableOrigin'?'document':'heading',number:e.num,name:e.name,refNumber:'',refName:'',page:e.tocPage||''},e.name||'');
+ // Figures and tables follow all TOC entries for this document, in body order.
+ let h=[...headings.entries()].sort((a,b)=>a[0]-b[0]),hi=0,head=null,seen=new Set;
+ for(let c of captionRows){while(hi<h.length&&h[hi][0]<=c.ordinal)head=h[hi++][1];let k=[c.kind,c.num,norm(c.name),head?.num||'',head?.name||''].join('\x1f');if(seen.has(k))continue;seen.add(k);add({file,kind:c.kind,number:head?.num||'',name:head?.name||'',refNumber:c.num,refName:c.name,page:''},c.name)}
+ return {titles,terms:[...results.values()],records}
+}
+const vocabHeaders={ja:['設計書','区分','見出し番号','見出し','図表番号','図表名','目次記載ページ','専門語'],en:['Design document','Record type','Heading no.','Heading','Figure/table no.','Figure/table title','TOC page','Technical terms']};
+const vocabKinds={ja:{heading:'見出し',figure:'図',table:'表',document:'文書'},en:{heading:'Heading',figure:'Figure',table:'Table',document:'Document'}};
+function csvString(rows){return '\ufeff'+rows.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n')}
+function vocabularyCsv(records,lang='ja'){let l=lang==='en'?'en':'ja';return csvString([vocabHeaders[l],...records.map(r=>[r.file,vocabKinds[l][r.kind],r.number,r.name,r.refNumber,r.refName,r.page,r.terms.join('\n')])])}
+function parseCsv(text){text=String(text).replace(/^\ufeff/,'');let rows=[],row=[],field='',quoted=false,closed=false;function endField(){row.push(field);field='';closed=false}function endRow(){endField();if(row.some(x=>x!==''))rows.push(row);row=[]}
+ for(let i=0;i<text.length;i++){let c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){field+='"';i++}else{quoted=false;closed=true}}else field+=c;continue}if(c==='"'&&!field&&!closed){quoted=true;continue}if(c===','){endField();continue}if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;endRow();continue}if(closed)throw Error('Invalid CSV quoted field');field+=c}
+ if(quoted)throw Error('Unclosed CSV quote');if(field||row.length||closed)endRow();return rows
+}
+function parseVocabularyCsv(text){let rows=parseCsv(text);if(!rows.length)throw Error('Empty vocabulary CSV');let headers=rows.shift().map(x=>x.trim()),lang=['ja','en'].find(l=>vocabHeaders[l].every(x=>headers.includes(x)));if(!lang)throw Error('Invalid vocabulary CSV header');
+ let at=vocabHeaders[lang].map(x=>headers.indexOf(x)),kindMap=new Map(Object.entries(vocabKinds[lang]).map(([k,v])=>[v,k]));return rows.map((row,i)=>{let a=at.map(j=>row[j]??''),kind=kindMap.get(a[1].trim());if(!a[0].trim()||!kind)throw Error('Invalid vocabulary CSV record '+(i+2));let terms=new Map;for(let s of a[7].split(/\r\n?|\n|[|｜]/)){let v=s.trim(),k=norm(v);if(k&&!terms.has(k))terms.set(k,v)}return {file:a[0],kind,number:a[2],name:a[3],refNumber:a[4],refName:a[5],page:a[6],terms:[...terms.values()]}})
+}
+// Aho-Corasick over normalized text. Each source is scanned once against
+// all approved terms; ASCII identifier boundaries match contains().
+function compileTerms(values){let terms=[...new Set(values.map(norm).filter(Boolean))],nodes=[{next:new Map,fail:0,out:[]}];for(let [i,term] of terms.entries()){let p=0;for(let j=0;j<term.length;j++){let c=term[j];if(!nodes[p].next.has(c)){nodes[p].next.set(c,nodes.length);nodes.push({next:new Map,fail:0,out:[]})}p=nodes[p].next.get(c)}nodes[p].out.push(i)}
+ let queue=[...nodes[0].next.values()];for(let q=0;q<queue.length;q++){let p=queue[q];for(let [c,x] of nodes[p].next){let f=nodes[p].fail;while(f&&!nodes[f].next.has(c))f=nodes[f].fail;nodes[x].fail=nodes[f].next.get(c)??0;nodes[x].out.push(...nodes[nodes[x].fail].out);queue.push(x)}}
+ let ascii=terms.map(k=>/^[a-z0-9_ ]+$/i.test(k));return {terms,scan(raw){let text=norm(raw),p=0,hits=new Set;for(let i=0;i<text.length;i++){let c=text[i];while(p&&!nodes[p].next.has(c))p=nodes[p].fail;p=nodes[p].next.get(c)??0;for(let t of nodes[p].out){let a=i+1-terms[t].length;if(ascii[t]&&(/[a-z0-9_]/i.test(text[a-1]||'')||/[a-z0-9_]/i.test(text[i+1]||'')))continue;hits.add(terms[t])}if(hits.size===terms.length)break}return hits}}
+}
+function preparedSize(i){let n=1024;for(let map of [i.tokens,i.functions,i.literals,i.keywordLines])for(let [k,v] of map)n+=128+2*(k.length+String(v?.value??v).length);for(let c of i.comments)n+=80+2*c.text.length;for(let s of i.signatures)n+=256+2*JSON.stringify(s).length;return n+2*(i.overview?.text.length||0)}
+function sourceMappingInfo(s,rules,options=null){
  let raw=String(s.code||''),masked=raw.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,m=>m.replace(/[^\n]/g,' ')),lines=masked.split('\n'),tokens=new Map,functions=new Map,literals=new Map,comments=[];
- for(let [n,line] of lines.entries())for(let m of line.matchAll(/[A-Za-z_][A-Za-z_0-9]*/g)){let k=norm(m[0]);if(k.length>=4&&!mapStop.has(k)&&!tokens.has(k)&&(/[A-Z]/.test(m[0].slice(1))||/[0-9_]/.test(m[0])))tokens.set(k,{value:m[0],line:n+1})}
- for(let part of sourceAnalyze(raw,s.file,new Map,false))if(part.kind==='function'){
+ if(!options||options.identifiers)for(let [n,line] of lines.entries())for(let m of line.matchAll(/[A-Za-z_][A-Za-z_0-9]*/g)){let k=norm(m[0]);if(k.length>=4&&!mapStop.has(k)&&!tokens.has(k)&&(/[A-Z]/.test(m[0].slice(1))||/[0-9_]/.test(m[0])))tokens.set(k,{value:m[0],line:n+1})}
+ if(!options||options.identifiers)for(let part of sourceAnalyze(raw,s.file,new Map,false))if(part.kind==='function'){
   let name=part.name.split('::').at(-1),k=norm(name);if(k.length>=4&&!mapStop.has(k))functions.set(k,{value:name,line:part.start});
  }
  for(let m of raw.matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"/g)){
   let line=raw.slice(0,m.index).split('\n').length,comment=m[0].startsWith('/');
-  if(comment)comments.push({text:norm(m[0]),line});
+  if(comment&&(!options||options.comments||options.captions))comments.push({text:norm(m[0]),line});
   let values=comment?m[0].replace(/^\/\/|^\/\*|\*\/$/g,'').split(/\r?\n|\s+\/\s+/).map(x=>x.replace(/^\s*\*\s*/, '').trim()):[m[0].slice(1,-1)];
-  for(let value of values){if(value.includes('\\'))continue;let k=mappingLiteral(value);if(k&&(!literals.has(k)||!comment))literals.set(k,{value,line,kind:comment?'commentTextEvidence':'literalEvidence'})}
+  if(!options||(comment?options.comments:options.literals))for(let value of values){if(value.includes('\\'))continue;let k=mappingLiteral(value);if(k&&(!literals.has(k)||!comment))literals.set(k,{value,line,kind:comment?'commentTextEvidence':'literalEvidence'})}
  }
  // Require two separate dictionary terms from a file/function name, not a single generic match.
  let names=[{value:baseName(s.file).replace(/\.[^.]+$/,''),line:0},...functions.values()],signatures=[];
- for(let n of names){let components=[...new Set(splitName(n.value))],terms=components.map(k=>({key:k,rule:rules.get(k)})).filter(x=>x.rule&&x.rule[0].some(v=>norm(v).length>=2));
+ for(let n of options?[]:names){let components=[...new Set(splitName(n.value))],terms=components.map(k=>({key:k,rule:rules.get(k)})).filter(x=>x.rule&&x.rule[0].some(v=>norm(v).length>=2));
   for(let i=0;i<terms.length;i++)for(let j=i+1;j<terms.length;j++){let a=terms[i],b=terms[j];if(a.rule[1]!=='concept'&&b.rule[1]!=='concept')continue;let key=[a.key,b.key].sort().join('|');if(!signatures.some(x=>x.key===key))signatures.push({key,name:n.value,line:n.line,parts:[a.rule[0].map(norm),b.rule[0].map(norm)]})}
  }
- return {source:s,full:foldedPath(s.file),base:foldedPath(baseName(s.file)),tokens,functions,literals,comments,signatures};
+ return {source:s,overview:sourceOverview(raw),full:foldedPath(s.file),base:foldedPath(baseName(s.file)),tokens,functions,literals,comments,signatures};
 }
-function createChapterMapper(sourceNames,keywords=[],rules=new Map,evidenceLimit=Infinity){
- // Mapping-only supplemental vocabulary; never inserted into the manual search list.
- let added=dict('channel\tチャネル|チャンネル\tconcept\nconfigure\t設定|構成\taction\nconfiguration\t設定|構成\tconcept\ndevice\t装置|デバイス\tconcept\ndiagnostic\t診断\tconcept\nsensor\tセンサ|センサー\tconcept\ncontrol\t制御\tconcept\ntimer\tタイマ|タイマー\tconcept\ncommunication\t通信\tconcept\nnetwork\tネットワーク\tconcept');
- rules=new Map([...added,...rules]);let infos=[],bySource=new Map,symbolOwners=new Map,signatureOwners=new Map,baseOwners=new Map,keywordOwners=new Map,literalOwners=new Map;
- const own=(map,key,info)=>{let a=map.get(key)||new Set;a.add(info.source.file);map.set(key,a)};
- function addSource(s){let i=sourceMappingInfo(s,rules),raw=String(s.code||'');i.source={id:s.id,file:s.file};i.keywordLines=new Map;
-  if(keywords.length){let full=norm(raw),lines=raw.split('\n');for(let [k] of keywords)if(k&&contains(full,k)){own(keywordOwners,k,i);i.keywordLines.set(k,lines.findIndex(x=>contains(norm(x),k))+1)}}
-  infos.push(i);bySource.set(s.file,i);own(baseOwners,i.base,i);for(let k of new Set([...i.tokens.keys(),...i.functions.keys()]))own(symbolOwners,k,i);for(let k of i.literals.keys())own(literalOwners,k,i);for(let k of new Set([...i.tokens.keys(),...i.functions.keys()]))own(literalOwners,k,i);for(let sig of i.signatures)own(signatureOwners,sig.key,i)
- }
- const unique=(map,key)=>map.get(key)?.size===1?[...map.get(key)][0]:'';
- let chapters=[],sourceLinks=new Map(sourceNames.map(f=>[f,[]]));
- function mapDocument(file,rows){
+function documentEntries(rows){
   let actual=[],prefix=[],current=null,bodyStack=[];
   const headingNumber=n=>norm(n||'').replace(/[.)]+$/,'');
   const headingPathKey=(stack,level,name)=>{level=Math.max(1,Math.min(9,Number.isFinite(level)?Math.trunc(level):1));stack.length=level;stack[level-1]=norm(name);return stack.filter(Boolean).join('\x1f')};
@@ -291,41 +463,63 @@ function createChapterMapper(sourceNames,keywords=[],rules=new Map,evidenceLimit
    }
   }else if(actual.length)for(let a of actual){let d=a.heading;entries.push({num:d.headingNum||'',name:d.headingName||d.text,label:d.text,level:d.headingLevel||1,origin:'bodyOrigin',tocPage:'',headingDoc:d.id,bodyDoc:d.id,rows:a.rows,reason:''})}
   else entries.push({num:'',name:'',label:'',level:0,origin:rows.length?'wholeDocOrigin':'unreadableOrigin',tocPage:'',headingDoc:prefix[0]?.id||'',bodyDoc:prefix[0]?.id||'',rows:prefix,reason:rows.length?'noHeading':'unreadable'});
+ return entries
+}
+function createChapterMapper(sourceNames,keywords=[],rules=new Map,evidenceLimit=Infinity,options=null){
+ // Mapping-only supplemental vocabulary; never inserted into the manual search list.
+ let added=dict('channel\tチャネル|チャンネル\tconcept\nconfigure\t設定|構成\taction\nconfiguration\t設定|構成\tconcept\ndevice\t装置|デバイス\tconcept\ndiagnostic\t診断\tconcept\nsensor\tセンサ|センサー\tconcept\ncontrol\t制御\tconcept\ntimer\tタイマ|タイマー\tconcept\ncommunication\t通信\tconcept\nnetwork\tネットワーク\tconcept');
+ rules=new Map([...added,...rules]);let infos=[],bySource=new Map,symbolOwners=new Map,signatureOwners=new Map,baseOwners=new Map,keywordOwners=new Map,literalOwners=new Map;
+ const own=(map,key,info)=>{let a=map.get(key)||new Set;a.add(info.source.file);map.set(key,a)};
+ function prepareSource(s){let i=sourceMappingInfo(s,rules,options),raw=String(s.code||'');i.source={id:s.id,file:s.file};i.keywordLines=new Map;
+  if((!options||options.approved)&&keywords.length){let full=norm(raw),lines=raw.split('\n');for(let [k] of keywords)if(k&&contains(full,k))i.keywordLines.set(k,lines.findIndex(x=>contains(norm(x),k))+1)}
+  return i
+ }
+ function addPreparedSource(i){
+  for(let k of i.keywordLines.keys())own(keywordOwners,k,i);
+  infos.push(i);bySource.set(i.source.file,i);own(baseOwners,i.base,i);for(let k of new Set([...i.tokens.keys(),...i.functions.keys()]))own(symbolOwners,k,i);for(let k of i.literals.keys())own(literalOwners,k,i);for(let k of new Set([...i.tokens.keys(),...i.functions.keys()]))own(literalOwners,k,i);for(let sig of i.signatures)own(signatureOwners,sig.key,i)
+ }
+ function addSource(s){let i=prepareSource(s);addPreparedSource(i);return i}
+ const enabled=kind=>!options||({filePathEvidence:options.files,fileNameEvidence:options.files,functionEvidence:options.identifiers,identifierEvidence:options.identifiers,literalEvidence:options.literals,commentTextEvidence:options.comments,commentEvidence:options.comments,figureNameEvidence:options.captions,tableNameEvidence:options.captions,specifiedEvidence:options.approved}[kind]===true);
+ const unique=(map,key)=>map.get(key)?.size===1?[...map.get(key)][0]:'';
+ let chapters=[],sourceLinks=new Map(sourceNames.map(f=>[f,[]]));
+ function mapDocument(file,rows){mapEntries(file,documentEntries(rows))}
+ function mapEntries(file,entries){
   for(let e of entries){
    let chapter={id:'C'+String(chapters.length+1).padStart(6,'0'),file,num:e.num,name:e.name,label:e.label,level:e.level,origin:e.origin,tocPage:e.tocPage,headingDoc:e.headingDoc,bodyDoc:e.bodyDoc,reason:e.reason,links:[]},edges=new Map;
-   function add(info,kind,value,d,line=0,sourceValue=''){if(!info||!d||!value)return;let f=info.source.file,edge=edges.get(f);if(!edge){edge={source:info.source.id,file:f,evidence:[]};edges.set(f,edge)}
-    let k=kind+'|'+norm(value)+'|'+norm(sourceValue);if(edge.evidence.some(x=>x.key===k))return;let item={key:k,kind,value,sourceValue,doc:d.id,location:d.loc||'',passage:d.text.length>evidenceLimit?d.text.slice(0,evidenceLimit)+'…':d.text,sourceLine:line};edge.evidence.push(item);
+   let priority={filePathEvidence:0,fileNameEvidence:1,functionEvidence:2,identifierEvidence:3,literalEvidence:4,figureNameEvidence:5,tableNameEvidence:5,commentTextEvidence:6,commentEvidence:7,specifiedEvidence:8,nameConceptEvidence:9};
+   function add(info,kind,value,d,line=0,sourceValue=''){if(!info||!d||!value||!enabled(kind))return;if(options&&['commentTextEvidence','commentEvidence','literalEvidence'].includes(kind)&&!distinctiveLabel(value))return;let f=info.source.file,edge=edges.get(f);if(!edge){edge={source:info.source.id,file:f,overview:info.overview.text,overviewLine:info.overview.line,evidence:[]};edges.set(f,edge)}
+    let k=kind+'|'+norm(value)+'|'+norm(sourceValue);if(edge.evidence.some(x=>x.key===k))return;let item={key:k,kind,value,sourceValue,doc:d.id,location:d.loc||'',passage:d.text.length>evidenceLimit?d.text.slice(0,evidenceLimit)+'…':d.text,sourceLine:line};edge.evidence.push(item);if(options&&edge.evidence.length>5){edge.evidence.sort((a,b)=>priority[a.kind]-priority[b.kind]);edge.evidence.length=5}
    }
    for(let d of e.rows){let text=norm(d.text),paths=foldedPath(d.text);
-    if(/\.(?:c|cpp|cs|h|hpp)(?![a-z0-9_])/i.test(paths)){
+    if((!options||options.files)&&/\.(?:c|cpp|cs|h|hpp)(?![a-z0-9_])/i.test(paths)){
      for(let i of infos){if(i.full!==i.base&&hasFilename(paths,i.full))add(i,'filePathEvidence',i.source.file,d);else if(unique(baseOwners,i.base)===i.source.file&&hasFilename(paths,i.base,true))add(i,'fileNameEvidence',baseName(i.source.file),d)}
     }
-    for(let m of text.matchAll(/[a-z_][a-z_0-9]*/g)){let k=m[0],owner=unique(symbolOwners,k),i=bySource.get(owner);if(!i)continue;let fn=i.functions.get(k),token=i.tokens.get(k);if(fn)add(i,'functionEvidence',fn.value,d,fn.line,fn.value);else if(token)add(i,'identifierEvidence',token.value,d,token.line,token.value)}
+    if(!options||options.identifiers)for(let m of text.matchAll(/[a-z_][a-z_0-9]*/g)){let k=m[0],owner=unique(symbolOwners,k),i=bySource.get(owner);if(!i)continue;let fn=i.functions.get(k),token=i.tokens.get(k);if(fn)add(i,'functionEvidence',fn.value,d,fn.line,fn.value);else if(token)add(i,'identifierEvidence',token.value,d,token.line,token.value)}
     for(let i of infos)for(let [k,lit] of i.literals){if(unique(literalOwners,k)===i.source.file&&contains(text,k))add(i,lit.kind,lit.value,d,lit.line,lit.value)}
-    for(let [k] of keywords){let i=bySource.get(unique(keywordOwners,k));if(i&&contains(text,k)){let line=i.keywordLines.get(k)||0;add(i,'specifiedEvidence',k,d,line,k)}}
-    for(let i of infos)for(let sig of i.signatures){if(unique(signatureOwners,sig.key)!==i.source.file)continue;let matched=sig.parts.map(p=>p.find(k=>contains(text,k)));if(matched.every(Boolean)&&matched[0]!==matched[1])add(i,'nameConceptEvidence',matched.join(' + '),d,sig.line,sig.name)}
+    if(!options||options.approved)for(let [k] of keywords){let i=bySource.get(unique(keywordOwners,k));if(i&&contains(text,k)){let line=i.keywordLines.get(k)||0;add(i,'specifiedEvidence',k,d,line,k)}}
+    if(!options)for(let i of infos)for(let sig of i.signatures){if(unique(signatureOwners,sig.key)!==i.source.file)continue;let matched=sig.parts.map(p=>p.find(k=>contains(text,k)));if(matched.every(Boolean)&&matched[0]!==matched[1])add(i,'nameConceptEvidence',matched.join(' + '),d,sig.line,sig.name)}
+    if(!options||options.captions){let cap=caption(d.text);if(cap&&distinctiveLabel(cap.name)){let k=norm(cap.name);for(let i of infos){let c=i.comments.find(x=>contains(x.text,k));if(c)add(i,cap.kind==='figure'?'figureNameEvidence':'tableNameEvidence',[cap.num,cap.name].join(' '),d,c.line,cap.name)}}}
    }
    // The heading phrase itself may be copied verbatim into implementation comments.
-   let title=norm(e.name||'');if(e.rows.length&&title.length>=4&&!/^(?:概要|目的|機能概要|設計概要|overview|purpose|design|summary|introduction|その他)$/i.test(title)){
+   let title=norm(e.name||'');if((!options||options.comments)&&e.rows.length&&title.length>=4&&!/^(?:概要|目的|機能概要|設計概要|overview|purpose|design|summary|introduction|その他)$/i.test(title)){
     for(let i of infos){let c=i.comments.find(x=>contains(x.text,title));if(c)add(i,'commentEvidence',e.name,e.rows[0],c.line,e.name)}
    }
-   let priority={filePathEvidence:0,fileNameEvidence:1,functionEvidence:2,identifierEvidence:3,literalEvidence:4,commentTextEvidence:5,commentEvidence:6,specifiedEvidence:7,nameConceptEvidence:8};
    // Prefer direct textual evidence. When it exists, a different file with
    // only generic translated-name overlap is not assigned to that chapter.
    let candidates=[...edges.values()],strong=candidates.some(x=>x.evidence.some(e=>e.kind!=='nameConceptEvidence'));
    chapter.suppressedNameOnly=strong?candidates.filter(x=>x.evidence.every(e=>e.kind==='nameConceptEvidence')).length:0;
    chapter.links=candidates.filter(x=>!strong||x.evidence.some(e=>e.kind!=='nameConceptEvidence')).sort((a,b)=>a.file.localeCompare(b.file)).map(edge=>({...edge,confidence:edge.evidence.every(e=>e.kind==='nameConceptEvidence')?'nameOnly':'direct',evidence:edge.evidence.sort((a,b)=>priority[a.kind]-priority[b.kind]).slice(0,5).map(({key,...ev})=>ev)}));
-   for(let link of chapter.links)sourceLinks.get(link.file)?.push({chapter:chapter.id,file:chapter.file,num:chapter.num,name:chapter.name,label:chapter.label,origin:chapter.origin,headingDoc:chapter.headingDoc,confidence:link.confidence,evidence:link.evidence});
+   for(let link of chapter.links)sourceLinks.get(link.file)?.push({chapter:chapter.id,file:chapter.file,num:chapter.num,name:chapter.name,label:chapter.label,origin:chapter.origin,headingDoc:chapter.headingDoc,confidence:link.confidence,overview:link.overview,overviewLine:link.overviewLine,evidence:link.evidence});
    chapters.push(chapter)
   }
  }
- function finish(){let reverse=sourceNames.map(file=>({file,source:bySource.get(file)?.source.id||'',readable:bySource.has(file),chapters:sourceLinks.get(file)||[]}));
+ function finish(){let reverse=sourceNames.map(file=>({file,source:bySource.get(file)?.source.id||'',readable:bySource.has(file),overview:bySource.get(file)?.overview.text||'',overviewLine:bySource.get(file)?.overview.line||0,chapters:sourceLinks.get(file)||[]}));
  return {chapters,reverse}}
- return {addSource,mapDocument,finish};
+ return {addSource,prepareSource,addPreparedSource,mapDocument,mapEntries,finish};
 }
-function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new Map){let mapper=createChapterMapper(sourceNames,keywords,rules);for(let s of sources)mapper.addSource(s);for(let file of docNames)mapper.mapDocument(file,index.filter(d=>d.file===file));return mapper.finish()}
+function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new Map,options=null){let mapper=createChapterMapper(sourceNames,keywords,rules,Infinity,options);for(let s of sources)mapper.addSource(s);for(let file of docNames)mapper.mapDocument(file,index.filter(d=>d.file===file));return mapper.finish()}
 
-const api={createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
+const api={vocabHeaders,vocabKinds,vocabularyCsv,parseVocabularyCsv,csvString,compileTerms,collectSpecialistTerms,specialistTerms,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
 })(globalThis);
 </script>
 <script>/* Minimal XLSX writer: inline strings, numeric score, autofilter, frozen first row. */
@@ -357,6 +551,16 @@ Object.assign(L.ja,{chapterMap:'設計書 → 実装ファイル',reverseMap:'�
 Object.assign(L.en,{chapterMap:'Design → source files',reverseMap:'Source files → design',chapterNumber:'Chapter no.',chapterName:'Heading',headingOrigin:'Heading source',tocPage:'TOC page',implementationFiles:'Candidate source files',designChapters:'Candidate design chapters',mappingEvidence:'Mapping evidence',mappingStatus:'Mapping status',mappingCandidate:'Candidate (review required)',mappingUnknown:'Unresolved',nameOnly:'Name-only estimate (review)',tocOrigin:'Table of contents',bodyOrigin:'Body heading (TOC unavailable)',wholeDocOrigin:'Whole document (heading unavailable)',unreadableOrigin:'Unreadable',unresolvedHeading:'TOC/body heading not resolved',noHeading:'Heading unavailable',unreadable:'Read failed',filePathEvidence:'File path reference',fileNameEvidence:'File name reference',functionEvidence:'Function name match',identifierEvidence:'Identifier match',literalEvidence:'Source string literal match',commentTextEvidence:'Source comment text match',commentEvidence:'Comment/heading match',specifiedEvidence:'Specified term in both',nameConceptEvidence:'Source name/design terms',mappingHelp:'Chapter candidates and their evidence are listed from the TOC or body headings. Rows without a candidate have blank mapping, evidence and status cells. Follow evidence links to paired previews.',mappingStage:'Mapping design chapters to sources',toc:'TOC entry',tocTitle:'TOC title',sourceLine:'Source line',chapterCount:'Chapters'});
 Object.assign(L.ja,{runBatch:'章対応表のみ生成（省メモリー）',batchHelp:'設計書1件とソース1件ずつ照合し、章対応表だけを保持します。ファイル間の横断判定・全文索引・検索結果・全文プレビューはありません。',batchReady:'章対応表専用モード。検索語を変更した場合は再生成してください。'});
 Object.assign(L.en,{runBatch:'Chapter mapping only (low memory)',batchHelp:'Compare one document and one source at a time; keep only chapter mappings. No cross-file content checks, full index, keyword result list or full-text previews.',batchReady:'Chapter mapping only. Generate again to apply changed search terms.'});
+Object.assign(L.ja,{run:'指定語で詳細検索',runBatch:'章対応表を生成',batchHelp:'章単位で本文・図表名を照合し、対応ファイルとコメント概要だけを保持します。一般語の自動検索は行いません。',batchReady:'章対応表専用モード。解析設定を変えた場合は章対応表を再生成してください。',analysisSettings:'章対応表の解析設定（必要な場合のみ変更）',analysisFiles:'ファイル名・パス',analysisIdentifiers:'関数名・識別子',analysisComments:'具体的なコメント',analysisCaptions:'図番号・図名・表番号・表名（コメントと照合）',analysisLiterals:'具体的な文字列リテラル',analysisHelp:'一般語の自動抽出や辞書語による名称推定は行いません。指定語は詳細検索だけに使用します。',programOverview:'プログラム概要（コメント）',figureNameEvidence:'図番・図名とコメント',tableNameEvidence:'表番号・表名とコメント'});
+Object.assign(L.en,{run:'Detailed search (specified terms)',runBatch:'Generate chapter mapping',batchHelp:'Compare chapter body and figure/table labels; retain candidate files and comment overviews only. No automatic generic-word search.',batchReady:'Chapter mapping only. Generate again after changing analysis settings.',analysisSettings:'Chapter analysis settings (optional)',analysisFiles:'File names / paths',analysisIdentifiers:'Function names / identifiers',analysisComments:'Specific comments',analysisCaptions:'Figure and table numbers / titles (compare with comments)',analysisLiterals:'Specific string literals',analysisHelp:'No automatic generic terms or dictionary-based name estimates. Specified keywords are used only for detailed search.',programOverview:'Source overview (comments)',figureNameEvidence:'Figure number/title and comment',tableNameEvidence:'Table number/title and comment'});
+Object.assign(L.ja,{extractSpecialist:'専門語候補を抽出',specialistLabel:'専門語候補（見出し・図名・表名から抽出／確認・編集）',specialistApprove:'確認済みの専門語を章対応表の解析に使用',specialistHelp:'抽出した候補は自動適用しません。不要な語を削除し、確認後にチェックしてください。1行1語・連語。',specialistStage:'専門語候補を抽出中',specialistDone:'専門語候補の抽出完了',manualMode:'使用者指定語での詳細検索（任意）',specialistCount:'専門語候補',specialistTitles:'対象の見出し・図表名',dictionary:'詳細検索のソース概要用辞書（検索語には追加しません）'});
+Object.assign(L.en,{extractSpecialist:'Extract technical-term candidates',specialistLabel:'Technical-term candidates (from headings / figure / table titles; review and edit)',specialistApprove:'Use reviewed technical terms in chapter analysis',specialistHelp:'Extracted candidates are never applied automatically. Remove unwanted terms and tick after review. One term or phrase per line.',specialistStage:'Extracting technical-term candidates',specialistDone:'Technical-term candidates ready',manualMode:'Detailed search with user-specified terms (optional)',specialistCount:'Technical-term candidates',specialistTitles:'Headings and figure/table titles',dictionary:'Source summary dictionary (never adds search words)'});
+Object.assign(L.ja,{extractSpecialist:'専門語CSVを作成',vocabularySave:'専門語CSV保存',vocabularyCount:'CSV行数',csvInput:'確認済み専門語CSVを指定',csvRun:'CSVでプログラム照合（設計書の再指定不要）',csvRecordType:'区分',csvRefNo:'図表番号',csvRefName:'図表名',csvTerms:'登録専門語',csvHelp:'① 設計書から専門語CSVを作成・保存 → ② Excel等で行ごとの専門語を確認・編集 → ③ 確認済みCSVとソースを指定して照合。図表の行は各文書の目次の後ろに並びます。専門語は改行または | で区切ります。',csvResumeHelp:'中断時はHTML保存。再度開いて同じソースフォルダーを選択し、CSV照合で未処理ファイルから再開できます。',csvRestartConfirm:'CSVまたはソースのファイル情報が変更されています。途中経過を使わず最初から照合しますか？',csvReadFailed:'専門語CSVの読み取りに失敗しました',csvLoaded:'登録済み専門語CSV',csvHeading:'見出し',csvFigure:'図',csvTable:'表',csvDocument:'文書'});
+Object.assign(L.en,{extractSpecialist:'Create technical-term CSV',vocabularySave:'Save technical-term CSV',vocabularyCount:'CSV rows',csvInput:'Select reviewed technical-term CSV',csvRun:'Match source files using CSV (no design reload)',csvRecordType:'Record type',csvRefNo:'Figure/table no.',csvRefName:'Figure/table title',csvTerms:'Registered terms',csvHelp:'1. Create and save the CSV from design documents. 2. Review/edit terms per row in Excel or a CSV editor. 3. Select the reviewed CSV and source files, then match. Figure/table rows follow each document TOC. Separate terms with newlines or |.',csvResumeHelp:'If interrupted, save HTML. Reopen it, select the same source folder, and run CSV matching again to resume at unprocessed files.',csvRestartConfirm:'CSV or source file metadata changed. Start a new run instead of resuming?',csvReadFailed:'Could not read technical-term CSV',csvLoaded:'Registered technical-term CSV',csvHeading:'Heading',csvFigure:'Figure',csvTable:'Table',csvDocument:'Document'});
+let vocabularyRows=[],csvRecords=[];
+const analysisFields={files:'analysisFiles',identifiers:'analysisIdentifiers',comments:'analysisComments',captions:'analysisCaptions',literals:'analysisLiterals'};
+function analysisOptions(){return Object.fromEntries(Object.entries(analysisFields).map(([k,id])=>[k,$(id).checked!==false]))}
+function setAnalysisOptions(options){if(options)for(let [k,id] of Object.entries(analysisFields))$(id).checked=options[k]!==false}
 let lang='ja' ,tab='trace',page=0,stage='idle',busy=false,cancelled=false,progressN=0,progressDetail='',elapsedMs=0,logs=[],state={sources:[],index:[],matches:[],sourceText:{},sourceNames:[],docNames:[],reviews:{},logEntries:[],elapsedMs:0},selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};
 Object.assign(L.ja,{folderUnsupported:'このブラウザーではローカルフォルダー選択が利用できません。Edge／Chromeで開くか、ファイルを選択してください。',folderReading:'フォルダーを読み取り中…',folderFailed:'フォルダーを読み取れませんでした',folderEmpty:'対象のファイルがありません',folderLoaded:'フォルダーの読み取り完了',folderPermission:'フォルダーの読み取り許可が必要です。外部送信は行いません。'});
 Object.assign(L.en,{folderUnsupported:'Local folder selection is unavailable in this browser. Open in Edge/Chrome or select files instead.',folderReading:'Reading local folder…',folderFailed:'Could not read folder',folderEmpty:'No supported files',folderLoaded:'Folder read complete',folderPermission:'Local read permission is required. No files are sent externally.'});
@@ -374,7 +578,7 @@ function updateKeywordControls(){
  let status=state.batch&&state.finalStage==='done'?t('batchReady'):state.finalStage!=='done'?t('keywordReady'):dirty?t('draftKeywords'):keywordNotice?t('keywordApplied')+': '+t('beforeHits')+' '+fmt(keywordNotice.before)+' → '+t('afterHits')+' '+fmt(keywordNotice.after)+' '+t('matches'):appliedKeywords().length?t('editedKeywords'):t('autoKeywords');
  $('keywordStatus').textContent=status;
  $('pendingKeywords').textContent=dirty&&state.finalStage==='done'?(state.batch?t('batchReady'):lang==='ja'?'未適用の検索語があります。保存前に適用または破棄してください。':'Unapplied keywords. Apply or discard changes before saving.'):'';
- for(const id of ['exportHTML','exportCSV','exportXLSX'])$(id).disabled=busy||!(state.matches.length||(state.batch&&state.finalStage==='done'&&state.chapterMap?.chapters.length))||dirty;
+ for(const id of ['exportHTML','exportCSV','exportXLSX'])$(id).disabled=busy||!(state.matches.length||(state.batch&&state.finalStage==='done'&&state.chapterMap?.chapters.length))||(!state.batch&&dirty);if(!busy&&state.csvMode&&state.processedSources?.length)$('exportHTML').disabled=false;
 }
 function renderKeywordEditor(){$('keywordInput').value=keywordDraft??termText(appliedKeywords());updateKeywordControls()}
 $('keywordInput').oninput=()=>{if(busy)return;let raw=$('keywordInput').value;keywordDraft=raw===termText(appliedKeywords())?null:raw;updateKeywordControls()};
@@ -411,12 +615,12 @@ function updateStage(k,n,detail=''){stage=k;progressN=n;progressDetail=detail;$(
 function log(msg){logs.push(msg);$('logs').textContent=logs.join('\n');$('logs').scrollTop=$('logs').scrollHeight}
 function setLang(){lang=$('lang').value;document.documentElement.lang=lang;for(let e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);for(let e of document.querySelectorAll('[data-ph]'))e.placeholder=t(e.dataset.ph);updateStage(stage,progressN,progressDetail);syncMaps();renderStats();renderFiles();renderFolderNotice();renderResults();renderPreview()}
 function renderStats(){let a=[['files',state.sourceNames.length||sourceFiles.size],['docs',state.docNames.length||docFiles.size],['ranges',state.sources.length],['indices',state.index.length],['hits',state.matches.filter(x=>x.doc).length]];$('stats').replaceChildren(...a.map(([k,v])=>{let x=node('div',undefined,'stat');x.append(node('span',t(k),'muted'),node('div',fmt(v)));return x}))}
-function renderFiles(){for(let [m,el] of [[sourceFiles,'sourceSelected'],[docFiles,'docSelected']]){$(el).replaceChildren(node('strong',m.size?t('selectedFiles')+': '+fmt(m.size):t('noneSelected')),...[...m.keys()].map(n=>node('div',n)))} $('run').disabled=busy||selecting||!sourceFiles.size||!docFiles.size;$('runBatch').disabled=$('run').disabled;$('cancel').disabled=!busy;$('clear').disabled=busy||selecting;for(let id of ['sourceFiles','docFiles','sourceFilesButton','sourceFolderButton','docFilesButton','docFolderButton','dict'])$(id).disabled=busy||selecting}
+function renderFiles(){for(let [m,el] of [[sourceFiles,'sourceSelected'],[docFiles,'docSelected']]){$(el).replaceChildren(node('strong',m.size?t('selectedFiles')+': '+fmt(m.size):t('noneSelected')),...[...m.keys()].map(n=>node('div',n)))} $('run').disabled=busy||selecting||!sourceFiles.size||!docFiles.size;$('runBatch').disabled=$('run').disabled;$('csvRun').disabled=busy||selecting||!sourceFiles.size||!csvRecords.length;$('csvInputButton').disabled=busy||selecting;$('vocabularySave').disabled=busy||!vocabularyRows.length;$('extractSpecialist').disabled=busy||selecting||!docFiles.size;$('specialistInput').disabled=busy||selecting;$('specialistApproved').disabled=busy||selecting;$('cancel').disabled=!busy;$('clear').disabled=busy||selecting;for(let id of ['sourceFiles','docFiles','sourceFilesButton','sourceFolderButton','docFilesButton','docFolderButton','dict',...Object.values(analysisFields)])$(id).disabled=busy||selecting}
 const sourceExt=/\.(c|h|cpp|hpp|cs)$/i,docExt=/\.docx?$/i;
 function renderFolderNotice(){let el=$('folderNotice');el.hidden=!folderNoticeKey;el.textContent=folderNoticeKey?t(folderNoticeKey)+(folderNoticeDetail?' · '+folderNoticeDetail:''):''}
 function folderNotice(key,detail=''){folderNoticeKey=key;folderNoticeDetail=detail;renderFolderNotice()}
 function acceptedFile(name,re){return re.test(name)&&!name.startsWith('~$')}
-function getFiles(e,m,re){for(let f of e.target.files){if(acceptedFile(f.name,re)&&!((f.webkitRelativePath||'').split('/').includes('.git')))m.set(f.webkitRelativePath||f.name,f)}folderNotice('');renderFiles();renderStats();e.target.value=''}
+function getFiles(e,m,re){if(m===docFiles){vocabularyRows=[];$('specialistApproved').checked=false;$('specialistStatus').textContent=''}for(let f of e.target.files){if(acceptedFile(f.name,re)&&!((f.webkitRelativePath||'').split('/').includes('.git')))m.set(f.webkitRelativePath||f.name,f)}folderNotice('');renderFiles();renderStats();e.target.value=''}
 $('sourceFiles').addEventListener('change',e=>getFiles(e,sourceFiles,sourceExt));$('docFiles').addEventListener('change',e=>getFiles(e,docFiles,docExt));
 for(let id of ['sourceFiles','docFiles'])$(id+'Button').onclick=()=>$(id).click();
 // Read only, no upload input. Stage results until traversal finishes so a denied
@@ -438,7 +642,7 @@ async function chooseFolder(m,re,id){
   const found=new Map;
   await readFolder(handle,handle.name,found,re);
   if(!found.size){folderNotice('folderEmpty',handle.name);return}
-  for(let [name,file] of found)m.set(name,file);
+  for(let [name,file] of found)m.set(name,file);if(m===docFiles){vocabularyRows=[];$('specialistApproved').checked=false;$('specialistStatus').textContent=''}
   folderNotice('folderLoaded',handle.name+' / '+found.size);
  }catch(e){
   if(e?.name==='AbortError')folderNotice('');
@@ -449,7 +653,7 @@ async function chooseFolder(m,re,id){
 $('sourceFolderButton').onclick=()=>chooseFolder(sourceFiles,sourceExt,'trace-source');
 $('docFolderButton').onclick=()=>chooseFolder(docFiles,docExt,'trace-design');
 const tick=()=>new Promise(r=>setTimeout(r,0)); const check=()=>{if(cancelled)throw Error('__cancel__')};
-async function run(){if(selecting||busy)return;if(state.batch)setTab('trace');let requested=core.manualKeywords($('keywordInput').value);busy=true;cancelled=false;keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};state={sources:[],index:[],matches:[],keywords:cloneTerms(requested),sourceText:{},sourceNames:[],docNames:[],requestedSourceNames:[...sourceFiles.keys()].sort((a,b)=>a.localeCompare(b)),requestedDocNames:[...docFiles.keys()].sort((a,b)=>a.localeCompare(b)),mappingRules:$('dict').value,reviews:{},logEntries:[],elapsedMs:0};logs=[];$('logs').textContent='';renderFiles();syncMaps();renderResults();renderStats();renderPreview();let start=performance.now(),errors=0,timer=setInterval(()=>{elapsedMs=performance.now()-start;$('elapsed').textContent=t('elapsed')+' '+(elapsedMs/1000).toFixed(2)+' s'},100);let rules=core.dict($('dict').value);
+async function run(){if(selecting||busy)return;if(state.batch)setTab('trace');let requested=core.manualKeywords($('keywordInput').value);busy=true;cancelled=false;keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};state={sources:[],index:[],matches:[],keywords:cloneTerms(requested),sourceText:{},sourceNames:[],docNames:[],requestedSourceNames:[...sourceFiles.keys()].sort((a,b)=>a.localeCompare(b)),requestedDocNames:[...docFiles.keys()].sort((a,b)=>a.localeCompare(b)),mappingRules:$('dict').value,analysisOptions:analysisOptions(),reviews:{},logEntries:[],elapsedMs:0};logs=[];$('logs').textContent='';renderFiles();syncMaps();renderResults();renderStats();renderPreview();let start=performance.now(),errors=0,timer=setInterval(()=>{elapsedMs=performance.now()-start;$('elapsed').textContent=t('elapsed')+' '+(elapsedMs/1000).toFixed(2)+' s'},100);let rules=core.dict($('dict').value);
  try{let i=0;for(let [name,f] of [...sourceFiles].sort(([a],[b])=>a.localeCompare(b))){check();updateStage('reading',Math.floor(20*i/sourceFiles.size),name);await tick();try{let text=core.decodeSource(await f.arrayBuffer());state.sourceText[name]=text;state.sourceNames.push(name);state.sources.push(core.wholeSource(text,name,rules,requested));log('SRC '+name)}catch(e){errors++;log('ERROR SRC '+name+': '+e.message)}i++;renderStats()}
  state.sources.forEach((s,i)=>s.id='P'+String(i+1).padStart(6,'0'));i=0;for(let [name,f] of [...docFiles].sort(([a],[b])=>a.localeCompare(b))){check();updateStage('indexing',20+Math.floor(40*i/docFiles.size),name);await tick();try{let data=await f.arrayBuffer(),rows=/\.docx$/i.test(name)?await core.docxIndex(data,name,zip):core.docIndex(data,name);state.docNames.push(name);state.index.push(...rows);log('DOC '+name+' / '+rows.length)}catch(e){errors++;log('ERROR DOC '+name+': '+e.message)}i++;renderStats()}
  state.index.forEach((d,i)=>d.id='D'+String(i+1).padStart(6,'0'));if(!state.sources.length||!state.index.length)throw Error('No source candidates or document index entries');i=0;for(let s of state.sources){check();updateStage('matching',60+Math.floor(39*i/state.sources.length),s.id+' '+s.name);await tick();state.matches.push(...core.match([s],requested.length?state.index:[]));i++;renderStats()}
@@ -457,43 +661,95 @@ async function run(){if(selecting||busy)return;if(state.batch)setTab('trace');le
  state.elapsedMs=performance.now()-start;elapsedMs=state.elapsedMs;updateStage('done',100,errors?t('errors'):'');log('RESULT '+state.matches.length+' rows; '+errors+' read errors');}
  catch(e){updateStage(e.message==='__cancel__'?'stopped':'failed',progressN,e.message==='__cancel__'?'':e.message);log(e.message);state.elapsedMs=performance.now()-start}
  finally{clearInterval(timer);busy=false;state.logEntries=[...logs];state.finalStage=stage;state.progressN=progressN;renderFiles();syncMaps();selectInitial();renderStats();renderResults();renderPreview()}}
-// Chapter-only batch: only one design's index and one source's extracted
-// evidence are live at a time. No global content/identifier ownership check.
-async function runBatch(){
- if(selecting||busy)return;let terms=core.manualKeywords($('keywordInput').value),sourceNames=[...sourceFiles.keys()].sort((a,b)=>a.localeCompare(b)),docNames=[...docFiles.keys()].sort((a,b)=>a.localeCompare(b)),rules=core.dict($('dict').value);
- busy=true;cancelled=false;keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};
- state={batch:true,sources:[],index:[],matches:[],keywords:cloneTerms(terms),sourceText:{},sourceNames:[],docNames:[],requestedSourceNames:sourceNames,requestedDocNames:docNames,mappingRules:$('dict').value,reviews:{},logEntries:[],elapsedMs:0};
- logs=[];$('logs').textContent='';setTab('chapters');renderFiles();syncMaps();renderResults();renderStats();renderPreview();
- let start=performance.now(),errors=0,seq=0,chapters=[],readable=new Set,unreadable=new Set,sourceIds=new Map(sourceNames.map((f,i)=>[f,'P'+String(i+1).padStart(6,'0')])),timer=setInterval(()=>{elapsedMs=performance.now()-start;$('elapsed').textContent=t('elapsed')+' '+(elapsedMs/1000).toFixed(2)+' s'},100);
- try{
-  for(let [i,name] of docNames.entries()){check();updateStage('indexing',Math.floor(99*i/docNames.length),name);await tick();check();let rows=[],ok=false;
-   try{let data=await docFiles.get(name).arrayBuffer();rows=/\.docx$/i.test(name)?await core.docxIndex(data,name,zip):core.docIndex(data,name);state.docNames.push(name);ok=true;log('DOC '+name+' / '+rows.length)}catch(e){errors++;log('ERROR DOC '+name+': '+e.message)}
-   for(let d of rows)d.id='D'+String(++seq).padStart(6,'0');
-   let empty=core.createChapterMapper([],terms,rules,800);empty.mapDocument(name,rows);let docChapters=empty.finish().chapters;empty=null;
-   if(ok&&rows.length)for(let [j,file] of sourceNames.entries()){check();updateStage('mappingStage',Math.floor(99*(i+(j+1)/sourceNames.length)/docNames.length),name+' / '+file);await tick();check();if(unreadable.has(file))continue;
-    let pair=core.createChapterMapper([file],terms,rules,800);
-    try{let code=core.decodeSource(await sourceFiles.get(file).arrayBuffer());pair.addSource({id:sourceIds.get(file),file,code});if(!readable.has(file)){readable.add(file);state.sourceNames.push(file);log('SRC '+file)}}catch(e){errors++;unreadable.add(file);log('ERROR SRC '+file+': '+e.message);continue}
-    pair.mapDocument(name,rows);let part=pair.finish().chapters;for(let [k,c] of part.entries())docChapters[k].links.push(...c.links);pair=null
-   }
-   for(let c of docChapters){c.id='C'+String(chapters.length+1).padStart(6,'0');chapters.push(c)}rows=[];renderStats()
-  }
-  check();let byFile=new Map(sourceNames.map(f=>[f,[]]));for(let c of chapters)for(let link of c.links)byFile.get(link.file).push({chapter:c.id,file:c.file,num:c.num,name:c.name,label:c.label,origin:c.origin,headingDoc:c.headingDoc,confidence:link.confidence,evidence:link.evidence});
-  state.chapterMap={chapters,reverse:sourceNames.map(file=>({file,source:readable.has(file)?sourceIds.get(file):'',readable:readable.has(file),chapters:byFile.get(file)}))};state.elapsedMs=elapsedMs=performance.now()-start;updateStage('done',100,errors?t('errors'):'');log('BATCH '+chapters.length+' chapters / '+sourceNames.length+' files / '+errors+' read errors');
- }catch(e){updateStage(e.message==='__cancel__'?'stopped':'failed',progressN,e.message==='__cancel__'?'':e.message);log(e.message);state.elapsedMs=performance.now()-start}
- finally{clearInterval(timer);busy=false;state.logEntries=[...logs];state.finalStage=stage;state.progressN=progressN;renderFiles();syncMaps();renderStats();renderResults();renderPreview()}
+// Candidate extraction is a separate, reviewable preparation step. It scans
+// titles, not full document text into a search list, and never approves terms.
+$('specialistInput').oninput=()=>{$('specialistApproved').checked=false;$('specialistStatus').textContent=''};
+async function extractSpecialist(){
+ if(busy||selecting||!docFiles.size)return;busy=true;cancelled=false;renderFiles();updateKeywordControls();let terms=new Map,titles=0,errors=0,records=[],start=performance.now(),files=[...docFiles].sort(([a],[b])=>a.localeCompare(b));
+ try{for(let [i,[name,file]] of files.entries()){check();updateStage('specialistStage',Math.floor(99*i/files.length),name);await tick();check();try{let result=await core.collectSpecialistTerms(file,name,zip,check);titles+=result.titles;records.push(...result.records);for(let v of result.terms){let k=core.norm(v.term),old=terms.get(k);if(old){old.count+=v.count;old.rank=Math.min(old.rank,v.rank)}else terms.set(k,v)}}catch(e){if(e.message==='__cancel__')throw e;errors++;records.push({file:name,kind:'document',number:'',name:'',refNumber:'',refName:'',page:'',terms:[]});log('ERROR TERM '+name+': '+e.message)}}
+  check();vocabularyRows=records;let list=[...terms.values()].sort((a,b)=>a.rank-b.rank||b.count-a.count||a.term.localeCompare(b.term));$('specialistInput').value=list.map(v=>v.term).join('\n');$('specialistApproved').checked=false;$('specialistStatus').textContent=t('vocabularyCount')+' '+fmt(records.length)+' / '+t('specialistCount')+' '+fmt(list.length)+' / '+t('specialistTitles')+' '+fmt(titles)+(errors?' / '+t('errors')+' '+fmt(errors):'');elapsedMs=performance.now()-start;updateStage('specialistDone',100)
+ }catch(e){updateStage(e.message==='__cancel__'?'stopped':'failed',progressN,e.message==='__cancel__'?'':e.message)}
+ finally{busy=false;renderFiles();updateKeywordControls()}
 }
-function buildChapterMap(sources,terms){return core.chapterTrace(sources,state.index,state.requestedDocNames||state.docNames,state.requestedSourceNames||state.sourceNames,terms,core.dict(state.mappingRules??$('dict').value))}
+$('extractSpecialist').onclick=extractSpecialist;
+$('vocabularySave').onclick=()=>{if(vocabularyRows.length)download(core.vocabularyCsv(vocabularyRows,lang),'TechnicalTerms.csv','text/csv;charset=utf-8')};
+$('csvInputButton').onclick=()=>$('csvInputFile').click();
+$('csvInputFile').addEventListener('change',async e=>{let f=e.target.files?.[0];if(!f||busy)return;try{let records=core.parseVocabularyCsv(core.decodeSource(await f.arrayBuffer()));if(!records.length)throw Error('No records');csvRecords=records;$('csvStatus').textContent=t('csvLoaded')+' '+f.name+' / '+fmt(records.length)+' '+t('vocabularyCount')}catch(err){csvRecords=[];$('csvStatus').textContent=t('csvReadFailed')+': '+err.message}finally{e.target.value='';renderFiles()}});
+function sourceManifest(){return [...sourceFiles].sort(([a],[b])=>a.localeCompare(b)).map(([file,f])=>({file,size:f.size,lastModified:f.lastModified}))}
+function csvLabel(r){return r.kind==='figure'||r.kind==='table'?[r.refNumber,r.refName].filter(Boolean).join(' '):[r.number,r.name].filter(Boolean).join(' ')}
+async function runCsv(){
+ if(busy||selecting||!sourceFiles.size||!csvRecords.length)return;
+ let manifest=sourceManifest(),names=manifest.map(x=>x.file),records=csvRecords.map(r=>({...r,terms:[...r.terms]})),resume=state.csvMode&&state.finalStage!=='done'&&JSON.stringify(state.csvRecords)===JSON.stringify(records)&&JSON.stringify(state.sourceManifest)===JSON.stringify(manifest);
+ if(state.csvMode&&state.finalStage!=='done'&&state.processedSources?.length&&!resume&&!confirm(t('csvRestartConfirm')))return;
+ busy=true;cancelled=false;keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};
+ if(!resume){state={csvMode:true,batch:true,csvRecords:records,sourceManifest:manifest,processedSources:[],sources:[],index:[],matches:[],keywords:core.manualKeywords($('keywordInput').value),sourceText:{},sourceNames:[],docNames:[...new Set(records.map(r=>r.file))],requestedSourceNames:names,requestedDocNames:[...new Set(records.map(r=>r.file))],reviews:{},logEntries:[],elapsedMs:0};
+  state.chapterMap={chapters:records.map((r,i)=>({id:'C'+String(i+1).padStart(6,'0'),file:r.file,num:r.number,name:r.name,recordKind:r.kind,refNumber:r.refNumber,refName:r.refName,label:csvLabel(r),tocPage:r.page,terms:r.terms,links:[]})),reverse:names.map((file,i)=>({file,source:'P'+String(i+1).padStart(6,'0'),readable:false,overview:'',chapters:[]}))};logs=[];$('logs').textContent=''
+ }
+ setTab('chapters');renderFiles();syncMaps();renderResults();renderStats();renderPreview();let start=performance.now(),done=new Set(state.processedSources),termRows=new Map;
+ for(let [i,r] of records.entries())for(let term of r.terms){let k=core.norm(term),a=termRows.get(k)||[];a.push({i,term});termRows.set(k,a)}
+ let matcher=core.compileTerms([...termRows.keys()]),errors=0,timer=setInterval(()=>{elapsedMs=performance.now()-start;$('elapsed').textContent=t('elapsed')+' '+(elapsedMs/1000).toFixed(2)+' s'},100);
+ try{
+  for(let [i,file] of names.entries()){if(done.has(file))continue;check();updateStage('mappingStage',Math.floor(99*done.size/names.length),file);await tick();check();
+   let hits,overview;try{let raw=core.decodeSource(await sourceFiles.get(file).arrayBuffer());hits=matcher.scan(raw);for(let k of matcher.scan(file))hits.add(k);overview=core.sourceOverview(raw)}catch(e){errors++;log('ERROR SRC '+file+': '+e.message);continue}
+   check();let linked=new Map;
+   for(let k of hits)for(let r of termRows.get(k)||[]){let a=linked.get(r.i)||[];a.push(r.term);linked.set(r.i,a)}
+   let rev=state.chapterMap.reverse[i];rev.readable=true;rev.overview=overview.text;rev.overviewLine=overview.line;
+   for(let [j,terms] of linked){let c=state.chapterMap.chapters[j],ev=terms.map(term=>({kind:'specifiedEvidence',value:term,sourceValue:term,doc:'',location:'',passage:'',sourceLine:0})),link={source:rev.source,file,confidence:'direct',overview:overview.text,overviewLine:overview.line,evidence:ev};c.links.push(link);c.links.sort((a,b)=>a.file.localeCompare(b.file));rev.chapters.push({chapter:c.id,file:c.file,num:c.num,name:c.name,label:c.label,recordKind:c.recordKind,refNumber:c.refNumber,refName:c.refName,confidence:'direct',evidence:ev})}
+   rev.chapters.sort((a,b)=>a.chapter.localeCompare(b.chapter));done.add(file);state.processedSources=[...done];state.sourceNames=[...done];log('CSV SRC '+file+' / '+linked.size+' records');renderStats()
+  }
+  check();state.elapsedMs=elapsedMs=performance.now()-start;updateStage(errors?'stopped':'done',errors?Math.floor(99*done.size/names.length):100,errors?t('errors'):'');log('CSV '+done.size+'/'+names.length+' source files; '+records.length+' records; '+matcher.terms.length+' registered terms')
+ }catch(e){state.elapsedMs=elapsedMs=performance.now()-start;updateStage(e.message==='__cancel__'?'stopped':'failed',progressN,e.message==='__cancel__'?'':e.message);log(e.message)}
+ finally{clearInterval(timer);busy=false;state.finalStage=stage;state.progressN=progressN;state.logEntries=[...logs];renderFiles();syncMaps();renderStats();renderResults();renderPreview()}
+}
+$('csvRun').onclick=runCsv;
+// Metadata-only pass followed by a one-chapter-at-a-time body pass.
+// Keep a small reusable cache of extracted source descriptors, never source
+// code. Oversize/uncached sources are read one at a time on demand.
+async function runBatch(){
+ if(selecting||busy)return;
+ let manual=core.manualKeywords($('keywordInput').value),sourceNames=[...sourceFiles.keys()].sort((a,b)=>a.localeCompare(b)),docNames=[...docFiles.keys()].sort((a,b)=>a.localeCompare(b)),rules=core.dict($('dict').value),specialistText=$('specialistInput').value,approved=$('specialistApproved').checked===true?core.manualKeywords(specialistText):[],options={...analysisOptions(),approved:approved.length>0};
+ busy=true;cancelled=false;keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};
+ state={batch:true,sources:[],index:[],matches:[],keywords:cloneTerms(manual),sourceText:{},sourceNames:[],docNames:[],requestedSourceNames:sourceNames,requestedDocNames:docNames,mappingRules:$('dict').value,analysisOptions:options,specialistText,specialistApproved:options.approved,approvedTerms:cloneTerms(approved),reviews:{},logEntries:[],elapsedMs:0};
+ logs=[];$('logs').textContent='';setTab('chapters');renderFiles();syncMaps();renderResults();renderStats();renderPreview();
+ let start=performance.now(),errors=0,chapters=[],readable=new Set,unreadable=new Set,summaries=new Map,sourceIds=new Map(sourceNames.map((f,i)=>[f,'P'+String(i+1).padStart(6,'0')])),cache=new Map,cacheBytes=0,cacheLimit=16*1024*1024,peakChapterRows=0,chapterSections=0,sourceReads=0,timer=setInterval(()=>{elapsedMs=performance.now()-start;$('elapsed').textContent=t('elapsed')+' '+(elapsedMs/1000).toFixed(2)+' s'},100);
+ try{
+  for(let [i,name] of docNames.entries()){check();updateStage('indexing',Math.floor(99*i/docNames.length),name);await tick();check();let docChapters=null,plan=null,totalBlocks=1;
+   try{for await(let item of core.streamChapters(docFiles.get(name),name,zip,'D'+(i+1),check)){
+    check();
+    if(item.kind==='plan'){plan=item.entries;totalBlocks=Math.max(1,item.totalBlocks);let empty=core.createChapterMapper([],approved,rules,800,options);empty.mapEntries(name,plan.map(e=>({...e,rows:[]})));docChapters=empty.finish().chapters;continue}
+    chapterSections++;peakChapterRows=Math.max(peakChapterRows,item.rows.length);let entries=item.indices.map(k=>({...plan[k],rows:item.rows})),label=entries[0]?.label||name;
+    for(let [j,file] of sourceNames.entries()){check();if(j%16===0){updateStage('mappingStage',Math.min(99,Math.floor(99*(i+Math.min(1,item.ordinal/totalBlocks))/docNames.length)),name+' / '+label+' / '+file);await tick();check()}if(unreadable.has(file))continue;
+     let pair=core.createChapterMapper([file],approved,rules,800,options),info=cache.get(file);
+     if(!info)try{let code=core.decodeSource(await sourceFiles.get(file).arrayBuffer());sourceReads++;info=pair.prepareSource({id:sourceIds.get(file),file,code});if(!readable.has(file)){readable.add(file);state.sourceNames.push(file);summaries.set(file,info.overview);log('SRC '+file)}let size=core.preparedSize(info);if(cacheBytes+size<=cacheLimit){cache.set(file,info);cacheBytes+=size}}catch(e){errors++;unreadable.add(file);log('ERROR SRC '+file+': '+e.message);continue}
+     pair.addPreparedSource(info);pair.mapEntries(name,entries);let mapped=pair.finish().chapters;for(let [k,c] of mapped.entries())for(let link of c.links)docChapters[item.indices[k]].links.push(link)
+    }
+   }
+   state.docNames.push(name);log('DOC '+name+' / '+(docChapters?.length||0)+' chapters')
+   }catch(e){if(e.message==='__cancel__')throw e;errors++;log('ERROR DOC '+name+': '+e.message);let empty=core.createChapterMapper([],approved,rules,800,options);empty.mapDocument(name,[]);docChapters=empty.finish().chapters}
+   for(let c of docChapters||[]){c.id='C'+String(chapters.length+1).padStart(6,'0');chapters.push(c)}renderStats()
+  }
+  check();let byFile=new Map(sourceNames.map(f=>[f,[]]));for(let c of chapters)for(let link of c.links)byFile.get(link.file).push({chapter:c.id,file:c.file,num:c.num,name:c.name,label:c.label,origin:c.origin,headingDoc:c.headingDoc,confidence:link.confidence,overview:link.overview,overviewLine:link.overviewLine,evidence:link.evidence});
+  state.chapterMap={chapters,reverse:sourceNames.map(file=>({file,source:readable.has(file)?sourceIds.get(file):'',readable:readable.has(file),overview:summaries.get(file)?.text||'',overviewLine:summaries.get(file)?.line||0,chapters:byFile.get(file)}))};state.batchMetrics={chapterSections,peakChapterRows,sourceReads,cacheEntries:cache.size,estimatedCacheBytes:cacheBytes,estimatedCacheLimit:cacheLimit};state.elapsedMs=elapsedMs=performance.now()-start;updateStage('done',100,errors?t('errors'):'');log('BATCH '+chapters.length+' chapters / '+sourceNames.length+' files / '+errors+' read errors; peak chapter rows '+peakChapterRows+' / source reads '+sourceReads);
+ }catch(e){updateStage(e.message==='__cancel__'?'stopped':'failed',progressN,e.message==='__cancel__'?'':e.message);log(e.message);state.elapsedMs=performance.now()-start}
+ finally{cache.clear();clearInterval(timer);busy=false;state.logEntries=[...logs];state.finalStage=stage;state.progressN=progressN;renderFiles();syncMaps();renderStats();renderResults();renderPreview()}
+}
+function buildChapterMap(sources,terms){return core.chapterTrace(sources,state.index,state.requestedDocNames||state.docNames,state.requestedSourceNames||state.sourceNames,terms,core.dict(state.mappingRules??$('dict').value),state.analysisOptions||analysisOptions())}
 function syncMaps(){for(let b of document.querySelectorAll('[data-tab]'))b.disabled=!!state.batch&&!['chapters','reverse'].includes(b.dataset.tab);sourceMap=new Map(state.sources.map(s=>[s.id,s]));docMap=new Map(state.index.map(d=>[d.id,d]));populateSelect('sourcePick',state.sourceNames,selected.source);populateSelect('docPick',state.docNames,selected.doc);selected.source=$('sourcePick').value;if(selected.paired&&!selected.index){$('docPick').value='';selected.doc=''}else selected.doc=$('docPick').value;populateRanges();updateKeywordControls()}
 function populateSelect(id,names,sel){let el=$(id);el.replaceChildren(node('option',t('choose')));el.firstChild.value='';for(let n of names){let o=node('option',n);o.value=n;el.append(o)}el.value=names.includes(sel)?sel:(names[0]||'')}
-const columns={trace:['filename','name','matched','passage','docName','headingNumber','head','table','figure','lines','type','terms','summary','score','status','review'],sources:['id','filename','name','lines','summary','terms','passage'],index:['id','docName','headingNumber','head','table','figure','type','location','passage'],chapters:['docName','chapterNumber','chapterName','headingOrigin','tocPage','implementationFiles','mappingEvidence','mappingStatus'],reverse:['filename','designChapters','mappingEvidence','mappingStatus']};
-const widths={trace:[180,145,170,255,220,105,240,235,215,75,105,265,380,70,150,140],sources:[100,210,160,85,350,300,420],index:[100,220,105,260,225,215,100,180,420],chapters:[210,90,230,165,75,245,440,150],reverse:[235,420,515,170]};
+const columns={trace:['filename','name','matched','passage','docName','headingNumber','head','table','figure','lines','type','terms','summary','score','status','review'],sources:['id','filename','name','lines','summary','terms','passage'],index:['id','docName','headingNumber','head','table','figure','type','location','passage'],chapters:['docName','chapterNumber','chapterName','headingOrigin','tocPage','implementationFiles','programOverview','mappingEvidence','mappingStatus'],reverse:['filename','programOverview','designChapters','mappingEvidence','mappingStatus']};
+const widths={trace:[180,145,170,255,220,105,240,235,215,75,105,265,380,70,150,140],sources:[100,210,160,85,350,300,420],index:[100,220,105,260,225,215,100,180,420],chapters:[210,90,230,165,75,245,340,440,150],reverse:[235,340,420,515,170]};
+const csvColumns=['docName','csvRecordType','chapterNumber','chapterName','csvRefNo','csvRefName','tocPage','csvTerms','implementationFiles','programOverview','mappingEvidence','mappingStatus'];
+const csvWidths=[210,90,100,240,105,240,85,280,245,340,440,150];
+function activeColumns(key){return state.csvMode&&key==='chapters'?csvColumns:columns[key]}
+function activeWidths(key){return state.csvMode&&key==='chapters'?csvWidths:widths[key]}
+function kindLabel(k){return t(({heading:'csvHeading',figure:'csvFigure',table:'csvTable',document:'csvDocument'})[k]||'csvDocument')}
 function captions(d,k){return [d?.[k+'Num'],d?.[k+'Name']].filter(Boolean).join(' ')}
 function matchedTerms(s,d){return s&&d?s.terms.filter(([k])=>core.contains(core.norm(d.text),k)).map(([k])=>k):[]}
 function originalTerms(s,d){return matchedTerms(s,d).map(k=>{let r=core.findTermRange(d.text,k);return [k,r?d.text.slice(r[0],r[1]):null]})}
 function chapterLabel(c){return c.label||[c.num,c.name].filter(Boolean).join(' ')||t(c.origin)}
 function mapStatus(r,reverse=false){let links=reverse?r.chapters:r.links;return links.length?t(links.every(x=>x.confidence==='nameOnly')?'nameOnly':'mappingCandidate'):''}
-function evidenceText(e){return t(e.kind)+': '+e.value+(e.sourceValue&&core.norm(e.sourceValue)!==core.norm(e.value)?' ⇔ '+e.sourceValue:'')+(e.sourceLine?' / '+t('sourceLine')+' '+e.sourceLine:'')+(e.location?' / '+e.location:'')+' / '+e.passage}
-function mapValues(r,reverse=false){if(reverse)return [r.file,r.chapters.map(c=>c.file+' / '+chapterLabel(c)+(c.confidence==='nameOnly'?' ('+t('nameOnly')+')':'')).join('\n'),r.chapters.map(c=>c.file+' / '+chapterLabel(c)+'：'+c.evidence.map(evidenceText).join(' ; ')).join('\n'),mapStatus(r,true)];return [r.file,r.num,r.name||chapterLabel(r),t(r.origin),r.tocPage,r.links.map(x=>x.file+(x.confidence==='nameOnly'?' ('+t('nameOnly')+')':'')).join('\n'),r.links.map(x=>x.file+'：'+x.evidence.map(evidenceText).join(' ; ')).join('\n'),mapStatus(r)]}
+function evidenceText(e){return t(e.kind)+': '+e.value+(e.sourceValue&&core.norm(e.sourceValue)!==core.norm(e.value)?' ⇔ '+e.sourceValue:'')+(e.sourceLine?' / '+t('sourceLine')+' '+e.sourceLine:'')+(e.location?' / '+e.location:'')+(e.passage?' / '+e.passage:'')}
+function mapValues(r,reverse=false){if(reverse)return [r.file,r.overview||'',r.chapters.map(c=>c.file+' / '+chapterLabel(c)+(c.confidence==='nameOnly'?' ('+t('nameOnly')+')':'')).join('\n'),r.chapters.map(c=>c.file+' / '+chapterLabel(c)+'：'+c.evidence.map(evidenceText).join(' ; ')).join('\n'),mapStatus(r,true)];let prefix=state.csvMode?[r.file,kindLabel(r.recordKind),r.num,r.name,r.refNumber,r.refName,r.tocPage,(r.terms||[]).join('\n')]:[r.file,r.num,r.name||chapterLabel(r),t(r.origin),r.tocPage];return [...prefix,r.links.map(x=>x.file+(x.confidence==='nameOnly'?' ('+t('nameOnly')+')':'')).join('\n'),r.links.filter(x=>x.overview).map(x=>x.file+'：'+x.overview).join('\n'),r.links.map(x=>x.file+'：'+x.evidence.map(evidenceText).join(' ; ')).join('\n'),mapStatus(r)]}
 function mappingRows(reverse=false){return reverse?(state.chapterMap?.reverse||[]):(state.chapterMap?.chapters||[])}
 function renderMappingCell(td,r,key,v){td.className='chapter-cell';if(state.batch){td.textContent=v;return}if(tab==='chapters'){
  if(['docName','chapterName'].includes(key)&&r.headingDoc&&docMap.has(r.headingDoc)){td.append(link(v,()=>goDoc(docMap.get(r.headingDoc))));return}
@@ -508,8 +764,8 @@ function vals(r){if(tab==='chapters'||tab==='reverse')return mapValues(r,tab==='
 function link(text,fn){let b=node('button',text,'link');b.addEventListener('click',fn);return b}
 function chip(k,hit){return node('span',k,'term-chip'+(hit?' hit':''))}
 function abbreviate(el,text){el.className+=(el.className?' ':'')+'clip';el.setAttribute('title',text);return el}
-function renderResults(){let q=core.norm($('query').value),filter=$('status').value,rows=tab==='trace'?state.matches:tab==='sources'?state.sources:tab==='index'?state.index:mappingRows(tab==='reverse');$('resultHelp').textContent=t(state.batch?'batchHelp':tab==='chapters'||tab==='reverse'?'mappingHelp':'resultHelp');currentFiltered=rows.filter(r=>{if(tab==='trace'&&filter){let d=docMap.get(r.doc);if(filter==='untitled'?d?.type!=='cell'||!!d.tableNum:r.status!==filter)return false}return !q||core.norm(vals(r).join(' ')).includes(q)});$('status').disabled=tab!=='trace';let max=Math.max(0,Math.ceil(currentFiltered.length/75)-1);page=Math.min(page,max);let subset=currentFiltered.slice(page*75,(page+1)*75);$('filtered').textContent=fmt(currentFiltered.length)+' / '+fmt(rows.length)+' '+t('matches');$('pageLabel').textContent=(page+1)+' / '+(max+1);$('prev').disabled=page===0;$('next').disabled=page>=max;let el=$('resultsTable');el.replaceChildren();if(!subset.length){el.append(node('div',t('noData'),'empty'));return}let table=node('table'),cg=node('colgroup'),thead=node('thead'),tr=node('tr');widths[tab].forEach(w=>{let c=node('col');c.style.width=w+'px';cg.append(c)});table.style.width=widths[tab].reduce((a,b)=>a+b,0)+'px';table.append(cg);columns[tab].forEach(k=>tr.append(node('th',t(k))));thead.append(tr);table.append(thead);let body=node('tbody');
- for(let r of subset){let tr=node('tr');if(tab==='trace'){tr.dataset.source=r.source;tr.dataset.doc=r.doc;markCurrentTrace(tr)}vals(r).forEach((v,j)=>{let td=node('td'),key=columns[tab][j];if(tab==='trace'){let ss=sourceMap.get(r.source),dd=docMap.get(r.doc);if(key==='matched'&&dd){let b=link(undefined,()=>goTrace(r));b.className+=' termcell';for(let k of matchedTerms(ss,dd))b.append(chip(k,true));td.append(b)}else if(key==='passage'&&dd){let b=link(undefined,()=>goTrace(r));high(b,v,matchedTerms(ss,dd));td.append(abbreviate(b,v))}else if(['filename','name','docName'].includes(key)&&v){td.append(link(v,()=>goTrace(r)))}else if(key==='review'){let input=node('input',undefined,'review');input.value=v;input.setAttribute('aria-label',t('review'));input.addEventListener('input',()=>state.reviews[r.source+'/'+r.doc]=input.value);td.append(input)}else if(['summary','terms','head','table','figure'].includes(key)){let b=link(v,()=>goTrace(r));td.append(abbreviate(b,v))}else td.textContent=v}
+function renderResults(){let q=core.norm($('query').value),filter=$('status').value,rows=tab==='trace'?state.matches:tab==='sources'?state.sources:tab==='index'?state.index:mappingRows(tab==='reverse');$('resultHelp').textContent=t(state.csvMode?'csvResumeHelp':state.batch?'batchHelp':tab==='chapters'||tab==='reverse'?'mappingHelp':'resultHelp');currentFiltered=rows.filter(r=>{if(tab==='trace'&&filter){let d=docMap.get(r.doc);if(filter==='untitled'?d?.type!=='cell'||!!d.tableNum:r.status!==filter)return false}return !q||core.norm(vals(r).join(' ')).includes(q)});$('status').disabled=tab!=='trace';let max=Math.max(0,Math.ceil(currentFiltered.length/75)-1);page=Math.min(page,max);let subset=currentFiltered.slice(page*75,(page+1)*75);$('filtered').textContent=fmt(currentFiltered.length)+' / '+fmt(rows.length)+' '+t('matches');$('pageLabel').textContent=(page+1)+' / '+(max+1);$('prev').disabled=page===0;$('next').disabled=page>=max;let el=$('resultsTable');el.replaceChildren();if(!subset.length){el.append(node('div',t('noData'),'empty'));return}let table=node('table'),cg=node('colgroup'),thead=node('thead'),tr=node('tr');activeWidths(tab).forEach(w=>{let c=node('col');c.style.width=w+'px';cg.append(c)});table.style.width=activeWidths(tab).reduce((a,b)=>a+b,0)+'px';table.append(cg);activeColumns(tab).forEach(k=>tr.append(node('th',t(k))));thead.append(tr);table.append(thead);let body=node('tbody');
+ for(let r of subset){let tr=node('tr');if(tab==='trace'){tr.dataset.source=r.source;tr.dataset.doc=r.doc;markCurrentTrace(tr)}vals(r).forEach((v,j)=>{let td=node('td'),key=activeColumns(tab)[j];if(tab==='trace'){let ss=sourceMap.get(r.source),dd=docMap.get(r.doc);if(key==='matched'&&dd){let b=link(undefined,()=>goTrace(r));b.className+=' termcell';for(let k of matchedTerms(ss,dd))b.append(chip(k,true));td.append(b)}else if(key==='passage'&&dd){let b=link(undefined,()=>goTrace(r));high(b,v,matchedTerms(ss,dd));td.append(abbreviate(b,v))}else if(['filename','name','docName'].includes(key)&&v){td.append(link(v,()=>goTrace(r)))}else if(key==='review'){let input=node('input',undefined,'review');input.value=v;input.setAttribute('aria-label',t('review'));input.addEventListener('input',()=>state.reviews[r.source+'/'+r.doc]=input.value);td.append(input)}else if(['summary','terms','head','table','figure'].includes(key)){let b=link(v,()=>goTrace(r));td.append(abbreviate(b,v))}else td.textContent=v}
  else if(tab==='chapters'||tab==='reverse')renderMappingCell(td,r,key,v);else if(tab==='sources'&&['filename','name','terms','summary','passage'].includes(key))td.append(abbreviate(link(v,()=>goSource(r)),v));else if(tab==='index'&&['docName','passage'].includes(key))td.append(abbreviate(link(v,()=>goDoc(r)),v));else td.textContent=v;tr.append(td)});body.append(tr)}table.append(body);el.append(table)}
 function markCurrentTrace(tr){let active=tab==='trace'&&selected.paired&&!selected.mappingEvidence&&tr.dataset.source===selected.sourceId&&tr.dataset.doc===selected.index;tr.className=active?'current-trace':'';tr.setAttribute('aria-current',active?'true':'false')}
 function syncCurrentTrace(){if(tab!=='trace')return;let table=$('resultsTable').firstChild,body=table?.children[2];if(body)for(let tr of body.children)markCurrentTrace(tr)}
@@ -529,15 +785,15 @@ function renderPreview(){syncCurrentTrace();renderKeywordEditor();$('viewer').hi
  if(code===undefined)sv.append(node('div',t('empty'),'empty'));else {let pre=node('pre');code.replace(/\r\n?/g,'\n').split('\n').forEach((line,i)=>{let n=i+1,active=selected.start<=n&&n<=selected.end,x=node('span',undefined,'line'+(active?' selected':''));x.id='line-'+n;x.append(node('span',String(n),'ln'));high(x,line,active?(e?[core.norm(e.sourceValue||e.value)]:terms):[]);pre.append(x)});sv.append(pre)}
  let rows=state.index.filter(d=>d.file===selected.doc);if(!rows.length)dv.append(node('div',t('empty'),'empty'));else for(let d of rows){let x=node('div',undefined,'docpart '+d.type+(d.id===selected.index?' focus':''));x.id='idx-'+d.id;if(d.type==='cell'||d.type==='figureCaption'||d.type==='tableCaption')x.append(node('div',[d.loc,captions(d,'table'),captions(d,'figure')].filter(Boolean).join(' · '),'muted'));high(x,d.text,d.id===selected.index?terms:[]);dv.append(x)}}
 $('sourcePick').addEventListener('change',()=>{selected.mappingEvidence=null;selected.source=$('sourcePick').value;selected.sourceId='';selected.paired=false;selected.index=selected.target='';populateRanges();renderPreview()});$('rangePick').addEventListener('change',()=>{let s=sourceMap.get($('rangePick').value);if(s){goSource(s)}});$('docPick').addEventListener('change',()=>{selected.mappingEvidence=null;selected.doc=$('docPick').value;selected.paired=false;selected.index=selected.target='';renderPreview()});
-function setTab(next){tab=next;page=0;for(let x of document.querySelectorAll('[data-tab]'))x.classList.toggle('active',x.dataset.tab===tab)}for(let b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{if(b.disabled)return;setTab(b.dataset.tab);renderResults()};$('query').oninput=$('status').onchange=()=>{page=0;renderResults()};$('prev').onclick=()=>{page--;renderResults()};$('next').onclick=()=>{page++;renderResults()};$('run').onclick=run;$('runBatch').onclick=runBatch;$('cancel').onclick=()=>cancelled=true;$('clear').onclick=()=>{if(!confirm(t('clearConfirm')))return;folderNotice('');sourceFiles.clear();docFiles.clear();keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};state={sources:[],index:[],matches:[],sourceText:{},sourceNames:[],docNames:[],reviews:{}};setTab('trace');logs=[];$('logs').textContent='';elapsedMs=0;updateStage('idle',0);syncMaps();renderFiles();renderStats();renderResults();renderPreview()};
+function setTab(next){tab=next;page=0;for(let x of document.querySelectorAll('[data-tab]'))x.classList.toggle('active',x.dataset.tab===tab)}for(let b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{if(b.disabled)return;setTab(b.dataset.tab);renderResults()};$('query').oninput=$('status').onchange=()=>{page=0;renderResults()};$('prev').onclick=()=>{page--;renderResults()};$('next').onclick=()=>{page++;renderResults()};$('run').onclick=run;$('runBatch').onclick=runBatch;$('cancel').onclick=()=>cancelled=true;$('clear').onclick=()=>{if(!confirm(t('clearConfirm')))return;folderNotice('');sourceFiles.clear();docFiles.clear();csvRecords=[];vocabularyRows=[];$('csvStatus').textContent='';$('specialistInput').value='';$('specialistApproved').checked=false;$('specialistStatus').textContent='';keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};state={sources:[],index:[],matches:[],sourceText:{},sourceNames:[],docNames:[],reviews:{}};setTab('trace');logs=[];$('logs').textContent='';elapsedMs=0;updateStage('idle',0);syncMaps();renderFiles();renderStats();renderResults();renderPreview()};
 function download(bytes,name,type){let a=node('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function exportMappingRows(reverse=false){let key=reverse?'reverse':'chapters';return [columns[key].map(t),...mappingRows(reverse).map(r=>mapValues(r,reverse))]}
+function exportMappingRows(reverse=false){let key=reverse?'reverse':'chapters';return [activeColumns(key).map(t),...mappingRows(reverse).map(r=>mapValues(r,reverse))]}
 function exportRows(){let old=tab;tab='trace';let rows=[[t('id')+' (source)',t('id')+' (design)',...columns.trace.map(t),t('originalText')],...state.matches.map(r=>[r.source,r.doc,...vals(r),originalTerms(sourceMap.get(r.source),docMap.get(r.doc)).map(([k,v])=>k+' → '+(v??t('locationMissing'))).join(' / ')])];tab=old;return rows}
 $('exportHTML').onclick=()=>{let copy=original.cloneNode(true);copy.querySelector('#embedded').textContent=JSON.stringify({...state,lang}).replace(/</g,'\\u003c');copy.querySelector('#dictionaryData').textContent=JSON.stringify($('dict').value).replace(/</g,'\\u003c');download('<!doctype html>\n'+copy.outerHTML,'TraceabilityReport.html','text/html;charset=utf-8')};
-$('exportCSV').onclick=()=>{let rows=tab==='chapters'||tab==='reverse'?exportMappingRows(tab==='reverse'):exportRows();let protect=x=>{let s=String(x??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};download('\ufeff'+rows.map(r=>r.map(protect).join(',')).join('\r\n'),'Traceability.csv','text/csv;charset=utf-8')};
-$('exportXLSX').onclick=()=>{let rows=state.batch?null:exportRows();download(makeXlsx(rows,[{name:lang==='ja'?'設計書→実装ファイル':'Design to Source',rows:exportMappingRows(false),widths:[32,12,38,24,12,38,78,26]},{name:lang==='ja'?'実装ファイル→設計書':'Source to Design',rows:exportMappingRows(true),widths:[38,70,100,28]}]),'Traceability.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
+$('exportCSV').onclick=()=>{let rows=tab==='chapters'||tab==='reverse'?exportMappingRows(tab==='reverse'):exportRows();download(core.csvString(rows),'Traceability.csv','text/csv;charset=utf-8')};
+$('exportXLSX').onclick=()=>{let rows=state.batch?null:exportRows();download(makeXlsx(rows,[{name:lang==='ja'?'設計書→実装ファイル':'Design to Source',rows:exportMappingRows(false),widths:state.csvMode?[32,12,12,38,14,38,12,42,38,56,78,26]:[32,12,38,24,12,38,56,78,26]},{name:lang==='ja'?'実装ファイル→設計書':'Source to Design',rows:exportMappingRows(true),widths:[38,56,70,100,28]}]),'Traceability.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
 $('lang').onchange=setLang;
-$('dict').value=JSON.parse($('dictionaryData').textContent);let pre=JSON.parse($('embedded').textContent);if(pre){state=pre;if(state.batch)setTab('chapters');lang=pre.lang||'ja';$('lang').value=lang;logs=pre.logEntries||[];$('logs').textContent=logs.join('\n');elapsedMs=pre.elapsedMs||0;updateStage(pre.finalStage||'done',pre.progressN??100);syncMaps();selectInitial()}else updateStage('idle',0);setLang();
+$('dict').value=JSON.parse($('dictionaryData').textContent);let pre=JSON.parse($('embedded').textContent);if(pre){state=pre;if(state.csvMode){csvRecords=state.csvRecords||[];$('csvStatus').textContent=t('csvLoaded')+' / '+csvRecords.length+' '+t('vocabularyCount')}setAnalysisOptions(state.analysisOptions);$('specialistInput').value=state.specialistText||'';$('specialistApproved').checked=!!state.specialistApproved;if(state.batch)setTab('chapters');lang=pre.lang||'ja';$('lang').value=lang;logs=pre.logEntries||[];$('logs').textContent=logs.join('\n');elapsedMs=pre.elapsedMs||0;updateStage(pre.finalStage||'done',pre.progressN??100);syncMaps();selectInitial()}else updateStage('idle',0);setLang();
 })();
 </script>
 </body></html>
