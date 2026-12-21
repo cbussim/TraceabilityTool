@@ -8,13 +8,13 @@ An offline tool for finding candidate traceability links between C/C++/C# source
 
 | Edition | Input | Output |
 |---|---|---|
-| [HTML v0.4.7](HTML/README.md) | C, C++, C#, .h, .hpp; DOC and DOCX | Interactive HTML, CSV, XLSX |
+| [HTML v0.4.8](HTML/README.md) | C, C++, C#, .h, .hpp; DOC and DOCX | Interactive HTML, CSV, XLSX |
 | [VBScript v0.4](VBS/README.md) | C, C++, C#, .h, .hpp; DOC | XLSX, source links, Word bookmark links in copies |
 
 ## Quick start
 
 Download or clone the complete repository and extract it locally.
-- HTML: Open [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html). Create, save and review the per-record technical-term CSV, then select it and the source folder to match without rereading design documents. TOC rows and following figure/table entries retain corresponding source files and comment overviews. Interrupted CSV matching can resume from saved HTML with the same source selection. Direct chapter mapping and user-specified detailed search remain available.
+- HTML: Open [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html). Create, save and review the per-record search-term CSV, then select it and the source folder to match without rereading design documents. TOC rows and following figure/table entries retain corresponding source files and comment overviews. Interrupted CSV matching can resume from saved HTML with the same source selection. Direct chapter mapping and user-specified detailed search remain available.
 - VBScript: On Windows with Windows Script Host and desktop Word and Excel, run `VBS/RunTool.cmd`. Run `VBS/TestSample.cmd` for the bundled standard fixture, or `VBS/TestUnicode.cmd` for the Japanese-path sample. Word bookmark links target copies, not original documents.
 
 ## Documentation and examples
@@ -38,7 +38,7 @@ node HTML/tests/keyword-smoke.cjs
 node HTML/tests/chapter-smoke.cjs
 node HTML/tests/chapter-full.cjs
 ```
-The current global-keyword handler tests passed 9/9; chapter UI tests 31/31 and all 400/400 expected chapter-file associations in each DOC/DOCX/mixed 400-page fixture. Batch mode includes all expected associations (400 candidates in each format) and 20 reverse files. The old HTML examples and 11,311 reference rows are historical automatic-keyword evidence. The verify script checks that legacy reference engine. The tests may write test evidence; use a disposable clone if preserving the manifest. Native browser testing remains pending; the available test environment lacked a Chromium executable. VBS tests used a Linux compatibility implementation, not the Windows Office COM runtime. Real Windows end-to-end testing remains pending. See [publication review](PUBLICATION_REVIEW.md).
+The current global-keyword handler tests passed 9/9; chapter UI tests 32/32 and all 400/400 expected chapter-file associations in each DOC/DOCX/mixed 400-page fixture. Batch mode includes all expected associations (400 candidates in each format) and 20 reverse files. The old HTML examples and 11,311 reference rows are historical automatic-keyword evidence. The verify script checks that legacy reference engine. The tests may write test evidence; use a disposable clone if preserving the manifest. Native browser testing remains pending; the available test environment lacked a Chromium executable. VBS tests used a Linux compatibility implementation, not the Windows Office COM runtime. Real Windows end-to-end testing remains pending. See [publication review](PUBLICATION_REVIEW.md).
 
 The results are candidates, not proof of implementation correctness. Rule-based matching can miss semantic equivalents, and complex Word structures have limitations. Treat generated reports as confidential if generated from private inputs.
 

@@ -48,7 +48,7 @@ mark{color:inherit;background:linear-gradient(transparent 14%,#ffe454 14%,#ffe45
 .tablewrap tbody tr.current-trace td:first-child{box-shadow:inset 4px 0 #185f9a}
 </style></head>
 <body>
-<header><div><h1>Traceability Tool <small>HTML v0.4.7</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
+<header><div><h1>Traceability Tool <small>HTML v0.4.8</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
 <main>
 <section class="panel" id="inputPanel"><div class="head"><h2 data-t="input"></h2><span class="muted" data-t="offline"></span></div>
 <div class="inputs">
@@ -412,7 +412,7 @@ async function collectSpecialistTerms(blob,file,ziplib,check=()=>{}){
  for(let c of captionRows){while(hi<h.length&&h[hi][0]<=c.ordinal)head=h[hi++][1];let k=[c.kind,c.num,norm(c.name),head?.num||'',head?.name||''].join('\x1f');if(seen.has(k))continue;seen.add(k);add({file,kind:c.kind,number:head?.num||'',name:head?.name||'',refNumber:c.num,refName:c.name,page:''},c.name)}
  return {titles,terms:[...results.values()],records}
 }
-const vocabHeaders={ja:['設計書','区分','見出し番号','見出し','図表番号','図表名','目次記載ページ','専門語'],en:['Design document','Record type','Heading no.','Heading','Figure/table no.','Figure/table title','TOC page','Technical terms']};
+const vocabHeaders={ja:['設計書','区分','見出し番号','見出し','図表番号','図表名','目次記載ページ','検索語'],en:['Design document','Record type','Heading no.','Heading','Figure/table no.','Figure/table title','TOC page','Search terms']};
 const vocabKinds={ja:{heading:'見出し',figure:'図',table:'表',document:'文書'},en:{heading:'Heading',figure:'Figure',table:'Table',document:'Document'}};
 function csvString(rows){return '\ufeff'+rows.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n')}
 function vocabularyCsv(records,lang='ja'){let l=lang==='en'?'en':'ja';return csvString([vocabHeaders[l],...records.map(r=>[r.file,vocabKinds[l][r.kind],r.number,r.name,r.refNumber,r.refName,r.page,r.terms.join('\n')])])}
@@ -420,14 +420,8 @@ function parseCsv(text){text=String(text).replace(/^\ufeff/,'');let rows=[],row=
  for(let i=0;i<text.length;i++){let c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){field+='"';i++}else{quoted=false;closed=true}}else field+=c;continue}if(c==='"'&&!field&&!closed){quoted=true;continue}if(c===','){endField();continue}if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;endRow();continue}if(closed)throw Error('Invalid CSV quoted field');field+=c}
  if(quoted)throw Error('Unclosed CSV quote');if(field||row.length||closed)endRow();return rows
 }
-function parseVocabularyCsv(text){let rows=parseCsv(text);if(!rows.length)throw Error('Empty vocabulary CSV');let headers=rows.shift().map(x=>x.trim()),lang=['ja','en'].find(l=>vocabHeaders[l].every(x=>headers.includes(x)));if(!lang)throw Error('Invalid vocabulary CSV header');
+function parseVocabularyCsv(text){let rows=parseCsv(text);if(!rows.length)throw Error('Empty vocabulary CSV');let headers=rows.shift().map(x=>x.trim());for(let [old,current] of [['専門語','検索語'],['Technical terms','Search terms']])if(!headers.includes(current))headers=headers.map(x=>x===old?current:x);let lang=['ja','en'].find(l=>vocabHeaders[l].every(x=>headers.includes(x)));if(!lang)throw Error('Invalid vocabulary CSV header');
  let at=vocabHeaders[lang].map(x=>headers.indexOf(x)),kindMap=new Map(Object.entries(vocabKinds[lang]).map(([k,v])=>[v,k]));return rows.map((row,i)=>{let a=at.map(j=>row[j]??''),kind=kindMap.get(a[1].trim());if(!a[0].trim()||!kind)throw Error('Invalid vocabulary CSV record '+(i+2));let terms=new Map;for(let s of a[7].split(/\r\n?|\n|[|｜]/)){let v=s.trim(),k=norm(v);if(k&&!terms.has(k))terms.set(k,v)}return {file:a[0],kind,number:a[2],name:a[3],refNumber:a[4],refName:a[5],page:a[6],terms:[...terms.values()]}})
-}
-// Aho-Corasick over normalized text. Each source is scanned once against
-// all approved terms; ASCII identifier boundaries match contains().
-function compileTerms(values){let terms=[...new Set(values.map(norm).filter(Boolean))],nodes=[{next:new Map,fail:0,out:[]}];for(let [i,term] of terms.entries()){let p=0;for(let j=0;j<term.length;j++){let c=term[j];if(!nodes[p].next.has(c)){nodes[p].next.set(c,nodes.length);nodes.push({next:new Map,fail:0,out:[]})}p=nodes[p].next.get(c)}nodes[p].out.push(i)}
- let queue=[...nodes[0].next.values()];for(let q=0;q<queue.length;q++){let p=queue[q];for(let [c,x] of nodes[p].next){let f=nodes[p].fail;while(f&&!nodes[f].next.has(c))f=nodes[f].fail;nodes[x].fail=nodes[f].next.get(c)??0;nodes[x].out.push(...nodes[nodes[x].fail].out);queue.push(x)}}
- let ascii=terms.map(k=>/^[a-z0-9_ ]+$/i.test(k));return {terms,scan(raw){let text=norm(raw),p=0,hits=new Set;for(let i=0;i<text.length;i++){let c=text[i];while(p&&!nodes[p].next.has(c))p=nodes[p].fail;p=nodes[p].next.get(c)??0;for(let t of nodes[p].out){let a=i+1-terms[t].length;if(ascii[t]&&(/[a-z0-9_]/i.test(text[a-1]||'')||/[a-z0-9_]/i.test(text[i+1]||'')))continue;hits.add(terms[t])}if(hits.size===terms.length)break}return hits}}
 }
 function preparedSize(i){let n=1024;for(let map of [i.tokens,i.functions,i.literals,i.keywordLines])for(let [k,v] of map)n+=128+2*(k.length+String(v?.value??v).length);for(let c of i.comments)n+=80+2*c.text.length;for(let s of i.signatures)n+=256+2*JSON.stringify(s).length;return n+2*(i.overview?.text.length||0)}
 function sourceMappingInfo(s,rules,options=null){
@@ -519,7 +513,7 @@ function createChapterMapper(sourceNames,keywords=[],rules=new Map,evidenceLimit
 }
 function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new Map,options=null){let mapper=createChapterMapper(sourceNames,keywords,rules,Infinity,options);for(let s of sources)mapper.addSource(s);for(let file of docNames)mapper.mapDocument(file,index.filter(d=>d.file===file));return mapper.finish()}
 
-const api={vocabHeaders,vocabKinds,vocabularyCsv,parseVocabularyCsv,csvString,compileTerms,collectSpecialistTerms,specialistTerms,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
+const api={vocabHeaders,vocabKinds,vocabularyCsv,parseVocabularyCsv,csvString,collectSpecialistTerms,specialistTerms,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
 })(globalThis);
 </script>
 <script>/* Minimal XLSX writer: inline strings, numeric score, autofilter, frozen first row. */
@@ -553,10 +547,10 @@ Object.assign(L.ja,{runBatch:'章対応表のみ生成（省メモリー）',bat
 Object.assign(L.en,{runBatch:'Chapter mapping only (low memory)',batchHelp:'Compare one document and one source at a time; keep only chapter mappings. No cross-file content checks, full index, keyword result list or full-text previews.',batchReady:'Chapter mapping only. Generate again to apply changed search terms.'});
 Object.assign(L.ja,{run:'指定語で詳細検索',runBatch:'章対応表を生成',batchHelp:'章単位で本文・図表名を照合し、対応ファイルとコメント概要だけを保持します。一般語の自動検索は行いません。',batchReady:'章対応表専用モード。解析設定を変えた場合は章対応表を再生成してください。',analysisSettings:'章対応表の解析設定（必要な場合のみ変更）',analysisFiles:'ファイル名・パス',analysisIdentifiers:'関数名・識別子',analysisComments:'具体的なコメント',analysisCaptions:'図番号・図名・表番号・表名（コメントと照合）',analysisLiterals:'具体的な文字列リテラル',analysisHelp:'一般語の自動抽出や辞書語による名称推定は行いません。指定語は詳細検索だけに使用します。',programOverview:'プログラム概要（コメント）',figureNameEvidence:'図番・図名とコメント',tableNameEvidence:'表番号・表名とコメント'});
 Object.assign(L.en,{run:'Detailed search (specified terms)',runBatch:'Generate chapter mapping',batchHelp:'Compare chapter body and figure/table labels; retain candidate files and comment overviews only. No automatic generic-word search.',batchReady:'Chapter mapping only. Generate again after changing analysis settings.',analysisSettings:'Chapter analysis settings (optional)',analysisFiles:'File names / paths',analysisIdentifiers:'Function names / identifiers',analysisComments:'Specific comments',analysisCaptions:'Figure and table numbers / titles (compare with comments)',analysisLiterals:'Specific string literals',analysisHelp:'No automatic generic terms or dictionary-based name estimates. Specified keywords are used only for detailed search.',programOverview:'Source overview (comments)',figureNameEvidence:'Figure number/title and comment',tableNameEvidence:'Table number/title and comment'});
-Object.assign(L.ja,{extractSpecialist:'専門語候補を抽出',specialistLabel:'専門語候補（見出し・図名・表名から抽出／確認・編集）',specialistApprove:'確認済みの専門語を章対応表の解析に使用',specialistHelp:'抽出した候補は自動適用しません。不要な語を削除し、確認後にチェックしてください。1行1語・連語。',specialistStage:'専門語候補を抽出中',specialistDone:'専門語候補の抽出完了',manualMode:'使用者指定語での詳細検索（任意）',specialistCount:'専門語候補',specialistTitles:'対象の見出し・図表名',dictionary:'詳細検索のソース概要用辞書（検索語には追加しません）'});
-Object.assign(L.en,{extractSpecialist:'Extract technical-term candidates',specialistLabel:'Technical-term candidates (from headings / figure / table titles; review and edit)',specialistApprove:'Use reviewed technical terms in chapter analysis',specialistHelp:'Extracted candidates are never applied automatically. Remove unwanted terms and tick after review. One term or phrase per line.',specialistStage:'Extracting technical-term candidates',specialistDone:'Technical-term candidates ready',manualMode:'Detailed search with user-specified terms (optional)',specialistCount:'Technical-term candidates',specialistTitles:'Headings and figure/table titles',dictionary:'Source summary dictionary (never adds search words)'});
-Object.assign(L.ja,{extractSpecialist:'専門語CSVを作成',vocabularySave:'専門語CSV保存',vocabularyCount:'CSV行数',csvInput:'確認済み専門語CSVを指定',csvRun:'CSVでプログラム照合（設計書の再指定不要）',csvRecordType:'区分',csvRefNo:'図表番号',csvRefName:'図表名',csvTerms:'登録専門語',csvHelp:'① 設計書から専門語CSVを作成・保存 → ② Excel等で行ごとの専門語を確認・編集 → ③ 確認済みCSVとソースを指定して照合。図表の行は各文書の目次の後ろに並びます。専門語は改行または | で区切ります。',csvResumeHelp:'中断時はHTML保存。再度開いて同じソースフォルダーを選択し、CSV照合で未処理ファイルから再開できます。',csvRestartConfirm:'CSVまたはソースのファイル情報が変更されています。途中経過を使わず最初から照合しますか？',csvReadFailed:'専門語CSVの読み取りに失敗しました',csvLoaded:'登録済み専門語CSV',csvHeading:'見出し',csvFigure:'図',csvTable:'表',csvDocument:'文書'});
-Object.assign(L.en,{extractSpecialist:'Create technical-term CSV',vocabularySave:'Save technical-term CSV',vocabularyCount:'CSV rows',csvInput:'Select reviewed technical-term CSV',csvRun:'Match source files using CSV (no design reload)',csvRecordType:'Record type',csvRefNo:'Figure/table no.',csvRefName:'Figure/table title',csvTerms:'Registered terms',csvHelp:'1. Create and save the CSV from design documents. 2. Review/edit terms per row in Excel or a CSV editor. 3. Select the reviewed CSV and source files, then match. Figure/table rows follow each document TOC. Separate terms with newlines or |.',csvResumeHelp:'If interrupted, save HTML. Reopen it, select the same source folder, and run CSV matching again to resume at unprocessed files.',csvRestartConfirm:'CSV or source file metadata changed. Start a new run instead of resuming?',csvReadFailed:'Could not read technical-term CSV',csvLoaded:'Registered technical-term CSV',csvHeading:'Heading',csvFigure:'Figure',csvTable:'Table',csvDocument:'Document'});
+Object.assign(L.ja,{extractSpecialist:'検索語候補を抽出',specialistLabel:'検索語候補（見出し・図名・表名から抽出／確認・編集）',specialistApprove:'確認済みの検索語を章対応表の解析に使用',specialistHelp:'抽出した候補は自動適用しません。不要な語を削除し、確認後にチェックしてください。1行1語・連語。',specialistStage:'検索語候補を抽出中',specialistDone:'検索語候補の抽出完了',manualMode:'使用者指定語での詳細検索（任意）',specialistCount:'検索語候補',specialistTitles:'対象の見出し・図表名',dictionary:'詳細検索のソース概要用辞書（検索語には追加しません）'});
+Object.assign(L.en,{extractSpecialist:'Extract search-term candidates',specialistLabel:'Search-term candidates (from headings / figure / table titles; review and edit)',specialistApprove:'Use reviewed search terms in chapter analysis',specialistHelp:'Extracted candidates are never applied automatically. Remove unwanted terms and tick after review. One term or phrase per line.',specialistStage:'Extracting search-term candidates',specialistDone:'Search-term candidates ready',manualMode:'Detailed search with user-specified terms (optional)',specialistCount:'Search-term candidates',specialistTitles:'Headings and figure/table titles',dictionary:'Source summary dictionary (never adds search words)'});
+Object.assign(L.ja,{extractSpecialist:'検索語CSVを作成',vocabularySave:'検索語CSV保存',vocabularyCount:'CSV行数',csvInput:'確認済み検索語CSVを指定',csvRun:'CSVでプログラム照合（設計書の再指定不要）',csvRecordType:'区分',csvRefNo:'図表番号',csvRefName:'図表名',csvTerms:'登録検索語',csvHelp:'① 設計書から検索語CSVを作成・保存 → ② Excel等で行ごとの検索語を確認・編集 → ③ 確認済みCSVとソースを指定して照合。図表の行は各文書の目次の後ろに並びます。検索語は改行または | で区切ります。',csvResumeHelp:'中断時はHTML保存。再度開いて同じソースフォルダーを選択し、CSV照合で未処理ファイルから再開できます。',csvRestartConfirm:'CSVまたはソースのファイル情報が変更されています。途中経過を使わず最初から照合しますか？',csvReadFailed:'検索語CSVの読み取りに失敗しました',csvLoaded:'登録済み検索語CSV',csvHeading:'見出し',csvFigure:'図',csvTable:'表',csvDocument:'文書'});
+Object.assign(L.en,{extractSpecialist:'Create search-term CSV',vocabularySave:'Save search-term CSV',vocabularyCount:'CSV rows',csvInput:'Select reviewed search-term CSV',csvRun:'Match source files using CSV (no design reload)',csvRecordType:'Record type',csvRefNo:'Figure/table no.',csvRefName:'Figure/table title',csvTerms:'Registered search terms',csvHelp:'1. Create and save the CSV from design documents. 2. Review/edit terms per row in Excel or a CSV editor. 3. Select the reviewed CSV and source files, then match. Figure/table rows follow each document TOC. Separate terms with newlines or |.',csvResumeHelp:'If interrupted, save HTML. Reopen it, select the same source folder, and run CSV matching again to resume at unprocessed files.',csvRestartConfirm:'CSV or source file metadata changed. Start a new run instead of resuming?',csvReadFailed:'Could not read search-term CSV',csvLoaded:'Registered search-term CSV',csvHeading:'Heading',csvFigure:'Figure',csvTable:'Table',csvDocument:'Document'});
 let vocabularyRows=[],csvRecords=[];
 const analysisFields={files:'analysisFiles',identifiers:'analysisIdentifiers',comments:'analysisComments',captions:'analysisCaptions',literals:'analysisLiterals'};
 function analysisOptions(){return Object.fromEntries(Object.entries(analysisFields).map(([k,id])=>[k,$(id).checked!==false]))}
@@ -578,7 +572,7 @@ function updateKeywordControls(){
  let status=state.batch&&state.finalStage==='done'?t('batchReady'):state.finalStage!=='done'?t('keywordReady'):dirty?t('draftKeywords'):keywordNotice?t('keywordApplied')+': '+t('beforeHits')+' '+fmt(keywordNotice.before)+' → '+t('afterHits')+' '+fmt(keywordNotice.after)+' '+t('matches'):appliedKeywords().length?t('editedKeywords'):t('autoKeywords');
  $('keywordStatus').textContent=status;
  $('pendingKeywords').textContent=dirty&&state.finalStage==='done'?(state.batch?t('batchReady'):lang==='ja'?'未適用の検索語があります。保存前に適用または破棄してください。':'Unapplied keywords. Apply or discard changes before saving.'):'';
- for(const id of ['exportHTML','exportCSV','exportXLSX'])$(id).disabled=busy||!(state.matches.length||(state.batch&&state.finalStage==='done'&&state.chapterMap?.chapters.length))||(!state.batch&&dirty);if(!busy&&state.csvMode&&state.processedSources?.length)$('exportHTML').disabled=false;
+ for(const id of ['exportHTML','exportCSV','exportXLSX'])$(id).disabled=busy||!(state.matches.length||(state.batch&&state.finalStage==='done'&&state.chapterMap?.chapters.length))||(!state.batch&&dirty);if(!busy&&state.csvMode&&state.chapterMap?.chapters.length)$('exportHTML').disabled=false;
 }
 function renderKeywordEditor(){$('keywordInput').value=keywordDraft??termText(appliedKeywords());updateKeywordControls()}
 $('keywordInput').oninput=()=>{if(busy)return;let raw=$('keywordInput').value;keywordDraft=raw===termText(appliedKeywords())?null:raw;updateKeywordControls()};
@@ -672,32 +666,45 @@ async function extractSpecialist(){
  finally{busy=false;renderFiles();updateKeywordControls()}
 }
 $('extractSpecialist').onclick=extractSpecialist;
-$('vocabularySave').onclick=()=>{if(vocabularyRows.length)download(core.vocabularyCsv(vocabularyRows,lang),'TechnicalTerms.csv','text/csv;charset=utf-8')};
+$('vocabularySave').onclick=()=>{if(vocabularyRows.length)download(core.vocabularyCsv(vocabularyRows,lang),'SearchTerms.csv','text/csv;charset=utf-8')};
 $('csvInputButton').onclick=()=>$('csvInputFile').click();
 $('csvInputFile').addEventListener('change',async e=>{let f=e.target.files?.[0];if(!f||busy)return;try{let records=core.parseVocabularyCsv(core.decodeSource(await f.arrayBuffer()));if(!records.length)throw Error('No records');csvRecords=records;$('csvStatus').textContent=t('csvLoaded')+' '+f.name+' / '+fmt(records.length)+' '+t('vocabularyCount')}catch(err){csvRecords=[];$('csvStatus').textContent=t('csvReadFailed')+': '+err.message}finally{e.target.value='';renderFiles()}});
 function sourceManifest(){return [...sourceFiles].sort(([a],[b])=>a.localeCompare(b)).map(([file,f])=>({file,size:f.size,lastModified:f.lastModified}))}
+// Compare checkpoint metadata without serializing/duplicating the entire CSV.
+function sameCsvRecords(a,b){return a?.length===b.length&&b.every((r,i)=>['file','kind','number','name','refNumber','refName','page'].every(k=>a[i][k]===r[k])&&a[i].terms.length===r.terms.length&&r.terms.every((t,j)=>a[i].terms[j]===t))}
+function sameSourceManifest(a,b){return a?.length===b.length&&b.every((r,i)=>a[i].file===r.file&&a[i].size===r.size&&a[i].lastModified===r.lastModified)}
 function csvLabel(r){return r.kind==='figure'||r.kind==='table'?[r.refNumber,r.refName].filter(Boolean).join(' '):[r.number,r.name].filter(Boolean).join(' ')}
 async function runCsv(){
  if(busy||selecting||!sourceFiles.size||!csvRecords.length)return;
- let manifest=sourceManifest(),names=manifest.map(x=>x.file),records=csvRecords.map(r=>({...r,terms:[...r.terms]})),resume=state.csvMode&&state.finalStage!=='done'&&JSON.stringify(state.csvRecords)===JSON.stringify(records)&&JSON.stringify(state.sourceManifest)===JSON.stringify(manifest);
- if(state.csvMode&&state.finalStage!=='done'&&state.processedSources?.length&&!resume&&!confirm(t('csvRestartConfirm')))return;
+ let manifest=sourceManifest(),names=manifest.map(x=>x.file),records=csvRecords,resume=state.csvMode&&state.finalStage!=='done'&&sameCsvRecords(state.csvRecords,records)&&sameSourceManifest(state.sourceManifest,manifest);
+ if(state.csvMode&&state.finalStage!=='done'&&state.chapterMap?.chapters.length&&!resume&&!confirm(t('csvRestartConfirm')))return;
  busy=true;cancelled=false;keywordDraft=null;keywordNotice=null;selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};
  if(!resume){state={csvMode:true,batch:true,csvRecords:records,sourceManifest:manifest,processedSources:[],sources:[],index:[],matches:[],keywords:core.manualKeywords($('keywordInput').value),sourceText:{},sourceNames:[],docNames:[...new Set(records.map(r=>r.file))],requestedSourceNames:names,requestedDocNames:[...new Set(records.map(r=>r.file))],reviews:{},logEntries:[],elapsedMs:0};
   state.chapterMap={chapters:records.map((r,i)=>({id:'C'+String(i+1).padStart(6,'0'),file:r.file,num:r.number,name:r.name,recordKind:r.kind,refNumber:r.refNumber,refName:r.refName,label:csvLabel(r),tocPage:r.page,terms:r.terms,links:[]})),reverse:names.map((file,i)=>({file,source:'P'+String(i+1).padStart(6,'0'),readable:false,overview:'',chapters:[]}))};logs=[];$('logs').textContent=''
  }
- setTab('chapters');renderFiles();syncMaps();renderResults();renderStats();renderPreview();let start=performance.now(),done=new Set(state.processedSources),termRows=new Map;
- for(let [i,r] of records.entries())for(let term of r.terms){let k=core.norm(term),a=termRows.get(k)||[];a.push({i,term});termRows.set(k,a)}
- let matcher=core.compileTerms([...termRows.keys()]),errors=0,timer=setInterval(()=>{elapsedMs=performance.now()-start;$('elapsed').textContent=t('elapsed')+' '+(elapsedMs/1000).toFixed(2)+' s'},100);
+ setTab('chapters');renderFiles();syncMaps();renderResults();renderStats();renderPreview();let start=performance.now(),done=new Set(state.processedSources),termCount=records.reduce((n,r)=>n+r.terms.length,0);
+ let errors=0,timer=setInterval(()=>{elapsedMs=performance.now()-start;$('elapsed').textContent=t('elapsed')+' '+(elapsedMs/1000).toFixed(2)+' s'},100);
  try{
   for(let [i,file] of names.entries()){if(done.has(file))continue;check();updateStage('mappingStage',Math.floor(99*done.size/names.length),file);await tick();check();
-   let hits,overview;try{let raw=core.decodeSource(await sourceFiles.get(file).arrayBuffer());hits=matcher.scan(raw);for(let k of matcher.scan(file))hits.add(k);overview=core.sourceOverview(raw)}catch(e){errors++;log('ERROR SRC '+file+': '+e.message);continue}
-   check();let linked=new Map;
-   for(let k of hits)for(let r of termRows.get(k)||[]){let a=linked.get(r.i)||[];a.push(r.term);linked.set(r.i,a)}
+   // Read and normalize only the current source. No search index, term trie,
+   // cross-file cache, or full set of unmatched search results.
+   let text,overview;try{let raw=core.decodeSource(await sourceFiles.get(file).arrayBuffer());check();overview=core.sourceOverview(raw);text=core.norm(raw)}catch(e){if(e.message==='__cancel__')throw e;errors++;log('ERROR SRC '+file+': '+e.message);continue}
+   check();let fileText=core.norm(file),pending=[],lastYield=performance.now();
+   for(let [j,r] of records.entries()){let ev=[];
+    for(let term of r.terms){check();let k=core.norm(term);
+     if(k&&(core.contains(text,k)||core.contains(fileText,k)))ev.push({kind:'specifiedEvidence',value:term,sourceValue:term,doc:'',location:'',passage:'',sourceLine:0});
+     if(performance.now()-lastYield>=40){await tick();check();lastYield=performance.now()}
+    }
+    if(ev.length)pending.push({j,ev});
+   }
+   text='';check();
+   // Commit only after all terms for this file finish; a cancelled file
+   // is not marked processed and has no partial correspondence results.
    let rev=state.chapterMap.reverse[i];rev.readable=true;rev.overview=overview.text;rev.overviewLine=overview.line;
-   for(let [j,terms] of linked){let c=state.chapterMap.chapters[j],ev=terms.map(term=>({kind:'specifiedEvidence',value:term,sourceValue:term,doc:'',location:'',passage:'',sourceLine:0})),link={source:rev.source,file,confidence:'direct',overview:overview.text,overviewLine:overview.line,evidence:ev};c.links.push(link);c.links.sort((a,b)=>a.file.localeCompare(b.file));rev.chapters.push({chapter:c.id,file:c.file,num:c.num,name:c.name,label:c.label,recordKind:c.recordKind,refNumber:c.refNumber,refName:c.refName,confidence:'direct',evidence:ev})}
-   rev.chapters.sort((a,b)=>a.chapter.localeCompare(b.chapter));done.add(file);state.processedSources=[...done];state.sourceNames=[...done];log('CSV SRC '+file+' / '+linked.size+' records');renderStats()
+   for(let {j,ev} of pending){let c=state.chapterMap.chapters[j],link={source:rev.source,file,confidence:'direct',overview:overview.text,overviewLine:overview.line,evidence:ev};c.links.push(link);c.links.sort((a,b)=>a.file.localeCompare(b.file));rev.chapters.push({chapter:c.id,file:c.file,num:c.num,name:c.name,label:c.label,recordKind:c.recordKind,refNumber:c.refNumber,refName:c.refName,confidence:'direct',evidence:ev})}
+   done.add(file);state.processedSources.push(file);state.sourceNames.push(file);log('CSV SRC '+file+' / '+pending.length+' records / '+termCount+' registered terms');renderStats()
   }
-  check();state.elapsedMs=elapsedMs=performance.now()-start;updateStage(errors?'stopped':'done',errors?Math.floor(99*done.size/names.length):100,errors?t('errors'):'');log('CSV '+done.size+'/'+names.length+' source files; '+records.length+' records; '+matcher.terms.length+' registered terms')
+  check();state.elapsedMs=elapsedMs=performance.now()-start;updateStage(errors?'stopped':'done',errors?Math.floor(99*done.size/names.length):100,errors?t('errors'):'');log('CSV '+done.size+'/'+names.length+' source files; '+records.length+' records; '+termCount+' registered terms per file')
  }catch(e){state.elapsedMs=elapsedMs=performance.now()-start;updateStage(e.message==='__cancel__'?'stopped':'failed',progressN,e.message==='__cancel__'?'':e.message);log(e.message)}
  finally{clearInterval(timer);busy=false;state.finalStage=stage;state.progressN=progressN;state.logEntries=[...logs];renderFiles();syncMaps();renderStats();renderResults();renderPreview()}
 }

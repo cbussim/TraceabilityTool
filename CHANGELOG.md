@@ -1,5 +1,11 @@
 # Changelog
 
+## HTML v0.4.8 — 2026-12-21
+- CSV matching reads one source file at a time and searches each registered row term sequentially, including the filename/path if not found in its contents. Removed the compiled multi-pattern matcher and global term lookup. No source text cache or search index is retained in this mode. Duplicate terms across rows are checked independently; no automatic generic or dictionary terms are added.
+- Commit the file only after all registered terms are checked. Cancellation discards the unfinished file's pending results; save checkpoint HTML even before the first file completes and resume by selecting the same source files. Completed files are not reread.
+- Rename the CSV column and UI from technical terms to search terms (検索語); export SearchTerms.csv and continue accepting old Japanese/English column headers.
+- 32/32 simulated DOM cases and 9/9 manual keyword regressions. Standard DOC, DOCX and mixed direct-batch fixtures each retain all 400 expected correspondences. Real Windows/browser peak memory and elapsed time remain unmeasured. VBScript unchanged.
+
 ## HTML v0.4.7 — 2026-12-21
 - Recommended flow: Create technical-term CSV → Save technical-term CSV → review/edit each row in Excel or a CSV editor → select the reviewed CSV and source folder → Match source files using CSV. The eight columns are design document, record type, heading no., heading, figure/table no., figure/table title, TOC page, and technical terms. Each document’s TOC (or body headings if unavailable) is followed by its figures/tables in body order. Separate terms with a newline or |. Save UTF-8 CSV and keep number columns as text.
 - Heuristic technical-term candidates are extracted from headings and figure/table titles (distinctive phrases, acronyms, identifiers and katakana), not dictionary expansion. Review is required; no figure image recognition is performed.

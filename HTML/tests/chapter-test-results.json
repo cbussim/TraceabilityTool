@@ -1,5 +1,5 @@
 {
-  "version": "0.4.7",
+  "version": "0.4.8",
   "nativeBrowser": false,
   "environment": "Node.js v24.24.0 production handlers in simulated DOM",
   "cases": [
@@ -108,7 +108,7 @@
       "result": "PASS"
     },
     {
-      "test": "editable bilingual technical-term CSV preserves TOC order and lists figure/table numbers and terms per record",
+      "test": "editable bilingual search-term CSV preserves TOC order and lists figure/table numbers and terms per record",
       "result": "PASS"
     },
     {
@@ -116,7 +116,11 @@
       "result": "PASS"
     },
     {
-      "test": "compiled multi-term scanner matches literal boundary behavior",
+      "test": "sequential literal search per registered row term, including repeated terms, overlapping terms, identifier boundaries, fullwidth folding, whitespace and filename-only match; no compiled matcher",
+      "result": "PASS"
+    },
+    {
+      "test": "cancellation during term loop discards incomplete file and retries without duplicate or partial associations",
       "result": "PASS"
     },
     {
@@ -128,6 +132,6 @@
       "result": "PASS"
     }
   ],
-  "total": 31,
+  "total": 32,
   "failed": 0
 }

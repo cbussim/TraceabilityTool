@@ -310,7 +310,7 @@ async function collectSpecialistTerms(blob,file,ziplib,check=()=>{}){
  for(let c of captionRows){while(hi<h.length&&h[hi][0]<=c.ordinal)head=h[hi++][1];let k=[c.kind,c.num,norm(c.name),head?.num||'',head?.name||''].join('\x1f');if(seen.has(k))continue;seen.add(k);add({file,kind:c.kind,number:head?.num||'',name:head?.name||'',refNumber:c.num,refName:c.name,page:''},c.name)}
  return {titles,terms:[...results.values()],records}
 }
-const vocabHeaders={ja:['設計書','区分','見出し番号','見出し','図表番号','図表名','目次記載ページ','専門語'],en:['Design document','Record type','Heading no.','Heading','Figure/table no.','Figure/table title','TOC page','Technical terms']};
+const vocabHeaders={ja:['設計書','区分','見出し番号','見出し','図表番号','図表名','目次記載ページ','検索語'],en:['Design document','Record type','Heading no.','Heading','Figure/table no.','Figure/table title','TOC page','Search terms']};
 const vocabKinds={ja:{heading:'見出し',figure:'図',table:'表',document:'文書'},en:{heading:'Heading',figure:'Figure',table:'Table',document:'Document'}};
 function csvString(rows){return '\ufeff'+rows.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n')}
 function vocabularyCsv(records,lang='ja'){let l=lang==='en'?'en':'ja';return csvString([vocabHeaders[l],...records.map(r=>[r.file,vocabKinds[l][r.kind],r.number,r.name,r.refNumber,r.refName,r.page,r.terms.join('\n')])])}
@@ -318,14 +318,8 @@ function parseCsv(text){text=String(text).replace(/^\ufeff/,'');let rows=[],row=
  for(let i=0;i<text.length;i++){let c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){field+='"';i++}else{quoted=false;closed=true}}else field+=c;continue}if(c==='"'&&!field&&!closed){quoted=true;continue}if(c===','){endField();continue}if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;endRow();continue}if(closed)throw Error('Invalid CSV quoted field');field+=c}
  if(quoted)throw Error('Unclosed CSV quote');if(field||row.length||closed)endRow();return rows
 }
-function parseVocabularyCsv(text){let rows=parseCsv(text);if(!rows.length)throw Error('Empty vocabulary CSV');let headers=rows.shift().map(x=>x.trim()),lang=['ja','en'].find(l=>vocabHeaders[l].every(x=>headers.includes(x)));if(!lang)throw Error('Invalid vocabulary CSV header');
+function parseVocabularyCsv(text){let rows=parseCsv(text);if(!rows.length)throw Error('Empty vocabulary CSV');let headers=rows.shift().map(x=>x.trim());for(let [old,current] of [['専門語','検索語'],['Technical terms','Search terms']])if(!headers.includes(current))headers=headers.map(x=>x===old?current:x);let lang=['ja','en'].find(l=>vocabHeaders[l].every(x=>headers.includes(x)));if(!lang)throw Error('Invalid vocabulary CSV header');
  let at=vocabHeaders[lang].map(x=>headers.indexOf(x)),kindMap=new Map(Object.entries(vocabKinds[lang]).map(([k,v])=>[v,k]));return rows.map((row,i)=>{let a=at.map(j=>row[j]??''),kind=kindMap.get(a[1].trim());if(!a[0].trim()||!kind)throw Error('Invalid vocabulary CSV record '+(i+2));let terms=new Map;for(let s of a[7].split(/\r\n?|\n|[|｜]/)){let v=s.trim(),k=norm(v);if(k&&!terms.has(k))terms.set(k,v)}return {file:a[0],kind,number:a[2],name:a[3],refNumber:a[4],refName:a[5],page:a[6],terms:[...terms.values()]}})
-}
-// Aho-Corasick over normalized text. Each source is scanned once against
-// all approved terms; ASCII identifier boundaries match contains().
-function compileTerms(values){let terms=[...new Set(values.map(norm).filter(Boolean))],nodes=[{next:new Map,fail:0,out:[]}];for(let [i,term] of terms.entries()){let p=0;for(let j=0;j<term.length;j++){let c=term[j];if(!nodes[p].next.has(c)){nodes[p].next.set(c,nodes.length);nodes.push({next:new Map,fail:0,out:[]})}p=nodes[p].next.get(c)}nodes[p].out.push(i)}
- let queue=[...nodes[0].next.values()];for(let q=0;q<queue.length;q++){let p=queue[q];for(let [c,x] of nodes[p].next){let f=nodes[p].fail;while(f&&!nodes[f].next.has(c))f=nodes[f].fail;nodes[x].fail=nodes[f].next.get(c)??0;nodes[x].out.push(...nodes[nodes[x].fail].out);queue.push(x)}}
- let ascii=terms.map(k=>/^[a-z0-9_ ]+$/i.test(k));return {terms,scan(raw){let text=norm(raw),p=0,hits=new Set;for(let i=0;i<text.length;i++){let c=text[i];while(p&&!nodes[p].next.has(c))p=nodes[p].fail;p=nodes[p].next.get(c)??0;for(let t of nodes[p].out){let a=i+1-terms[t].length;if(ascii[t]&&(/[a-z0-9_]/i.test(text[a-1]||'')||/[a-z0-9_]/i.test(text[i+1]||'')))continue;hits.add(terms[t])}if(hits.size===terms.length)break}return hits}}
 }
 function preparedSize(i){let n=1024;for(let map of [i.tokens,i.functions,i.literals,i.keywordLines])for(let [k,v] of map)n+=128+2*(k.length+String(v?.value??v).length);for(let c of i.comments)n+=80+2*c.text.length;for(let s of i.signatures)n+=256+2*JSON.stringify(s).length;return n+2*(i.overview?.text.length||0)}
 function sourceMappingInfo(s,rules,options=null){
@@ -417,5 +411,5 @@ function createChapterMapper(sourceNames,keywords=[],rules=new Map,evidenceLimit
 }
 function chapterTrace(sources,index,docNames,sourceNames,keywords=[],rules=new Map,options=null){let mapper=createChapterMapper(sourceNames,keywords,rules,Infinity,options);for(let s of sources)mapper.addSource(s);for(let file of docNames)mapper.mapDocument(file,index.filter(d=>d.file===file));return mapper.finish()}
 
-const api={vocabHeaders,vocabKinds,vocabularyCsv,parseVocabularyCsv,csvString,compileTerms,collectSpecialistTerms,specialistTerms,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
+const api={vocabHeaders,vocabKinds,vocabularyCsv,parseVocabularyCsv,csvString,collectSpecialistTerms,specialistTerms,preparedSize,sourceOverview,streamChapters,createChapterMapper,chapterTrace,docText,docIndex,docxIndex,sourceAnalyze,wholeSource,manualKeywords,decodeSource,dict,norm,match,caption,heading,contains,findTermRange};if(typeof module!=='undefined')module.exports=api;g.TraceCore=api;
 })(globalThis);
