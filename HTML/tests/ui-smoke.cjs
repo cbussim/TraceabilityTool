@@ -9,7 +9,7 @@ class N{
  addEventListener(n,f){this.handlers[n]=f}
  click(){this.clicked=true}cloneNode(){return new N('html')}scrollIntoView(){}getBoundingClientRect(){return {top:0}}remove(){}
 }
-const template=fs.readFileSync(path.join(root,'TraceabilityHTML.html'),'utf8');assert(!/webkitdirectory/i.test(template));assert(/<label for="query" data-t="filter" class="filter-label"><\/label><input type="search" id="query">/.test(template));
+const template=fs.readFileSync(path.join(root,'TraceabilityHTML.html'),'utf8');assert(/id="sourceCompatFolder" webkitdirectory/.test(template));assert(/id="docCompatFolder" webkitdirectory/.test(template));assert(/<label for="query" data-t="filter" class="filter-label"><\/label><input type="search" id="query">/.test(template));
 const ids={};for(let m of template.matchAll(/<([a-zA-Z]+)[^>]*\bid="([^"]+)"/g))ids[m[2]]=new N(m[1]);ids.bar.parentElement=new N;
 ids.lang.value='ja';ids.query.value='';ids.status.value='';ids.embedded.textContent=report.match(/<script type="application\/json" id="embedded">([^]*?)<\/script>/)[1];ids.dictionaryData.textContent=report.match(/<script id="dictionaryData" type="application\/json">([^]*?)<\/script>/)[1];const trans=[...template.matchAll(/<([a-zA-Z]+)[^>]*data-t="([^"]+)"/g)].map(m=>{let x=new N(m[1]);x.dataset.t=m[2];return x});const tabs=[...report.matchAll(/<button data-tab="([^"]+)"/g)].map(m=>{let x=new N('button');x.dataset.tab=m[1];return x});global.document={documentElement:new N('html'),body:new N('body'),getElementById:k=>ids[k]||null,createElement:k=>new N(k),createTextNode:t=>String(t),querySelectorAll:q=>q==='[data-t]'?trans:q==='[data-tab]'?tabs:[]};global.confirm=()=>true;
 vm.runInThisContext(fs.readFileSync(path.join(__dirname,'app.js'),'utf8'));
@@ -61,7 +61,16 @@ console.log('PASS: simulated DOM first match, all keywords, multiple marks, orig
  await ids.sourceFolderButton.onclick();assert.equal(ids.sourceSelected.textContent,preserved);assert(ids.folderNotice.textContent.includes('permission'));assert(!ids.sourceFolderButton.disabled);
  nextHandle=dirHandle('empty',[]);await ids.sourceFolderButton.onclick();assert.equal(ids.sourceSelected.textContent,preserved);assert(ids.folderNotice.textContent.includes('No supported files'));
  delete global.showDirectoryPicker;await ids.sourceFolderButton.onclick();assert(ids.folderNotice.textContent.includes('unavailable'));assert.equal(ids.sourceSelected.textContent,preserved);
+ const compatFile=(name,relative)=>{let f=new File(['x'],name);Object.defineProperty(f,'webkitRelativePath',{value:relative});return f};
+ ids.sourceCompatFolder.webkitdirectory=true;
+ await ids.sourceFolderButton.onclick();assert(ids.sourceCompatFolder.clicked);
+ ids.sourceCompatFolder.files=[compatFile('互換.c','互換/下位/互換.c'),compatFile('ignored.c','互換/.git/ignored.c'),compatFile('~$temp.c','互換/~$temp.c'),compatFile('ignored.txt','互換/ignored.txt')];
+ ids.sourceCompatFolder.handlers.change({target:ids.sourceCompatFolder});assert(ids.sourceSelected.textContent.includes('互換/下位/互換.c'));assert(!ids.sourceSelected.textContent.includes('ignored.c'));assert(!ids.sourceSelected.textContent.includes('~$temp.c'));assert(!ids.sourceSelected.textContent.includes('ignored.txt'));
+ const compatPreserved=ids.sourceSelected.textContent;ids.sourceCompatFolder.files=[];ids.sourceCompatFolder.handlers.change({target:ids.sourceCompatFolder});assert.equal(ids.sourceSelected.textContent,compatPreserved);
+ ids.docCompatFolder.webkitdirectory=true;ids.docCompatButton.onclick();assert(ids.docCompatFolder.clicked);
+ ids.docCompatFolder.files=[compatFile('設計.docx','設計/設計.docx'),compatFile('ignored.c','設計/ignored.c')];ids.docCompatFolder.handlers.change({target:ids.docCompatFolder});assert(ids.docSelected.textContent.includes('設計/設計.docx'));assert(!ids.docSelected.textContent.includes('ignored.c'));
  global.showDirectoryPicker=async opts=>{calls.push(opts);return nextHandle};
+ console.log('PASS: explicit compatible folder picker, nested paths, filtering and preservation (simulated DOM)');
  console.log('PASS: read-only picker, nested Japanese path, extension/temp/.git filter, cancel, permission failure atomicity, empty folder, unsupported browser without upload fallback');
  ids.clear.onclick();nextHandle=localDir('source');await ids.sourceFolderButton.onclick();nextHandle=localDir('mixed');await ids.docFolderButton.onclick();
  assert.deepEqual(calls.at(-1),{id:'trace-design',mode:'read'});

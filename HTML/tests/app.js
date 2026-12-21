@@ -24,6 +24,8 @@ function setAnalysisOptions(options){if(options)for(let [k,id] of Object.entries
 let lang='ja' ,tab='trace',page=0,stage='idle',busy=false,cancelled=false,progressN=0,progressDetail='',elapsedMs=0,logs=[],state={sources:[],index:[],matches:[],sourceText:{},sourceNames:[],docNames:[],reviews:{},logEntries:[],elapsedMs:0},selected={source:'',sourceId:'',doc:'',start:0,end:0,index:'',target:'',paired:false};
 Object.assign(L.ja,{folderUnsupported:'このブラウザーではローカルフォルダー選択が利用できません。Edge／Chromeで開くか、ファイルを選択してください。',folderReading:'フォルダーを読み取り中…',folderFailed:'フォルダーを読み取れませんでした',folderEmpty:'対象のファイルがありません',folderLoaded:'フォルダーの読み取り完了',folderPermission:'フォルダーの読み取り許可が必要です。外部送信は行いません。'});
 Object.assign(L.en,{folderUnsupported:'Local folder selection is unavailable in this browser. Open in Edge/Chrome or select files instead.',folderReading:'Reading local folder…',folderFailed:'Could not read folder',folderEmpty:'No supported files',folderLoaded:'Folder read complete',folderPermission:'Local read permission is required. No files are sent externally.'});
+Object.assign(L.ja,{selectCompatFolder:'互換フォルダー選択',compatConfirm:'ブラウザーが「アップロード」と表示する場合がありますが、選択したファイルはこの端末内でのみ読み取ります。外部送信は行いません。互換フォルダー選択を開きますか？',folderPermission:'フォルダーの読み取り許可が必要です。互換フォルダー選択も利用できます。外部送信は行いません。'});
+Object.assign(L.en,{selectCompatFolder:'Compatible folder picker',compatConfirm:'The browser may label this dialog Upload. Files are only read locally and never transmitted. Open the compatible folder picker?',folderPermission:'Local read permission is required. You may also use the compatible folder picker. No files are sent externally.'});
 let selecting=false,folderNoticeKey='',folderNoticeDetail='';
 let sourceFiles=new Map,docFiles=new Map,sourceMap=new Map,docMap=new Map,currentFiltered=[],keywordDraft=null,keywordNotice=null;
 const t=k=>L[lang][k]||k; const node=(tag,text,cls)=>{let x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};const fmt=n=>n.toLocaleString(lang==='ja'?'ja-JP':'en-US');
@@ -75,7 +77,7 @@ function updateStage(k,n,detail=''){stage=k;progressN=n;progressDetail=detail;$(
 function log(msg){logs.push(msg);$('logs').textContent=logs.join('\n');$('logs').scrollTop=$('logs').scrollHeight}
 function setLang(){lang=$('lang').value;document.documentElement.lang=lang;for(let e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);for(let e of document.querySelectorAll('[data-ph]'))e.placeholder=t(e.dataset.ph);updateStage(stage,progressN,progressDetail);syncMaps();renderStats();renderFiles();renderFolderNotice();renderResults();renderPreview()}
 function renderStats(){let a=[['files',state.sourceNames.length||sourceFiles.size],['docs',state.docNames.length||docFiles.size],['ranges',state.sources.length],['indices',state.index.length],['hits',state.matches.filter(x=>x.doc).length]];$('stats').replaceChildren(...a.map(([k,v])=>{let x=node('div',undefined,'stat');x.append(node('span',t(k),'muted'),node('div',fmt(v)));return x}))}
-function renderFiles(){for(let [m,el] of [[sourceFiles,'sourceSelected'],[docFiles,'docSelected']]){$(el).replaceChildren(node('strong',m.size?t('selectedFiles')+': '+fmt(m.size):t('noneSelected')),...[...m.keys()].map(n=>node('div',n)))} $('run').disabled=busy||selecting||!sourceFiles.size||!docFiles.size;$('runBatch').disabled=$('run').disabled;$('csvRun').disabled=busy||selecting||!sourceFiles.size||!csvRecords.length;$('csvInputButton').disabled=busy||selecting;$('vocabularySave').disabled=busy||!vocabularyRows.length;$('extractSpecialist').disabled=busy||selecting||!docFiles.size;$('specialistInput').disabled=busy||selecting;$('specialistApproved').disabled=busy||selecting;$('cancel').disabled=!busy;$('clear').disabled=busy||selecting;for(let id of ['sourceFiles','docFiles','sourceFilesButton','sourceFolderButton','docFilesButton','docFolderButton','dict',...Object.values(analysisFields)])$(id).disabled=busy||selecting}
+function renderFiles(){for(let [m,el] of [[sourceFiles,'sourceSelected'],[docFiles,'docSelected']]){$(el).replaceChildren(node('strong',m.size?t('selectedFiles')+': '+fmt(m.size):t('noneSelected')),...[...m.keys()].map(n=>node('div',n)))} $('run').disabled=busy||selecting||!sourceFiles.size||!docFiles.size;$('runBatch').disabled=$('run').disabled;$('csvRun').disabled=busy||selecting||!sourceFiles.size||!csvRecords.length;$('csvInputButton').disabled=busy||selecting;$('vocabularySave').disabled=busy||!vocabularyRows.length;$('extractSpecialist').disabled=busy||selecting||!docFiles.size;$('specialistInput').disabled=busy||selecting;$('specialistApproved').disabled=busy||selecting;$('cancel').disabled=!busy;$('clear').disabled=busy||selecting;for(let id of ['sourceFiles','docFiles','sourceFilesButton','sourceFolderButton','docFilesButton','docFolderButton','sourceCompatButton','docCompatButton','sourceCompatFolder','docCompatFolder','dict',...Object.values(analysisFields)])$(id).disabled=busy||selecting}
 const sourceExt=/\.(c|h|cpp|hpp|cs)$/i,docExt=/\.docx?$/i;
 function renderFolderNotice(){let el=$('folderNotice');el.hidden=!folderNoticeKey;el.textContent=folderNoticeKey?t(folderNoticeKey)+(folderNoticeDetail?' · '+folderNoticeDetail:''):''}
 function folderNotice(key,detail=''){folderNoticeKey=key;folderNoticeDetail=detail;renderFolderNotice()}
@@ -83,7 +85,31 @@ function acceptedFile(name,re){return re.test(name)&&!name.startsWith('~$')}
 function getFiles(e,m,re){if(m===docFiles){vocabularyRows=[];$('specialistApproved').checked=false;$('specialistStatus').textContent=''}for(let f of e.target.files){if(acceptedFile(f.name,re)&&!((f.webkitRelativePath||'').split('/').includes('.git')))m.set(f.webkitRelativePath||f.name,f)}folderNotice('');renderFiles();renderStats();e.target.value=''}
 $('sourceFiles').addEventListener('change',e=>getFiles(e,sourceFiles,sourceExt));$('docFiles').addEventListener('change',e=>getFiles(e,docFiles,docExt));
 for(let id of ['sourceFiles','docFiles'])$(id+'Button').onclick=()=>$(id).click();
-// Read only, no upload input. Stage results until traversal finishes so a denied
+// Explicit local-only compatibility picker.
+function compatFolder(inputId){
+ if(busy||selecting)return;
+ const input=$(inputId);
+ if(!('webkitdirectory' in input)){folderNotice('folderUnsupported');return}
+ if(!confirm(t('compatConfirm')))return;
+ input.value='';input.click();
+}
+function getCompatFiles(e,m,re){
+ const input=e.target,found=new Map;
+ for(const f of input.files||[]){
+  const path=f.webkitRelativePath||'';
+  if(path&&acceptedFile(f.name,re)&&!path.split('/').includes('.git'))found.set(path,f);
+ }
+ input.value='';
+ if(!found.size){folderNotice('folderEmpty');return}
+ for(const [name,file] of found)m.set(name,file);
+ if(m===docFiles){vocabularyRows=[];$('specialistApproved').checked=false;$('specialistStatus').textContent=''}
+ folderNotice('folderLoaded',String(found.size));renderFiles();renderStats();
+}
+$('sourceCompatFolder').addEventListener('change',e=>getCompatFiles(e,sourceFiles,sourceExt));
+$('docCompatFolder').addEventListener('change',e=>getCompatFiles(e,docFiles,docExt));
+$('sourceCompatButton').onclick=()=>compatFolder('sourceCompatFolder');
+$('docCompatButton').onclick=()=>compatFolder('docCompatFolder');
+// Read only. Stage results until traversal finishes so a denied
 // or interrupted selection never changes the previous selection.
 async function readFolder(handle,prefix,out,re){
  if(handle.name==='.git')return;
@@ -95,7 +121,7 @@ async function readFolder(handle,prefix,out,re){
 }
 async function chooseFolder(m,re,id){
  if(busy||selecting)return;
- if(typeof globalThis.showDirectoryPicker!=='function'){folderNotice('folderUnsupported');return}
+ if(typeof globalThis.showDirectoryPicker!=='function'){compatFolder(id==='trace-source'?'sourceCompatFolder':'docCompatFolder');return}
  selecting=true;renderFiles();folderNotice('folderReading');
  try{
   const handle=await globalThis.showDirectoryPicker({id,mode:'read'});

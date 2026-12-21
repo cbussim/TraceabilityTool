@@ -1,4 +1,7 @@
-# Traceability Tool HTML v0.4.8 (prototype)
+# Traceability Tool HTML v0.4.9 (prototype)
+
+## v0.4.9
+- Retain the read-only directory picker and add an explicitly confirmed compatible directory input for browsers without that API. The browser may label the dialog Upload; files remain local and no external transmission occurs. Native Windows dialogs have not been verified.
 
 ## v0.4.8
 - Recommended flow: Create search-term CSV → Save search-term CSV → review/edit each row in Excel or a CSV editor → select the reviewed CSV and source folder → Match source files using CSV. The eight columns are design document, record type, heading no., heading, figure/table no., figure/table title, TOC page, and search terms. Each document’s TOC (or body headings if unavailable) is followed by its figures/tables in body order. Separate terms with a newline or |. Save UTF-8 CSV and keep number columns as text.

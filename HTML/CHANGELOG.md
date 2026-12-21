@@ -1,5 +1,8 @@
 # Changelog
 
+## HTML v0.4.9 — 2026-12-21
+- Add explicit local-only compatible folder selection when the read-only directory picker is unavailable or fails. Preserve relative paths, extension filtering and previous selections on cancellation or empty input. The compatibility dialog may display Upload; confirmation explains local-only reading. Native browser regression is pending.
+
 ## HTML v0.4.8 — 2026-12-21
 - CSV matching reads one source file at a time and searches each registered row term sequentially, including the filename/path if not found in its contents. Removed the compiled multi-pattern matcher and global term lookup. No source text cache or search index is retained in this mode. Duplicate terms across rows are checked independently; no automatic generic or dictionary terms are added.
 - Commit the file only after all registered terms are checked. Cancellation discards the unfinished file's pending results; save checkpoint HTML even before the first file completes and resume by selecting the same source files. Completed files are not reread.
