@@ -8,13 +8,13 @@ An offline tool for finding candidate traceability links between C/C++/C# source
 
 | Edition | Input | Output |
 |---|---|---|
-| [HTML v0.4.2](HTML/README.md) | C, C++, C#, .h, .hpp; DOC and DOCX | Interactive HTML, CSV, XLSX |
+| [HTML v0.4.3](HTML/README.md) | C, C++, C#, .h, .hpp; DOC and DOCX | Interactive HTML, CSV, XLSX |
 | [VBScript v0.4](VBS/README.md) | C, C++, C#, .h, .hpp; DOC | XLSX, source links, Word bookmark links in copies |
 
 ## Quick start
 
 Download or clone the complete repository and extract it locally.
-- HTML: open [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html) in a modern browser. Choose source and design files or folders, generate candidates, edit the actual generated search keywords per source range, and re-search. No Office installation or network connection is needed.
+- HTML: open [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html) in a modern browser. Choose source and design files or folders, enter the common user-specified keywords, and generate or re-search all selected files. Each file is one whole-file range; no automatic keywords are added. No Office installation or network connection is needed.
 - VBScript: On Windows with Windows Script Host and desktop Word and Excel, run `VBS/RunTool.cmd`. Run `VBS/TestSample.cmd` for the bundled standard fixture, or `VBS/TestUnicode.cmd` for the Japanese-path sample. Word bookmark links target copies, not original documents.
 
 ## Documentation and examples
@@ -34,9 +34,9 @@ From the repository root, with Node.js (v24 was used):
 ```sh
 node HTML/tests/verify.cjs
 node HTML/tests/ui-smoke.cjs
-node HTML/tests/keyword-smoke.cjs TestData/Extended-v1.0
+node HTML/tests/keyword-smoke.cjs
 ```
-The last test writes test evidence and an example in the working copy; run in a disposable clone if preserving the manifest. The HTML baseline contains 11,311 rows (11,309 hits, 2 unmatched); keyword-edit handler tests passed 6/6. Native browser testing remains pending; the available test environment lacked a Chromium executable. VBS tests used a Linux compatibility implementation, not the Windows Office COM runtime. Real Windows end-to-end testing remains pending. See [publication review](PUBLICATION_REVIEW.md).
+The current global-keyword handler tests passed 9/9. The old HTML examples and 11,311 reference rows are historical automatic-keyword evidence. The verify script checks that legacy reference engine. The tests may write test evidence; use a disposable clone if preserving the manifest. Native browser testing remains pending; the available test environment lacked a Chromium executable. VBS tests used a Linux compatibility implementation, not the Windows Office COM runtime. Real Windows end-to-end testing remains pending. See [publication review](PUBLICATION_REVIEW.md).
 
 The results are candidates, not proof of implementation correctness. Rule-based matching can miss semantic equivalents, and complex Word structures have limitations. Treat generated reports as confidential if generated from private inputs.
 

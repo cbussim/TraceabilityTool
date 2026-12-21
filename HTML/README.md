@@ -1,4 +1,12 @@
-# Traceability Tool HTML v0.4.2 (prototype)
+# Traceability Tool HTML v0.4.3 (prototype)
+
+## v0.4.3 (current behavior)
+- Matching uses only user-specified keywords, with no automatic terms, language keywords or dictionary expansion. Enter one term or phrase per line in the single common input.
+- Every selected source file is one whole-file range; all selected files use the same terms. No per-function replacement is necessary.
+- Specify terms before Generate, or apply and re-search all files against the existing document index. Blank terms do not search. Discard drafts or clear all terms.
+- The dictionary is for source summaries only. A matching design passage is a candidate, not proof that the keyword occurs in the source or that the design is implemented.
+- HTML save/reload, CSV and XLSX preserve the applied terms. Simulated DOM tests: 9/9 passed with DOC and DOCX. Native Chromium executable unavailable; native-browser testing pending. Run `node tests/keyword-smoke.cjs`.
+- The earlier versions, examples and automatic-keyword counts below are historical evidence, not current v0.4.3 results.
 
 ## v0.4.2
 Long paths, identifiers and keyword chips wrap within their result columns instead of overlapping adjacent cells. No matching/exports changes.

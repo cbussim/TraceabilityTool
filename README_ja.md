@@ -8,13 +8,13 @@ C/C++/C#ソースコードとWord基本設計書のトレーサビリティ候�
 
 | 版 | 入力 | 出力 |
 |---|---|---|
-| [HTML v0.4.2](HTML/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc/.docx | HTML・CSV・Excel |
+| [HTML v0.4.3](HTML/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc/.docx | HTML・CSV・Excel |
 | [VBScript v0.4](VBS/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc | Excel、ソースリンク、Wordコピー内ブックマークリンク |
 
 ## 操作
 
 リポジトリ一式をダウンロードまたはクローンし、ローカルに配置します。
-- HTML版：`HTML/TraceabilityHTML.html` をブラウザーで開き、ソース・設計書を指定します。生成された検索語を処理範囲単位で編集・追加・削除し、再検索できます。
+- HTML版：`HTML/TraceabilityHTML.html` をブラウザーで開き、ソース・設計書を指定します。全ファイル共通の検索語を手動指定します。各ファイルは全範囲が対象で、自動検索語は追加しません。生成後の全範囲一括再検索も可能です。
 - VBScript版：Windows Script Host、デスクトップ版Word・Excelが必要です。`VBS/RunTool.cmd` で起動します。標準試験は `VBS/TestSample.cmd`、日本語パス試験は `VBS/TestUnicode.cmd`。Word原本は変更せず、リンク用コピーを作成します。
 
 ## ドキュメント・生成例
@@ -32,10 +32,10 @@ C/C++/C#ソースコードとWord基本設計書のトレーサビリティ候�
 ```sh
 node HTML/tests/verify.cjs
 node HTML/tests/ui-smoke.cjs
-node HTML/tests/keyword-smoke.cjs TestData/Extended-v1.0
+node HTML/tests/keyword-smoke.cjs
 ```
 
-HTML版はNode.jsの照合エンジン・模擬DOMで11,311行一致、編集再検索6/6合格。実ブラウザー試験は実行環境にChromium本体がなく未実施。VBS版はLinux互換生成試験で確認、Windows・Office COMによる一貫実行は未実施。試験スクリプトが作業コピーの証跡を更新する場合があります。配布時のハッシュを保つ場合は別コピーで実行してください。
+HTML v0.4.3は共通指定語・全範囲再検索の模擬DOM試験9/9合格。旧版自動検索の11,311行一致は過去の証跡（verify.cjsで旧方式を比較）。実ブラウザー試験は実行環境にChromium本体がなく未実施。VBS版はLinux互換生成試験で確認、Windows・Office COMによる一貫実行は未実施。試験スクリプトが作業コピーの証跡を更新する場合があります。配布時のハッシュを保つ場合は別コピーで実行してください。
 
 トレーサビリティ出力は候補であり設計適合を保証しません。検索精度・複雑なWord構造に制約があります。実業務データや生成結果は機密として扱い、公開リポジトリに登録しないでください。
 

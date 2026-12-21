@@ -1,7 +1,12 @@
 # Changelog
 
+## HTML v0.4.3 — 2026-12-21
+- Use only the common user-entered terms, with no automatic or reserved keywords added.
+- One whole-file range per selected source file; shared global re-search, clear and discard.
+- 9/9 simulated DOM tests passed, including DOC/DOCX, saved HTML, CSV/XLSX and cancellation. Native browser test blocked by missing Chromium executable. VBScript unchanged.
+
 ## Project v0.8 — In development (preview)
-- Project-level development preview: HTML v0.4.2 and VBScript v0.4. Component versions remain independent.
+- Project-level development preview: HTML v0.4.3 and VBScript v0.4. Component versions remain independent.
 - Windows/Office COM acceptance and native-browser verification of the latest HTML changes remain pending.
 
 ## HTML v0.4.2 — 2026-12-21

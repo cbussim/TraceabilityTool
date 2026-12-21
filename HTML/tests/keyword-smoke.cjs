@@ -1,9 +1,8 @@
 /* Apache-2.0. Test actual app handlers in a simulated DOM. No native browser required. */
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
 const C=require('./core.js'),Z=require('./zip.js');require('./xlsx.js');
-const root=path.resolve(__dirname,'..'),fixture=path.resolve(process.argv[2]||path.join(root,'../TraceabilityTestData-Extended-v1.0'));
+const root=path.resolve(__dirname,'..');
 const template=fs.readFileSync(path.join(root,'TraceabilityHTML.html'),'utf8');
-const cases=JSON.parse(fs.readFileSync(path.join(fixture,'keyword_edit_cases.json'),'utf8'));
 class N{
  constructor(tag='div'){this.tagName=tag;this.children=[];this.dataset={};this.value='';this.attrs={};this.disabled=false;this.style={};this._text='';this.handlers={};this.classList={toggle:()=>{}};this.className='';this.parentElement=null;this.scrollTop=0}
  set textContent(t){this._text=String(t);this.children=[]}get textContent(){return this._text+this.children.map(x=>typeof x==='string'?x:x.textContent).join('')}
@@ -31,48 +30,33 @@ function edit(app,text){app.ids.keywordInput.value=text;app.ids.keywordInput.oni
 async function exportBlob(app,btn){assert(!app.ids[btn].disabled);app.ids[btn].onclick();return app.downloads.at(-1)}
 async function saved(app){let html=await (await exportBlob(app,'exportHTML')).text();return {html,data:JSON.parse(html.match(/<script type="application\/json" id="embedded">([^]*?)<\/script>/)[1])}}
 const hits=x=>x.filter(r=>r.doc).length;
+const src=[
+ new File(['static int one(){return 1;}\nint two(){return 2;}'],'a.c'),
+ new File(['class Example{};\nvoid other(){throw 1;}\n'],'b.cpp'),
+ new File(['public class Example {\n void Run(){return;}\n}'],'c.cs'),
+ new File(['#define TRACE_UNIQUE 1\n'],'d.h')
+];
+const expectedLines=[2,3,3,2];
+const xml='<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>TRACE_UNIQUE 受信チャネル</w:t></w:r></w:p><w:p><w:r><w:t>SECOND_TERM return</w:t></w:r></w:p></w:body></w:document>';
+const docs=[new File([Z.write({'word/document.xml':xml})],'synthetic.docx'),new File([fs.readFileSync(path.join(root,'testdata/doc/BD_01_ReceiveChannel.doc'))],'BD_01_ReceiveChannel.doc')];
+async function loadAndRun(app){let i=app.ids;i.sourceFiles.handlers.change({target:{files:src,value:'x'}});i.docFiles.handlers.change({target:{files:docs,value:'x'}});await i.run.onclick();assert.equal(i.bar.style.width,'100%');assert(!i.exportHTML.disabled)}
+function assertAll(state,words){assert.deepEqual(state.keywords.map(x=>x[0]),words);assert.equal(state.sources.length,4);for(let [i,s] of state.sources.entries()){assert.equal(s.kind,'whole');assert.equal(s.start,1);assert.equal(s.end,expectedLines[i]);assert.deepEqual(s.terms.map(x=>x[0]),words);assert(!('autoTerms' in s))}for(let r of state.matches.filter(x=>x.doc))assert(r.term.split('、').every(k=>words.includes(k)))}
 (async()=>{
- let app=loadApp(template),i=app.ids,edir=path.join(fixture,'07_EditGeneratedKeywords');
- await generate(app,path.join(edir,'source'),path.join(edir,'design'));
- i.lang.value='en';i.lang.onchange();assert(app.trans.some(n=>n.dataset.t==='reSearch'&&n.textContent==='Apply & search again'));
- let baseline=(await saved(app)).data, dm=new Map(baseline.index.map(x=>[x.id,x])), evidence=[];
- for(let e of cases){
-  let s=baseline.sources.find(s=>s.file===e.source&&s.name===e.function);assert(s);select(app,s);
-  assert.equal(i.keywordInput.value,s.terms.map(x=>x[0]).join('\n'));
-  let keywords=new Set(s.terms.map(x=>x[0]));if(e.operation==='replace')keywords.clear();
-  if(e.operation==='replace_one'){keywords.delete(C.norm(e.terms[0]));keywords.add(C.norm(e.terms[1]));}else for(let k of e.terms){if(e.operation==='delete')keywords.delete(C.norm(k));else keywords.add(C.norm(k))}
-  edit(app,[...keywords].join('\n'));assert(i.exportHTML.disabled);await i.searchKeywords.onclick();
-  const {html,data}=await saved(app),changed=data.sources.find(x=>x.id===s.id),rows=data.matches.filter(x=>x.source===s.id);
-  assert.deepEqual(changed.terms.map(x=>x[0]),[...keywords]);assert.deepEqual(changed.autoTerms,s.terms);
-  assert.deepEqual(data.matches.filter(x=>x.source!==s.id),baseline.matches.filter(x=>x.source!==s.id));assert.deepEqual(data.index,baseline.index);
-  assert.deepEqual(rows,C.match([changed],baseline.index));
-  const has=t=>rows.some(r=>{let d=dm.get(r.doc);return d?.file===t[0]&&d.type===t[2]&&C.contains(C.norm(d.text),C.norm(t[1]))&&changed.terms.some(x=>x[0]===C.norm(t[1]))});
-  assert(e.required.every(has));assert(e.forbidden.every(t=>!has(t)));
-  if(hits(rows)){assert(markCount(i.matchView)>0);assert(markCount(i.docView)>0)}else assert(i.matchView.textContent.includes('No match'));
-  assert(i.keywordStatus.textContent.includes('Re-search complete'));
-  evidence.push({source:e.source,range:e.function,operation:e.operation,before:hits(baseline.matches.filter(x=>x.source===s.id)),after:hits(rows),otherRowsPreserved:true,result:'PASS'});
-  if(e.source==="checksum.c")fs.writeFileSync(path.join(root,"Example_KeywordEdit.html"),html);
-  if(evidence.length===1){
-   let csv=await (await exportBlob(app,'exportCSV')).text();assert(csv.includes(e.terms[0]));assert(csv.includes('Original document text'));
-   let x=await Z.loadAsync(await (await exportBlob(app,'exportXLSX')).arrayBuffer());assert((await x.file('xl/worksheets/sheet1.xml').async('string')).includes(e.terms[0]));
-   let reopened=loadApp(html);select(reopened,s);assert.equal(reopened.ids.keywordInput.value,[...keywords].join('\n'));assert(!reopened.ids.restoreKeywords.disabled);
-  }
-  await i.restoreKeywords.onclick();let restored=(await saved(app)).data;assert.deepEqual(restored.matches,baseline.matches);assert.deepEqual(restored.sources,baseline.sources);
- }
- let s=baseline.sources.find(x=>x.terms.length>0),other=baseline.sources.find(x=>x.id!==s.id);
- select(app,s);edit(app,' Ｄａｔａ   Ｔｒａｎｓｆｅｒ  \nData Transfer\n\n');select(app,other);i.lang.value='ja';i.lang.onchange();assert(i.exportHTML.disabled);select(app,s);assert(i.keywordInput.value.includes('Ｄａｔａ'));
- await i.searchKeywords.onclick();assert.deepEqual((await saved(app)).data.sources.find(x=>x.id===s.id).terms.map(x=>x[0]),['data transfer']);
- edit(app,'');await i.searchKeywords.onclick();let empty=(await saved(app)).data;assert.deepEqual(empty.sources.find(x=>x.id===s.id).terms,[]);assert.deepEqual(empty.matches.filter(x=>x.source===s.id).map(x=>x.status),['unmatched']);
- edit(app,'temporary');i.discardKeywords.onclick();assert.equal(i.keywordInput.value,'');assert(!i.exportHTML.disabled);
- // Cancellation must not change the applied terms and rows.
- edit(app,'cancel test');let promise=i.searchKeywords.onclick();i.cancel.onclick();await promise;assert(i.exportHTML.disabled);i.discardKeywords.onclick();assert.deepEqual((await saved(app)).data.matches,empty.matches);
- await i.restoreKeywords.onclick();assert.deepEqual((await saved(app)).data.matches,baseline.matches);
- // Original 400 pages through actual input-selection/run handlers.
- app=loadApp(template);i=app.ids;i.lang.value='en';i.lang.onchange();await generate(app,path.join(root,'testdata/source'),path.join(root,'testdata/mixed'));let full=(await saved(app)).data;
- assert.equal(full.sources.length,32);assert.equal(full.index.length,9920);assert.equal(full.matches.length,11311);assert.equal(hits(full.matches),11309);assert(i.logs.textContent.includes('0 read errors'));
- let source=full.sources.find(x=>x.terms.length>0);select(app,source);edit(app,'RX1200');await i.searchKeywords.onclick();let changed=(await saved(app)).data;
- assert.deepEqual(changed.matches.filter(x=>x.source!==source.id),full.matches.filter(x=>x.source!==source.id));assert(hits(changed.matches)<hits(full.matches));
- await i.restoreKeywords.onclick();assert.deepEqual((await saved(app)).data.matches,full.matches);
- let results={nativeBrowser:false,environment:'Node.js simulated DOM, production event handlers',editCases:evidence,additional:{draftPersistence:true,normalizationDedupPhrase:true,emptyKeywords:true,discard:true,cancelAtomic:true,restore:true,bilingual:true,htmlSaveReload:true,csvXlsx:true},full400:{sources:20,documents:20,ranges:32,index:9920,hits:11309,unmatched:2,otherRowsPreserved:true,restoreEqual:true}};
- fs.writeFileSync(path.join(__dirname,'keyword-test-results.json'),JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));
+ let app=loadApp(template),i=app.ids,evidence=[];
+ const pass=test=>{evidence.push({test,result:'PASS'});console.log('PASS: '+test)};
+ assert.equal(i.keywordInput.value,'');assert(!i.keywordInput.disabled);await loadAndRun(app);
+ let empty=(await saved(app)).data;assertAll(empty,[]);assert.equal(hits(empty.matches),0);assert.equal(empty.docNames.length,2);assert.equal(empty.matches.length,4);pass('blank input yields no automatic keywords; four complete files and mixed DOC/DOCX indexed');
+ edit(app,' ＴＲＡＣＥ＿ＵＮＩＱＵＥ \ntrace_unique\n\n');assert(i.exportHTML.disabled);select(app,empty.sources[1]);assert(i.keywordInput.value.includes('ＴＲＡＣＥ'));
+ i.lang.value='en';i.lang.onchange();assert(i.keywordInput.value.includes('ＴＲＡＣＥ'));assert(app.trans.some(x=>x.dataset.t==='reSearch'&&x.textContent==='Apply & re-search all files'));
+ await i.searchKeywords.onclick();let first=(await saved(app)).data;assertAll(first,['trace_unique']);assert.equal(hits(first.matches),4);assert(first.matches.every(x=>x.design==='synthetic.docx'));assert.equal(i.rangePick.children.length,1);assert(i.rangePick.disabled);pass('normalized single input shared across every selected file and range; draft persists on view/language changes');
+ assert(markCount(i.matchView)>0);assert(markCount(i.docView)>0);pass('paired preview and original spelling highlighted');
+ edit(app,'SECOND_TERM');await i.searchKeywords.onclick();let secondSave=await saved(app),second=secondSave.data;assertAll(second,['second_term']);assert.equal(hits(second.matches),4);assert(second.matches.every(x=>x.term==='second_term'));assert.deepEqual(second.index,first.index);pass('replacement searches all files using existing index with no automatic or prior terms');
+ let csv=await (await exportBlob(app,'exportCSV')).text();assert(csv.includes('second_term')&&!csv.includes('trace_unique'));let xlsx=await Z.loadAsync(await (await exportBlob(app,'exportXLSX')).arrayBuffer());let sheet=await xlsx.file('xl/worksheets/sheet1.xml').async('string');assert(sheet.includes('second_term')&&!sheet.includes('trace_unique'));pass('CSV and XLSX contain only the current search terms');
+ let reopened=loadApp(secondSave.html);assert.equal(reopened.ids.keywordInput.value,'second_term');assert.equal(reopened.ids.sourcePick.children.length,5);pass('HTML export and re-open preserve shared keywords');
+ edit(app,'temporary');i.discardKeywords.onclick();assert.equal(i.keywordInput.value,'second_term');assert(!i.exportHTML.disabled);
+ edit(app,'cancel test');let pending=i.searchKeywords.onclick();i.cancel.onclick();await pending;assert(i.exportHTML.disabled);i.discardKeywords.onclick();assert.deepEqual((await saved(app)).data.matches,second.matches);pass('discard and interrupted global re-search leave applied results unchanged');
+ await i.restoreKeywords.onclick();let cleared=(await saved(app)).data;assertAll(cleared,[]);assert.equal(hits(cleared.matches),0);pass('clear all terms does not restore automatically generated words');
+ app=loadApp(template);i=app.ids;edit(app,'return');await loadAndRun(app);let explicit=(await saved(app)).data;assertAll(explicit,['return']);assert(hits(explicit.matches)>=4);pass('explicit user entry before generation is respected even if it is a language word');
+ const result={version:'0.4.3',environment:'Node.js v'+process.versions.node+' simulated DOM using production handlers; actual DOC and generated DOCX',nativeBrowser:false,nativeBrowserLimitation:'Chromium executable unavailable in test environment',cases:evidence,total:evidence.length,failed:0};
+ fs.writeFileSync(path.join(__dirname,'global-keyword-test-results.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 })().catch(e=>{console.error(e);process.exit(1)});

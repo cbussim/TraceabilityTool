@@ -19,3 +19,6 @@ Date: 2026-12-20. Scope of original screening: HTML v0.3, VBScript v0.4, extende
 ## Project v0.8 development preview
 
 HTML v0.4.2 adds a persistent result filter label and selected-row highlighting, with bilingual manuals. Standard reference comparison and simulated UI/keyword tests passed. Windows Edge v0.4.1 generation, keyword editing and C# results were observed; the new v0.4.2 UI and Windows Office COM acceptance remain unverified on the target PC. The project is a development preview, not a validated production release.
+
+## HTML v0.4.3 update
+User-specified common keywords and whole-file processing ranges only. Simulated DOM tests: 9/9 passed (DOC/DOCX, global re-search, cancellation, exports and reload). Native-browser launch failed because Chromium executable was not installed; target Windows acceptance remains pending. Existing historical sample reports are unchanged. VBScript is unchanged.
