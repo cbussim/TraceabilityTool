@@ -1,5 +1,5 @@
 {
-  "version": "0.4.16",
+  "version": "0.4.17",
   "synthetic": true,
   "nativeBrowser": false,
   "environment": "Node.js production handlers in simulated DOM; fixture blobs retained by test harness",
@@ -20,41 +20,41 @@
     "largestDesign": 10986344
   },
   "elapsedMs": {
-    "extract": 1221,
-    "matchAndHTML": 17577,
-    "zip": 7
+    "extract": 1644,
+    "matchAndHTML": 17485,
+    "zip": 8
   },
   "zipBytes": 174459,
   "memory": [
     {
       "name": "runtime initialized",
-      "heapUsedMiB": 7.36,
-      "rssMiB": 42.58,
-      "maxRSSMiB": 42.58
+      "heapUsedMiB": 7.41,
+      "rssMiB": 42.45,
+      "maxRSSMiB": 42.45
     },
     {
       "name": "selected all inputs",
-      "heapUsedMiB": 8.33,
-      "rssMiB": 109.58,
-      "maxRSSMiB": 117.86
+      "heapUsedMiB": 8.18,
+      "rssMiB": 98.89,
+      "maxRSSMiB": 117.45
     },
     {
       "name": "after CSV extraction",
-      "heapUsedMiB": 9.97,
-      "rssMiB": 133.62,
-      "maxRSSMiB": 158.32
+      "heapUsedMiB": 8.73,
+      "rssMiB": 152.35,
+      "maxRSSMiB": 177.14
     },
     {
       "name": "after matching and HTML export",
-      "heapUsedMiB": 12.51,
-      "rssMiB": 280.77,
-      "maxRSSMiB": 370.89
+      "heapUsedMiB": 12.55,
+      "rssMiB": 295.7,
+      "maxRSSMiB": 372.73
     },
     {
       "name": "after ZIP export and validation",
-      "heapUsedMiB": 14.85,
-      "rssMiB": 282.39,
-      "maxRSSMiB": 370.89
+      "heapUsedMiB": 14.87,
+      "rssMiB": 298.58,
+      "maxRSSMiB": 372.73
     }
   ],
   "failed": 0,

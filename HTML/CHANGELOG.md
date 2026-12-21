@@ -1,5 +1,11 @@
 # Changelog
 
+## HTML v0.4.17 — 2026-12-22
+
+- Extract punctuation-bearing identifiers, short English phrases and Japanese compounds. Check token boundaries for code-like strings.
+- Isolate cell values during extraction and use in-scope terms for the preceding table caption.
+- Include unrelated sources, ambiguous substrings and a no-match chapter in the unedited CSV regression.
+
 ## HTML v0.4.16 — 2026-12-22
 
 - Reopen the CSV just saved, with no manual file selection. Invalidate stale generated inputs.

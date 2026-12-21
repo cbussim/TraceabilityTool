@@ -150,7 +150,7 @@ async function* docxBlocks(blob,ziplib){
  let z=await ziplib.loadBlob(blob),entry=z.file('word/document.xml');if(!entry)throw Error('Missing document.xml');let read=async n=>z.file(n)?xml(await z.file(n).async('string')):null,{style,number}=await docxProperties(read),path=[],sdt=[],capture=null,table=null,tableNum=0,seenBody=false;
  function block(c){let node=xml(c.parts.join('')).c.find(x=>typeof x==='object');if(!node)return null;
   if(c.name==='p'){let raw=ptextRaw(node),text=clean(raw),st=style(node),numLabel=number(node,st);return text?{text,raw,bodyRaw:ptextRaw(node,true),level:st.level,tocLevel:st.toc,tocField:c.toc,numLabel,listItem:!st.level&&!!(child(child(node,'pPr'),'numPr')||st.numId)}:null}
-  let cells=[];kids(node,'tc').forEach((cell,ci)=>{for(let p of walk(cell,'p'))number(p,style(p));let text=kids(cell,'p').map(ptext).filter(Boolean).join(' ');if(text)cells.push({text,row:c.row,col:ci+1})});return {type:'table',tableOrdinal:c.table,cells}
+  let cells=[];kids(node,'tc').forEach((cell,ci)=>{for(let p of walk(cell,'p'))number(p,style(p));let parts=walk(cell,'p').map(ptext).filter(Boolean),text=kids(cell,'p').map(ptext).filter(Boolean).join(' ');if(parts.length)cells.push({text,parts,row:c.row,col:ci+1})});return {type:'table',tableOrdinal:c.table,cells}
  }
  for await(let token of xmlChunkTokens(entry.chunks())){
   let close=token.match(/^<\/([\w:.-]+)\s*>$/),open=!close&&token.match(/^<([\w:.-]+)(?:\s|\/?>)/),self=open&&token.endsWith('/>'),name=(close||open)?.[1].split(':').pop(),parent=path.at(-1),inBody=path.includes('body');
@@ -253,7 +253,7 @@ function sourceAnalyze(text,file,rules,generateTerms=true){text=text.replace(/\r
 // User-entered terms are the sole source of searchable keywords.
 function manualKeywords(text){let terms=new Map;for(let line of String(text).split(/\r\n?|\n/)){let k=norm(line);if(k&&!terms.has(k))terms.set(k,'concept')}return [...terms]}
 function wholeSource(text,file,rules,terms=[]){text=text.replace(/\r\n?/g,'\n');let parts=sourceAnalyze(text,file,rules,false),collect=key=>[...new Set(parts.flatMap(p=>p[key]||[]))];return {id:'',file,name:'whole file',kind:'whole',start:1,end:text.split('\n').length,actions:collect('actions'),concepts:collect('concepts'),flags:collect('flags'),calls:collect('calls'),writes:collect('writes'),conditions:collect('conditions'),terms:terms.map(x=>[...x]),excerpt:clean(text).slice(0,800),code:text}}
-function contains(t,k){let p=t.indexOf(k);if(!/^[a-z0-9_ ]+$/i.test(k))return p>=0;for(;p>=0;p=t.indexOf(k,p+1))if(!/[a-z0-9_]/i.test(t[p-1]||'')&&!/[a-z0-9_]/i.test(t[p+k.length]||''))return true;return false}
+function contains(t,k,strictCode=false){let p=t.indexOf(k);if(!/^[a-z0-9_ ]+$/i.test(k)&&!(strictCode&&/^[a-z][a-z0-9_.+#:@|/\-]*[a-z0-9]$/i.test(k)))return p>=0;for(;p>=0;p=t.indexOf(k,p+1))if(!/[a-z0-9_]/i.test(t[p-1]||'')&&!/[a-z0-9_]/i.test(t[p+k.length]||''))return true;return false}
 function findTermRange(raw,term){let fold='',pos=[];raw=String(raw);term=norm(term);if(!term)return null;for(let i=0;i<raw.length;i++){let c=raw[i];if(c==='\x07')continue;let f=c.replace(/[\uFF01-\uFF5E]/g,z=>String.fromCharCode(z.charCodeAt(0)-65248)).toLowerCase();if(/\s/.test(f)){if(fold.endsWith(' ')||!fold)continue;f=' '}for(let k of f){fold+=k;pos.push(i)}}let ascii=/^[a-z0-9_ ]+$/i.test(term);for(let p=fold.indexOf(term);p>=0;p=fold.indexOf(term,p+1)){if(ascii&&(/[a-z0-9_]/i.test(fold[p-1]||'')||/[a-z0-9_]/i.test(fold[p+term.length]||'')))continue;let a=pos[p],b=pos[p+term.length-1]+1;if(norm(raw.slice(a,b))===term)return [a,b]}return null}
 function match(sources,index){let cache=index.filter(d=>d.type!=='toc'&&d.type!=='tocTitle').map(d=>[d,norm(d.text)]),out=[];for(let s of sources){let hits=0;for(let [d,t] of cache){let keys=s.terms.filter(([k])=>contains(t,k));if(!keys.length)continue;hits++;let score=keys.reduce((n,[,k])=>n+({identifier:3,comment:3,concept:3,action:2}[k]||1),0);out.push({source:s.id,doc:d.id,file:s.file,design:d.file,term:keys.map(x=>x[0]).join('、'),target:keys.map(x=>x[0]).sort((a,b)=>b.length-a.length)[0],score,status:keys.some(([,k])=>k!=='generic')?'candidate':'generic'})}if(!hits)out.push({source:s.id,doc:'',file:s.file,design:'',term:'',target:'',score:0,status:'unmatched'})}return out}
 // Separate traceability candidate engine. It does NOT generate the user's search keywords.
@@ -326,24 +326,63 @@ function programmingNames(text){
  }
  return tokens;
 }
+// Search the whole token before considering its components. Avoid generating
+// an English phrase from adjacent table cells or from an identifier's parts.
+const weakEnglish=new Set([...genericLabelWords,...mapStop,'and','the','for','from','with','by','this','that','are','was','will','shall','can','must','is','of','to','in','on','a','an']);
 function technicalNouns(text){
- let value=String(text).replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)),normalized=value.toLowerCase(),found=new Map,prior=null;
- for(const word of programmingNames(value))found.set(norm(word),word);
+ const found=new Map;
+ function keep(v){v=clean(v);if(v.length>=2&&v.length<=128)found.set(csvNorm(v),v)}
+ let value=String(text).replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[｡-ﾟ]+/g,v=>v.normalize('NFKC'));
+ // Preserve punctuation within identifiers, but do not emit their short pieces.
+ value=value.replace(/(?<![A-Za-z0-9_])[A-Za-z][A-Za-z0-9_]*(?:[./+#:@|\-]+[A-Za-z0-9_]+)+/g,word=>{
+  if(word.length<3||word.length>128)return ' ';
+  if(/[0-9A-Z_]/.test(word)||/\.[a-z]{1,5}$/i.test(word)){keep(word);return ' '}
+  return word;
+ });
+ value=value.replace(/(?<![A-Za-z0-9_])[a-zA-Z]+(?:[ \t\u3000]+[a-zA-Z]+)+/g,(phrase,i,s)=>{
+  if(/[a-z0-9_]/i.test(s[i-1]||'')||/[a-z0-9_]/i.test(s[i+phrase.length]||''))return phrase;
+  const words=phrase.split(/\s+/);
+  if(words.length>6||words.every(w=>weakEnglish.has(w.toLowerCase()))||words.every(w=>/^[A-Z]+$/.test(w)&&domainNormalized.includes(w.toLowerCase())))return phrase;
+  if(words.some(w=>/^(?:is|are|shall|should|must|will|was|the|and|or|a|an|to|for|with|from|can|has)$/i.test(w)))return phrase;
+  if(words.some(w=>/[a-z][A-Z]/.test(w)))return phrase;
+  keep(phrase);return ' ';
+ });
+ for(const word of programmingNames(value))keep(word);
+ // Unlisted Japanese compounds in labels and noun positions. Do not add
+ // arbitrary prose or short standalone action words.
+ value=value.replace(/(?<![一-龯々ァ-ヺー])[一-龯々ァ-ヺー]{4,32}(?=を|が|は|に|の|[、。，\s]|$)/gu,word=>{
+  if(domainNormalized.includes(word)||!distinctiveLabel(word)||!/(?:制御|検出|監視|保護|遮断|補正|演算|識別子|識別番号|変換|通知|周期|閾値|信号|電圧|電流|温度|時間|速度|符号|状態|遷移|範囲|領域|回路|チャネル|バッファ|レジスタ|カウンタ|フレーム|パケット|タイマ|モード|エラー|コード|フラグ|テーブル|データ|ポート|キュー|センサ|ハンドラ|割込み|タイムアウト)$/.test(word))return word;
+  keep(word);return ' ';
+ });
+ let normalized=value.toLowerCase(),prior=null;
  for(let m of normalized.matchAll(domainPattern)){
   let start=m.index,end=start+m[0].length;
-  // Adjacent Japanese technical nouns form one compound; don't join English tokens.
-  if(prior&&prior.end===start&&/[一-龯ァ-ヺー]$/.test(prior.text)&&/^[一-龯ァ-ヺー]/.test(m[0])){prior={start:prior.start,end,text:value.slice(prior.start,end)}}
-  else {if(prior)found.set(norm(prior.text),prior.text);prior={start,end,text:value.slice(start,end)}}
+  if(prior&&prior.end===start&&/[一-龯ァ-ヺー]$/.test(prior.text)&&/^[一-龯ァ-ヺー]/.test(m[0]))prior={start:prior.start,end,text:value.slice(prior.start,end)};
+  else {if(prior)keep(prior.text);prior={start,end,text:value.slice(start,end)}}
  }
- if(prior)found.set(norm(prior.text),prior.text);
- return [...found.values()]
+ if(prior)keep(prior.text);
+ return [...found.values()];
+}
+function* vocabularyLines(block){
+ if(block.type!=='table'){
+  for(const line of String(block.bodyRaw??block.raw??block.text??'').split(/\r\n?|\n|\x0b/))if(line.trim())yield [line];
+  return;
+ }
+ let row,parts=[];
+ for(const cell of block.cells){
+  if(parts.length&&row!==cell.row){yield parts;parts=[]}
+  row=cell.row;
+  for(const text of cell.parts||[cell.text])if(text.trim())parts.push(text);
+ }
+ if(parts.length)yield parts;
 }
 function bodyLineLimit(value=5){let n=Number(value);return value===''||!Number.isFinite(n)?5:Math.max(0,Math.min(100,Math.trunc(n)))}
 
 async function collectSpecialistTerms(blob,file,ziplib,check=()=>{},bodyLines=5,onRecord=null){
  let {plan,headings,captionRows,id}=await scanDocumentPlan(blob,file,ziplib,'V',check,true),pending=new Map,ready=new Set,records=[],results=new Map,titles=0,next=0;
  // Retain only explicitly named terms until related captions are emitted.
- const declared=new Map;
+ const declared=new Map,tableTerms=new Map;
+ const tableCaptions=new Set(captionRows.filter(c=>c.kind==='table').map(c=>c.ordinal));
  function add(record,label){
   if(label)titles++;
   record.terms=specialistTerms(label||'').map(t=>t.term);
@@ -366,24 +405,37 @@ async function collectSpecialistTerms(blob,file,ziplib,check=()=>{},bodyLines=5,
  await flush();
  // Finalize a chapter when its body window is exhausted or the next heading
  // begins. Emit in original TOC order; only unresolved/out-of-order rows wait.
- if(limit&&byBody.size){let indices=[],used=0;
+ if(limit&&byBody.size){let indices=[],used=0,tableOrdinal=null,captionOrdinal=null;
   async function finish(){for(let i of indices)ready.add(i);indices=[];await flush()}
   for await(let b of taggedDocumentBlocks(blob,file,ziplib)){
    if(b.ordinal%512===0){await new Promise(r=>setTimeout(r,0));check()}if(b.toc||b.tocTitle)continue;
    if(headings.has(b.ordinal)){if(indices.length)await finish();indices=byBody.get(id(b))||[];used=0;continue}
    if(!indices.length||used>=limit)continue;
-   let lines=b.type==='table'?[b.cells.map(c=>c.text).join(' ')]:String(b.bodyRaw??b.raw??b.text??'').split(/\r\n?|\n|\x0b/);
-   for(let line of lines){if(!line.trim()||used>=limit)continue;used++;if(caption(line.trim()))continue;
-    const names=[];
-    const rest=line.replace(namedTechnical,(match,term)=>{
-     term=term.trim();
-     if(term.length<2||/^[=+@-]/.test(term))return match;
-     names.push(term);declared.set(csvNorm(term),term);return ' ';
-    });
-    const terms=[...names,...technicalNouns(rest)];
-    for(const i of indices){
-     const rec=init(i);
-     for(const term of terms)if(!rec.terms.includes(term))rec.terms.push(term);
+   if(b.type==='table'&&tableOrdinal!==b.tableOrdinal){
+    tableOrdinal=b.tableOrdinal;
+    captionOrdinal=tableCaptions.has(b.ordinal-1)?b.ordinal-1:null;
+   }
+   for(const parts of vocabularyLines(b)){
+    if(used>=limit)break;
+    used++;
+    for(const line of parts){
+     if(caption(line.trim()))continue;
+     const names=[];
+     const rest=line.replace(namedTechnical,(match,term)=>{
+      term=term.trim();
+      if(term.length<2||/^[=+@-]/.test(term))return match;
+      names.push(term);declared.set(csvNorm(term),term);return ' ';
+     });
+     const terms=[...names,...technicalNouns(rest)];
+     if(b.type==='table'&&captionOrdinal!=null&&terms.length){
+      let bag=tableTerms.get(captionOrdinal);
+      if(!bag)tableTerms.set(captionOrdinal,bag=new Set);
+      for(const term of terms)bag.add(term);
+     }
+     for(const i of indices){
+      const rec=init(i);
+      for(const term of terms)if(!rec.terms.includes(term))rec.terms.push(term);
+     }
     }
    }
    if(used>=limit)await finish();
@@ -399,6 +451,7 @@ async function collectSpecialistTerms(blob,file,ziplib,check=()=>{},bodyLines=5,
   for(const [key,term] of declared)if(contains(label,key))names.push(term);
   // A caption must contain the named term itself. Do not infer by proximity.
   if(names.length)rec.terms=names;
+  else if(c.kind==='table'&&tableTerms.has(c.ordinal))rec.terms.push(...tableTerms.get(c.ordinal));
   await emit(rec);
  }
  return {titles,terms:[...results.values()],records}

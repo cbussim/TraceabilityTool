@@ -32,7 +32,7 @@ const toc=(s,p)=>'<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr><w:r><w:t>'+s+'</w
 const p=(s)=>'<w:p><w:r><w:t>'+s+'</w:t></w:r></w:p>';
 const xml='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+toc('1 概要','12')+toc('2 仕様','27')+toc('3 確認','42')+heading('1 概要')+p('（１）電圧監視を行う')+p('（２）FIFOを使用する')+p('担当者と予定、会議')+p('セマフォを使用')+p('割込みハンドラを登録')+p('デッドロックの説明')+heading('2 仕様')+'<w:p><w:r><w:t>GPIO</w:t><w:br/><w:t>DMA</w:t><w:br/><w:t>ネットワーク</w:t></w:r></w:p>'+heading('3 確認')+p('クロック信号')+'</w:body></w:document>';
 const fixture=new File([Z.write({'word/document.xml':xml})],'scope.docx');
-const report={version:'0.4.16',environment:'Node.js '+process.version+'; production handlers in simulated DOM; native Chromium unavailable',nativeBrowser:false,windowsNativePicker:false,cases:[],corpora:[]};
+const report={version:'0.4.17',environment:'Node.js '+process.version+'; production handlers in simulated DOM; native Chromium unavailable',nativeBrowser:false,windowsNativePicker:false,cases:[],corpora:[]};
 const pass=(name)=>{report.cases.push({name,status:'PASS'});console.log('PASS',name)};
 const saved=async(a,id)=>{assert(!a.ids[id].disabled);await a.ids[id].onclick();return await a.downloads.at(-1).text()};
 const create=async(a)=>{let before=a.downloads.length;await a.ids.extractSpecialist.onclick();assert.equal(a.downloads.length,before+1,a.ids.specialistStatus.textContent);return a.downloads.at(-1).text()};
@@ -42,6 +42,24 @@ function selectTree(a,s,docs){a.ids.sourceCompatFolder.handlers.change({target:{
 function checkDisplay(csv){const rows=C.parseVocabularyCsv(csv);assert(csv.replace(/^\uFEFF/,'').startsWith('"設計書（表示用）","設計書",'));assert.equal(csv.replace(/^\uFEFF/,''),C.vocabularyCsv(rows).replace(/^\uFEFF/,''));return rows}
 async function runCsv(a,csv){await a.ids.csvInputFile.handlers.change({target:{files:[new File([csv],'SearchTerms.csv')],value:'x'}});assert(!a.ids.csvRun.disabled);await a.ids.csvRun.onclick();const html=await saved(a,'exportHTML');return JSON.parse(html.match(/<script type="application\/json" id="embedded">([^]*?)<\/script>/)[1])}
 (async()=>{
+ // Reopen exactly what the UI saved. No column edits, reference CSV or generated IDs.
+ {
+  const b=loadApp(template),u=b.ids;
+  const cell=text=>'<w:tc>'+p(text)+'</w:tc>';
+  const body=heading('1 条件')+p('配管圧力補正を行う。')+p('ＰＵＭＰ－Ｋ７ を参照する。')+
+   heading('2 設定')+p('Flow   Rate Limit を設定する。')+
+   heading('3 定義')+p('表 3-1 入力')+'<w:tbl><w:tr>'+cell('入力')+cell('Ｍ／Ｓ＋４')+'</w:tr><w:tr>'+cell('Heat')+cell('Loss')+'</w:tr></w:tbl>'+
+   heading('4 その他')+p('会議の予定を記す。');
+  const doc=relative(Z.write({'word/document.xml':'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'</w:body></w:document>'}),'design/spec.docx');
+  const files=[relative('// 配管圧力補正を行う','a.c'),relative('const char *code="PUMP-K7";','b.c'),relative('// flow rate limit','c.h'),relative('// M/S+4','d.cpp'),relative('// Heat Loss XPUMP-K7 PUMP-K71 M/S+40 rate limit','unrelated.c')];
+  selectTree(b,files,[doc]);await u.extractSpecialist.onclick();
+  const original=b.downloads.at(-1),rows=C.parseVocabularyCsv(await original.text());
+  assert.equal(rows.length,5);assert(rows[0].terms.includes('配管圧力補正'));assert(!rows.some(r=>r.terms.includes('Heat Loss')));
+  await u.useSavedCsv.onclick();await u.csvRun.onclick();assert.equal(u.stage.textContent,'完了');
+  const hits=C.parseCsv(await b.ctx.testFS.files.get('output/Matches.csv').text()).slice(1);
+  assert.deepEqual(hits.map(r=>[r[0],r[5]]).sort(),[['1','a.c'],['1','b.c'],['2','c.h'],['3','d.cpp'],['5','d.cpp']]);
+  pass('unedited CSV: Japanese compound, punctuation boundaries, English phrase, isolated table cells, no-hit control');
+ }
  let a=loadApp(template),i=a.ids;assert.equal(i.bodyLineCount.value,'5');i.docFiles.handlers.change({target:{files:[fixture],value:'x'}});
  const csv5=await create(a);let rows=checkDisplay(csv5),row=n=>rows.find(r=>r.number===String(n));assert.equal(rows.length,3);assert.deepEqual(rows.map(r=>r.page),['12','27','42']);
  for(const t of ['電圧監視','FIFO','セマフォ','割込みハンドラ'])assert(row(1).terms.includes(t),t);

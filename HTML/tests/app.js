@@ -405,7 +405,7 @@ async function runCsv(){
       const key=core.csvNorm(term);
       let hit=tested.get(key);
       if(hit===undefined){
-       hit=!!key&&(core.contains(text,key)||core.contains(fileText,key));
+       hit=!!key&&(core.contains(text,key,true)||core.contains(fileText,key,true));
        if(tested.size<4096&&key.length<=128)tested.set(key,hit);
       }
       if(hit)ids.push(k);

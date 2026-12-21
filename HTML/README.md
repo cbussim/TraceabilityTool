@@ -1,4 +1,10 @@
-# Traceability Tool HTML v0.4.16 (prototype)
+# Traceability Tool HTML v0.4.17 (prototype)
+
+## v0.4.17
+
+Regenerate the matching CSV from the original designs. Importing an old CSV does not apply the new extraction rules.
+
+Extract punctuation-bearing identifiers, short English phrases and additional Japanese compounds. Scan cells separately within the heading line limit. An immediately preceding table caption can use terms from in-scope cells. Matching is lexical. Check the evidence for ambiguous or missing links.
 
 ## v0.4.16
 
