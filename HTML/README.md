@@ -1,6 +1,8 @@
-## Batch CSV to XLSX conversion
-Extract the package and open CSVtoXLSX.html in Edge or Chrome on Windows. Drop the saved *_Traceability.csv files onto the page or use the file selection button. Leave UTF-8 selected for Traceability Tool files. Click the blue button to choose one output folder. Grant write access to that folder. The offline converter creates one workbook per selected CSV. Existing names receive numbered suffixes. Source CSVs are unchanged.
-All columns are stored as text, the first row is frozen and cells above 32,767 characters continue on additional rows. Input uses commas and UTF-8 or Shift_JIS. Completed files remain available on cancellation. Check the status list for errors and retry only affected files. The main application and its Excel command are unchanged.
+## Batch CSV to XLSX conversion (CSV to XLSX v1.1)
+Open CSVtoXLSX.html locally in Edge or Chrome on Windows. Select or drop saved *_Traceability.csv files and select the output directory once. No new match run is needed. Check the workbook count, failures, byte sizes and chapter ranges at the end.
+Each saved workbook is limited to 2,000,000 bytes. The converter plans chapter groups using approximately 2 MB of source CSV per part, then checks the actual compressed XLSX size. Each part repeats the header, uses a suffix such as _001.xlsx and preserves all columns as text. Existing files are kept and new names get a numeric suffix if needed.
+The Chapter no. column identifies top-level chapters. Sections and figures stay with their parent chapter. If a chapter recurs, intervening chapters stay together to preserve row order. A chapter or indivisible range that exceeds the limit is reported as unsaved with its size. Other chapters continue. Files without a chapter column split at record boundaries.
+Comma-delimited UTF-8 and Shift_JIS input is supported. Cells longer than 32,767 characters use continuation rows in the same workbook. Input files and completed workbooks remain intact. The main tool's Excel command is unchanged.
 
 # Traceability Tool HTML v0.4.19 · Direct document CSV output
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## CSV to XLSX v1.1 — 2026-12-22
+
+- Split large CSVs into separate workbooks at chapter boundaries. Check the final 2,000,000-byte limit before committing each workbook and report unsaved ranges. Traceability HTML remains v0.4.19.
+
 ## HTML v0.4.19 — 2026-12-22
 
 - Stream final per-design CSVs during matching. Keep the original resumable mode as an option.

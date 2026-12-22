@@ -15,7 +15,7 @@ An offline tool for finding candidate traceability links between C/C++/C# source
 
 [Download the complete public ZIP](https://github.com/cbussim/TraceabilityTool/archive/refs/heads/main.zip) and extract it locally. Open the HTML edition in Edge or Chrome.
 - Open [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html) to create and review a CSV. Load that CSV, select the source files and start matching. By default the tool writes final CSV files progressively, one per design, directly in the selected folder. To resume from saved HTML, disable progressive per-design output before starting the run to use the original mode.
-- Open [HTML/CSVtoXLSX.html](HTML/CSVtoXLSX.html) for batch conversion. Select existing `*_Traceability.csv` files and choose one destination folder. Each CSV becomes a separate Excel workbook with all columns stored as text. No repeat matching is required.
+- Open [HTML/CSVtoXLSX.html](HTML/CSVtoXLSX.html) for batch conversion. Select existing `*_Traceability.csv` files and choose one destination folder. Version 1.1 keeps chapters together and limits each workbook to 2 MB. All columns are text. Oversized chapters are marked as unsaved. No repeat matching is required.
 - VBScript: On Windows with Windows Script Host and desktop Word and Excel, run `VBS/RunTool.cmd`. Run `VBS/TestSample.cmd` for the bundled standard fixture, or `VBS/TestUnicode.cmd` for the Japanese-path sample. Word bookmark links target copies, not original documents.
 
 ## Documentation and examples
