@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CSV → Excel 分割変換 | Traceability Tool</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 "Yu Gothic UI",Meiryo,sans-serif;color:#173149;background:#f2f5f8}
+main,header div{width:min(940px,94%);margin:auto}header{background:#172f47;color:white;padding:18px 0}header div,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header div{justify-content:space-between}header small{color:#d1e7ef}b{font-size:17px}h1{font-size:26px;margin:25px 0 4px}p{margin:4px 0 14px}section{border:1px solid #d5dee6;background:white;border-radius:10px;padding:22px;margin:18px 0}
+#drop{text-align:center;border:2px dashed #97b7cd;border-radius:8px;padding:21px 8px;background:#f7fbff}#drop.over{border-color:#007c86;background:#e2f7f3}
+button,select{background:#fff;border:1px solid #9bb0bf;border-radius:6px;font:inherit;padding:8px 14px;color:#143a56;cursor:pointer}button{font-weight:600}button:hover{background:#e1eff9}button:disabled{opacity:.48;cursor:default}#go{background:#075f9b;color:white;border-color:#075f9b}#go:enabled:hover{background:#084a78}small,footer{color:#496579;font-size:13px}
+.row{margin-top:16px}#totals{margin-right:auto;font-weight:bold}#status{font-weight:bold;overflow-wrap:anywhere}progress{width:100%;height:14px;accent-color:#078277}h2{font-size:17px;margin:0 0 6px}.scroll{max-height:44vh;overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;table-layout:fixed}th{background:#eaf1f6;position:sticky;top:0}td,th{padding:9px;border-bottom:1px solid #e0e8ed;overflow-wrap:anywhere}th:last-child{width:24%}.good{color:#006456}.bad{color:#a2280f}footer{padding:0 0 28px}
+@media(max-width:580px){section{padding:12px}.row{gap:8px}td,th{padding:6px}#go{width:100%}}
+</style>
+</head>
+<body>
+<header><div><b>Traceability Tool　<small>CSV to XLSX v1.2</small></b><small>オフライン処理　｜　外部通信なし</small></div></header>
+<main>
+<h1>CSV → Excel 分割変換</h1>
+<p>大きなCSVは複数のExcelファイルに分け、各ファイルの先頭に見出しを付けます。全列を文字列として保存し、章番号の (1) や 1.10、先頭の 0 を保ちます。</p>
+<section>
+<div id="drop"><input hidden id="files" type="file" multiple accept=".csv,text/csv">
+<button id="choose">CSVを選択（複数可）</button>
+<div style="margin-top:8px">または、ここにCSVをまとめてドロップ</div>
+<small>設計書ごとの結果を変換する場合は、末尾が _Traceability.csv のファイルを選んでください。</small></div>
+<div class="row"><span id="totals">未選択</span><label>文字コード　<select id="encoding"><option value="utf-8">UTF-8（標準）</option><option value="shift_jis">Shift_JIS</option></select></label></div>
+<div style="background:#eef6fa;padding:10px 14px;margin-top:16px;border-radius:6px"><strong>1冊 2 MB 以内　｜　章 → 節 → 項 → 行 の順で分割</strong><br>
+<small>原則は章ごとにまとめ、1章で2,000,000バイトを超える場合だけ、節・項・行の順に分割します。<br>図表は章番号に従って振り分けます。章番号がすべて空欄でも、容量を超えた場合は行単位で分割します。</small></div>
+<div class="row"><button id="go" disabled>保存先を選んで分割変換</button><button id="stop" disabled>中止</button></div>
+<small>分割時は _001.xlsx、_002.xlsx … の順に保存します。元のCSVは変更しません。同名のExcelファイルがある場合は連番を付けます。</small>
+</section>
+<section aria-label="処理状況"><div id="status" role="status">CSVを選択してください。</div><progress value="0" max="1" id="meter"></progress>
+<div id="list" class="scroll" hidden><table><thead><tr><th>入力CSV</th><th>出力Excel</th><th>状態</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer>Windows版 Edge / Chrome 対応　・　先頭行は見出しとして固定します。長いセルは続きの行に分けます。<br>
+CSV to XLSX v1.2　·　© 2026 Traceability Tool contributors　·　Apache-2.0</footer>
+</main>
+<script>
+'use strict';
+/* Traceability Tool contributors, Apache-2.0. Standalone batch converter.
+   Adapted from Traceability Tool ZIP and XLSX writers, 2026-12-22. */
+const enc=new TextEncoder(),dec=new TextDecoder(),u8=x=>x instanceof Uint8Array?x:new Uint8Array(x),view=x=>new DataView(x.buffer,x.byteOffset,x.byteLength);
+let table=Uint32Array.from({length:256},(_,i)=>{let x=i;for(let j=0;j<8;j++)x=x&1?0xedb88320^(x>>>1):x>>>1;return x>>>0});
+async function streamZip(writer,entries,compress=false){
+ const directory=[];let offset=0;
+ async function write(a){if(offset+a.length>=0xffffffff)throw Error('ZIP32 size limit');await writer.write(a);offset+=a.length}
+ for await(const [path,chunks] of entries){
+  let n=enc.encode(path),start=offset,h=new Uint8Array(30+n.length),v=view(h);
+  if(n.length>65535||directory.length>=65534)throw Error('ZIP32 entry limit');
+  let codec;
+  if(compress&&typeof CompressionStream!=='undefined')try{codec=new CompressionStream('deflate-raw')}catch{}
+  const method=codec?8:0;v.setUint16(8,method,true);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x808,true);v.setUint16(26,n.length,true);h.set(n,30);await write(h);
+  let crc=0xffffffff,size=0;
+  async function* source(){
+   for await(let part of chunks){
+    const a=typeof part==='string'?enc.encode(part):u8(part);
+    for(const b of a)crc=table[(crc^b)&255]^(crc>>>8);
+    size+=a.length;if(size>=0xffffffff)throw Error('ZIP32 size limit');
+    yield a;
+   }
+  }
+  const dataStart=offset;
+  if(codec){
+   const it=source();
+   const input=new ReadableStream({
+    async pull(controller){const item=await it.next();if(item.done)controller.close();else controller.enqueue(item.value)},
+    async cancel(){await it.return()}
+   });
+   await input.pipeThrough(codec).pipeTo(new WritableStream({write}));
+  }else for await(const a of source())await write(a);
+  const packed=offset-dataStart;
+  crc=(crc^0xffffffff)>>>0;
+  const desc=new Uint8Array(16),d=view(desc);d.setUint32(0,0x08074b50,true);d.setUint32(4,crc,true);d.setUint32(8,packed,true);d.setUint32(12,size,true);await write(desc);
+  const c=new Uint8Array(46+n.length),q=view(c);
+  q.setUint32(0,0x02014b50,true);q.setUint16(4,20,true);q.setUint16(6,20,true);q.setUint16(8,0x808,true);
+  q.setUint16(10,method,true);q.setUint32(16,crc,true);q.setUint32(20,packed,true);q.setUint32(24,size,true);q.setUint16(28,n.length,true);q.setUint32(42,start,true);c.set(n,46);directory.push(c);
+ }
+ const start=offset;for(const part of directory)await write(part);
+ const end=new Uint8Array(22),d=view(end);d.setUint32(0,0x06054b50,true);d.setUint16(8,directory.length,true);d.setUint16(10,directory.length,true);d.setUint32(12,offset-start,true);d.setUint32(16,start,true);await write(end);
+}
+const esc=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').slice(0,32767).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function col(i){let s='';for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s}
+function* excelRows(row,sheet){
+ const limit=32767, values=row.map(x=>String(x??''));
+ if(values.every(x=>x.length<=limit)){yield row;return}
+ const groups=sheet.parallel||[],parts=new Map;
+ for(const group of groups){
+  if(group.some(j=>j>=values.length||parts.has(j)))continue;
+  if(!group.some(j=>values[j]?.length>limit))continue;
+  const cols=group.map(j=>values[j].split('\n'));
+  if(!cols.every(c=>c.length===cols[0].length))continue;
+  let lengths=group.map(()=>0),start=0;
+  group.forEach(j=>parts.set(j,[]));
+  function flush(end){
+   const pieces=cols.map(c=>splitCell(c.slice(start,end).join('\n')));
+   const size=Math.max(...pieces.map(a=>a.length));
+   group.forEach((j,k)=>{for(let i=0;i<size;i++)parts.get(j).push(pieces[k][i]||'')});
+   lengths.fill(0);start=end;
+  }
+  for(let i=0;i<cols[0].length;i++){
+   if(i>start&&(i-start>=253||cols.some((c,k)=>lengths[k]+1+c[i].length>limit)))flush(i);
+   cols.forEach((c,k)=>lengths[k]+=c[i].length+(i>start?1:0));
+  }
+  flush(cols[0].length);
+ }
+ function splitCell(s){
+  const chunks=[];let i=0;
+  while(s.length-i>limit){
+   let end=i+limit,nl=s.lastIndexOf('\n',end-1);
+   if(nl>i)end=nl+1;
+   else if(/[\uD800-\uDBFF]/.test(s[end-1]))end--;
+   chunks.push(s.slice(i,end));i=end;
+  }
+  chunks.push(s.slice(i));return chunks;
+ }
+ values.forEach((x,j)=>{if(!parts.has(j)&&x.length>limit)parts.set(j,splitCell(x))});
+ const n=Math.max(...Array.from(parts.values(),x=>x.length));
+ for(let i=0;i<n;i++)yield row.map((v,j)=>parts.has(j)?(parts.get(j)[i]??''):
+   (!i||sheet.repeat?.includes(j)?v:''));
+}
+async function* expanded(sheet){
+ let count=0;
+ for await(const row of sheet.rows){count++;yield* excelRows(row,sheet)}
+ if(count!==sheet.count)throw Error('Worksheet record count mismatch: '+sheet.name);
+}
+async function streamXlsx(writer,sheets,zip,check){
+ async function* entries(){
+  const filenames=[],rels=[],types=[];
+  for(const sheet of sheets){
+   const it=expanded(sheet);let next=await it.next(),part=0;
+   do{
+    const n=filenames.length+1,suffix=part?'_'+(part+1):'',name=sheet.name.slice(0,31-suffix.length)+suffix;
+    let emitted=0;
+    filenames.push('<sheet name="'+esc(name)+'" sheetId="'+n+'" r:id="rId'+n+'"/>');
+    rels.push('<Relationship Id="rId'+n+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+n+'.xml"/>');
+    types.push('<Override PartName="/xl/worksheets/sheet'+n+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
+    async function* xml(){
+     const cols=sheet.widths?'<cols>'+sheet.widths.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"'+(sheet.hiddenColumns?.includes(j+1)?' hidden="1"':'')+'/>').join('')+'</cols>':'';
+     yield '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+cols+'<sheetData>';
+     let buffer='';for(let i=0;i<=1048575&&(!i||!next.done);i++){
+      check();const row=i?next.value:sheet.header;
+      if(!row)throw Error('Missing worksheet row');
+      const depth=i&&sheet.depth?sheet.depth(row):0;
+      let s='<row r="'+(i+1)+'">';
+      for(let [j,v] of row.entries()){
+       if(v==null||v===''){s+='<c r="'+col(j)+(i+1)+'" s="'+(i?1:2)+'"/>';continue}
+       if(String(v??'').length>32767)throw Error('Excel cell limit: '+name+' '+col(j)+(i+1)+' (32767)');
+       const style=!i?2:depth===1&&(j===sheet.headingColumn||j===sheet.headingColumn-1)?3:
+        depth>1&&j===sheet.headingColumn?depth+2:1;
+       s+='<c r="'+col(j)+(i+1)+'" t="inlineStr"'+(sheet.widths?' s="'+style+'"':'')+'><is><t xml:space="preserve">'+esc(v).replace(/\r/g,'&#13;').replace(/_([xX][0-9a-fA-F]{4}_)/g,'_x005F_$1')+'</t></is></c>';
+      }
+      buffer+=s+'</row>';if(buffer.length>=65536){yield buffer;buffer=''}
+      if(i){emitted++;next=await it.next()}
+     }
+     if(buffer)yield buffer;yield '</sheetData><autoFilter ref="A1:'+col(sheet.header.length-1)+(emitted+1)+'"/></worksheet>';
+    }
+    yield ['xl/worksheets/sheet'+n+'.xml',xml()];
+    part++;
+   }while(!next.done);
+  }
+  const files={},extraSheets=sheets;
+  const sheetNames=filenames;
+  if(extraSheets.some(x=>Array.isArray(x.widths))){types.push('<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>');rels.push('<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>');files['xl/styles.xml']='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3EFF8"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" applyNumberFormat="1" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="49" applyNumberFormat="1" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="49" applyNumberFormat="1" fontId="1" fillId="2" borderId="0" xfId="0" applyFill="1" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="49" applyNumberFormat="1" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1" vertical="top" wrapText="1"/></xf><xf numFmtId="49" applyNumberFormat="1" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2" vertical="top" wrapText="1"/></xf><xf numFmtId="49" applyNumberFormat="1" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="3" vertical="top" wrapText="1"/></xf><xf numFmtId="49" applyNumberFormat="1" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="4" vertical="top" wrapText="1"/></xf><xf numFmtId="49" applyNumberFormat="1" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="5" vertical="top" wrapText="1"/></xf><xf numFmtId="49" applyNumberFormat="1" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="6" vertical="top" wrapText="1"/></xf><xf numFmtId="49" applyNumberFormat="1" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="7" vertical="top" wrapText="1"/></xf><xf numFmtId="49" applyNumberFormat="1" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="8" vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}
+files['[Content_Types].xml']='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+types.join('')+'</Types>';
+files['_rels/.rels']='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+files['xl/workbook.xml']='<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheetNames.join('')+'</sheets></workbook>';
+files['xl/_rels/workbook.xml.rels']='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels.join('')+'</Relationships>';
+  for(const [name,s] of Object.entries(files))yield [name,[s]];
+ }
+ await zip.streamZip(writer,entries());
+}
+const $=id=>document.getElementById(id);
+let batch=[],running=false,stop=false;
+function check(){if(stop)throw new DOMException('中止','AbortError')}
+function controls(){
+ for(const id of ['choose','files','encoding'])$(id).disabled=running;
+ $('go').disabled=running||!batch.length||!window.showDirectoryPicker;
+ $('stop').disabled=!running||stop;
+}
+function show(message){$('status').textContent=message}
+function select(files){
+ if(running)return;
+ const csv=Array.from(files).filter(f=>/\.csv$/i.test(f.name));
+ if(!csv.length){show('拡張子が .csv のファイルを選択してください。');return}
+ $('rows').replaceChildren();$('list').hidden=false;
+ batch=csv.map(file=>{
+  const tr=$('rows').insertRow();tr.insertCell().textContent=file.name;
+  const dest=tr.insertCell(),state=tr.insertCell();
+  dest.textContent=file.name.replace(/\.csv$/i,'.xlsx');state.textContent='待機中';
+  return {file,dest,state};
+ });
+ $('totals').textContent=csv.length+'本を選択　'+(csv.reduce((s,f)=>s+f.size,0)/1000000).toFixed(2)+' MB';
+ $('meter').max=csv.length;$('meter').value=0;
+ show(window.showDirectoryPicker?'保存先を選ぶと変換が始まります。':'Windows版 Edge または Chrome で開いてください。');controls();
+}
+$('choose').onclick=()=>$('files').click();
+$('files').onchange=e=>{select(e.target.files);e.target.value=''};
+for(const ev of ['dragover','drop'])window.addEventListener(ev,e=>e.preventDefault());
+$('drop').ondragover=e=>{if(!running)$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{$('drop').classList.remove('over');select(e.dataTransfer.files)};
+$('stop').onclick=()=>{stop=true;controls();show('中止処理中…')};
+// RFC 4180 quoting with bounded reads. The current record spans chunks if needed.
+async function* readCSV(file,encoding,progress,ignoreBOM=false){
+ const decoder=new TextDecoder(encoding,{fatal:true,ignoreBOM});
+ let row=[],field='',quoted=false,after=false,cr=false,number=1,lastEnd=0;
+ function endField(){
+  if(row.length>=16384)throw Error(number+'行目がExcelの列数上限を超えています');
+  row.push(field);field='';after=false;
+ }
+ function invalid(){throw Error(number+'レコード目の引用符を確認してください')}
+ for(let p=0;p<file.size;p+=131072){
+  check();
+  // Both supported encodings represent CR/LF as single bytes. Look one
+  // byte ahead to count CRLF once, even across an input block boundary.
+  const raw=new Uint8Array(await file.slice(p,p+131073).arrayBuffer());
+  const a=raw.subarray(0,131072);
+  let offset=0;
+  let s;
+  try{s=decoder.decode(a,{stream:p+a.byteLength<file.size})}
+  catch{throw Error('文字コードを確認してください（'+encoding+'）')}
+  for(let i=0;i<s.length;i++){
+   const c=s[i];
+   if(c==='\r'||c==='\n'){
+    while(offset<a.length&&a[offset]!==10&&a[offset]!==13)offset++;
+    if(a[offset]!==s.charCodeAt(i))throw Error('CSVの改行位置を確認できません');
+    offset++;
+   }
+   if(cr){cr=false;if(c==='\n')continue}
+   if(quoted){if(c==='"'){quoted=false;after=true}else field+=c;continue}
+   if(c==='"'){
+    if(after){field+='"';after=false}else if(field.length)invalid();
+    quoted=true;
+   }else if(c===',')endField();
+   else if(c==='\n'||c==='\r'){
+    endField();cr=c==='\r';
+    const end=p+offset+(cr&&raw[offset]===10?1:0);
+    yield {row,bytes:end-lastEnd};lastEnd=end;row=[];number++;
+   }else if(after)invalid();else field+=c;
+  }
+  progress((p+a.byteLength)/file.size);
+ }
+ if(quoted)invalid();
+ if(row.length||field.length||after){endField();yield {row,bytes:file.size-lastEnd}}
+}
+const MAX_BYTES=2000000;
+const norm=x=>String(x??'').normalize('NFKC').trim();
+function topChapter(value,previous){
+ const n=norm(value).replace(/[‐‑‒–—−]/g,'-');
+ if(!n||/^第.+[節項]$/.test(n)||/^[(][^)]+[)]/.test(n)&&previous)return previous;
+ const jp=n.match(/^第\s*([^章\s]+)\s*章/);
+ if(jp)return jp[1];
+ const latin=n.match(/^(?:Chapter\s+)?(\d+|[A-Za-z]+)(?=$|[.\s\-:、)])/i);
+ if(latin)return latin[1];
+ return n.split(/[.\-]/)[0]||previous;
+}
+// Record file offsets, never whole datasets. The design CSV puts the TOC
+// first and its illustrations later. Use each row's explicit chapter number.
+function appendSpan(group,start,end){
+ const prev=group.spans[group.spans.length-1];
+ if(prev&&prev.end===start)prev.end=end;
+ else group.spans.push({start,end});
+ group.bytes+=end-start;
+}
+function collectSpans(groups){
+ const ranges=groups.flatMap(g=>g.spans).sort((a,b)=>a.start-b.start);
+ const spans=[];
+ for(const {start,end} of ranges){
+  const prev=spans[spans.length-1];
+  if(prev&&prev.end===start)prev.end=end;
+  else spans.push({start,end});
+ }
+ return spans;
+}
+async function indexCSV(file,encoding,progress){
+ const input=readCSV(file,encoding,progress);
+ const first=(await input.next()).value;
+ if(!first)throw Error('空のCSVです');
+ const header=first.row;
+ if(header.some(x=>x.length>32767))throw Error('見出しが32,767文字を超えています');
+ const chapter=header.findIndex(v=>/^(?:章番号|章|chapter(?:\s*(?:no\.?|number|#))?)$/i.test(norm(v)));
+ const doc=header.findIndex(v=>/^(設計書|設計書名|design document|document)$/i.test(norm(v)));
+ const trace=header.length===13&&chapter===3;
+ const groups=[],index=new Map(),parents=new Map();
+ let pos=first.bytes,currentDoc='',count=0;
+ for await(const {row,bytes} of input){
+  check();count++;
+  let group;
+  if(chapter>=0){
+   currentDoc=norm(row[doc])||currentDoc;
+   const parent=topChapter(row[chapter],parents.get(currentDoc)||'');
+   parents.set(currentDoc,parent);
+   const label=parent||'番号なし',key=currentDoc+'\0'+label;
+   group=index.get(key);
+   if(!group){
+    group={label,spans:[],bytes:0};
+    index.set(key,group);groups.push(group);
+   }
+  }else{
+   group=groups[groups.length-1];
+   if(!group||group.bytes+bytes>64000){
+    group={label:'行'+count,spans:[],bytes:0};groups.push(group);
+   }
+  }
+  appendSpan(group,pos,pos+bytes);
+  pos+=bytes;
+ }
+ if(pos!==file.size)throw Error('CSVの読み取りサイズが一致しません');
+ if(!groups.length)groups.push({label:'',spans:[],bytes:0});
+ return {header,trace,groups,count,overhead:first.bytes,chapter};
+}
+async function* records(file,encoding,spans){
+ for(const {start,end} of spans){
+  let pos=start;
+  for await(const {row,bytes} of readCSV(file.slice(start,end),encoding,()=>{},true)){
+   check();yield {row,start:pos,end:pos+bytes};pos+=bytes;
+  }
+  if(pos!==end)throw Error('読み込んだ範囲が一致しません');
+ }
+}
+async function writeWorkbookRange(dir,nameBase,sheet){
+ let name,writer,committed=false;
+ for(let k=1;;k++){
+  check();name=nameBase+(k===1?'':' ('+k+')')+'.xlsx';
+  try{await dir.getFileHandle(name)}
+  catch(e){if(e.name==='NotFoundError')break;if(e.name!=='TypeMismatchError')throw e}
+ }
+ const handle=await dir.getFileHandle(name,{create:true});
+ if((await handle.getFile()).size)throw Error('同名ファイルが作成されました。再実行してください');
+ let size=0;
+ try{
+  writer=await handle.createWritable();
+  // Count the complete ZIP including workbook metadata and central directory.
+  // Measure to the end for diagnostics, but never commit an oversized workbook.
+  await streamXlsx({async write(chunk){
+   check();size+=chunk.byteLength;
+   if(size<=MAX_BYTES)await writer.write(chunk);
+  }},[sheet],{streamZip:(w,entries)=>streamZip(w,entries,true)},check);
+  check();
+  if(size<=MAX_BYTES){
+   await writer.close();committed=true;return {size,name};
+  }
+  return {size};
+ }finally{
+  if(!committed){
+   if(writer)try{await writer.abort()}catch{}
+   if(!(await handle.getFile()).size)await dir.removeEntry(name);
+  }
+ }
+}
+// A chapter is indivisible unless its measured XLSX size exceeds MAX_BYTES.
+// Never split quoted CSV records at embedded newlines.
+async function refine(file,encoding,spans,chapter,level,label){
+ const groups=[],lookup=new Map();
+ let section='',item='',i=0;
+ for await(const rec of records(file,encoding,spans)){
+  const raw=norm(rec.row[chapter]).replace(/[‐‑‒–—−]/g,'-');
+  const parts=raw.match(/^(?:chapter\s+)?(?:[a-z]+|\d+)(?:[.-]\d+)+/i)?.[0].split(/[.-]/);
+  if(parts){
+   section=parts.slice(0,2).join('.');
+   item=parts.length>=3?parts.slice(0,3).join('.'):'';
+  }else if(/^第.+節$/.test(raw)){section=raw;item=''}
+  else if(/^第.+項$/.test(raw)||/^\([^)]+\)/.test(raw)){item=section+' '+raw}
+  else if(raw){section='';item=''}
+  const key=level===1?section:level===2?item:String(++i);
+  let g=lookup.get(key);
+  if(!g){
+   g={label:level===3?label:(key||label),bytes:0,spans:[]};
+   lookup.set(key,g);groups.push(g);
+  }
+  appendSpan(g,rec.start,rec.end);
+ }
+ return groups;
+}
+function splitPoint(groups){
+ const target=groups.reduce((s,g)=>s+g.bytes,0)/2;
+ let bytes=0,at=1,best=Infinity;
+ for(let i=0;i<groups.length-1;i++){
+  bytes+=groups[i].bytes;
+  if(Math.abs(bytes-target)<best){best=Math.abs(bytes-target);at=i+1}
+ }
+ return at;
+}
+async function convert(file,dir,item,progress,saved){
+ const encoding=$('encoding').value;
+ item.state.textContent='章の位置を確認中';
+ const {header,groups,trace,overhead,count:expected,chapter}=await indexCSV(file,encoding,x=>progress(x*0.3));
+ let total=0,continuations=0,part=0,processed=overhead,maxLevel=0;
+ const levels=['章','節','項','行','長文の続き'];
+ const plans=[];
+ for(let i=0;i<groups.length;){
+  let j=i+1,bytes=groups[i].bytes+overhead;
+  while(j<groups.length&&bytes+groups[j].bytes<=MAX_BYTES){bytes+=groups[j].bytes;j++}
+  plans.push(groups.slice(i,j));i=j;
+ }
+ function note(msg,cls){
+  const line=document.createElement('div');
+  line.textContent=msg;line.className=cls;
+  item.dest.appendChild(line);
+ }
+ item.dest.replaceChildren();
+ const format={name:trace?'トレーサビリティ':'CSV',header,
+  widths:trace?[32,32,12,18,42,14,38,12,42,38,56,78,26]:header.map(v=>Math.max(20,Math.min(60,v.length*2+4))),
+  parallel:trace?[[9,10,11],[9,11]]:[],repeat:trace?[1,2,3,4,5,6,7,12]:[],
+  depth:trace?r=>/^\d+(?:[.．]\d+)*$/.test(r[3])?Math.min(9,r[3].split(/[.．]/).length):0:null,headingColumn:4};
+ async function emit(units,numbered,level,chapterLabel){
+  check();
+  const spans=collectSpans(units);
+  let count=0,long=0;
+  async function* rows(){
+   if(level===4){
+    for(const u of units){check();count++;yield u.piece}
+    return;
+   }
+   for await(const {row} of records(file,encoding,spans)){
+    count++;if(row.some(v=>v.length>32767))long++;
+    yield row;
+   }
+  }
+  const sheet={...format,rows:rows(),get count(){return count}};
+  const base=file.name.slice(0,-4)+(numbered?'_'+String(part+1).padStart(3,'0'):'');
+  item.state.textContent='変換中 '+(part+1)+'冊目';
+  const {size,name}=await writeWorkbookRange(dir,base,sheet);
+  const first=units[0].label,last=units[units.length-1].label;
+  const label=chapterLabel||first;
+  if(size>MAX_BYTES){
+   let next=units,depth=level;
+   while(next.length<2&&depth<3){
+    depth=chapter<0?3:depth+1;
+    next=await refine(file,encoding,spans,chapter,depth,label);
+   }
+   if(next.length===1&&depth===3){
+    depth=4;next=[];
+    for await(const {row} of records(file,encoding,spans)){
+     for(const piece of excelRows(row,format)){
+      next.push({label,bytes:piece.reduce((s,v)=>s+String(v??'').length,0),piece,spans:[]});
+     }
+    }
+    if(next.length<2)throw Error('1行のExcelデータが2MBを超えます。'+label);
+    continuations++;
+   }
+   if(next.length<2)throw Error('見出しまたは1行の容量を確認してください。'+label);
+   const k=splitPoint(next);
+   await emit(next.slice(0,k),true,depth,depth?label:'');
+   await emit(next.slice(k),true,depth,depth?label:'');
+   if(level<4&&depth===4){total++;processed+=spans.reduce((a,s)=>a+s.end-s.start,0)}
+   return;
+  }
+  part++;maxLevel=Math.max(maxLevel,level);
+  if(level!==4){
+   total+=count;continuations+=long;
+   processed+=spans.reduce((a,s)=>a+s.end-s.start,0);
+  }
+  const range=level?'章番号 '+label+'（'+levels[level]+'単位）':'章番号 '+first+(first!==last?' ～ '+last:'');
+  note(name+'　'+size.toLocaleString('ja-JP')+' B'+(chapter>=0&&first?'　'+range:''),'good');
+  item.books++;saved();
+  progress(.3+.7*processed/file.size);
+ }
+ for(const units of plans)await emit(units,plans.length>1,0,'');
+ if(total!==expected)throw Error('入力と出力の行数が一致しません');
+ return '保存済み '+part+'冊・'+total.toLocaleString('ja-JP')+'行'+(continuations?'（長文分割 '+continuations+'件）':'')+(maxLevel&&chapter>=0?'　容量超過分は'+levels[maxLevel]+'まで分割':'');
+}
+$('go').onclick=async()=>{
+ if(running)return;
+ stop=false;running=true;controls();let dir,ok=0,bad=0,books=0;
+ try{
+  dir=await window.showDirectoryPicker({mode:'readwrite',id:'csv-to-xlsx'});
+  const location='保存先「'+dir.name+'」直下';
+  $('meter').value=0;
+  for(const item of batch){const {state,dest}=item;item.books=0;state.className='';state.textContent='待機中';dest.textContent='—'}
+  for(const [i,item] of batch.entries()){
+   if(stop)break;
+   const {file,state}=item;
+   show(location+'　'+(i+1)+' / '+batch.length+' 本　'+file.name);
+   state.textContent='変換中';
+   try{
+    const result=await convert(file,dir,item,fraction=>{$('meter').value=i+fraction*0.98},()=>{books++});
+    state.textContent=result;state.className='good';ok++;
+   }catch(e){
+    const partial=item.books?'（'+item.books+'冊保存済み）':'';
+    if(stop){state.textContent='中止'+partial;break}
+    state.textContent='失敗'+partial+'　'+e.message;state.className='bad';bad++;
+   }
+   $('meter').value=i+1;
+  }
+  show((stop?'中止':bad?'処理終了':'変換完了')+'　Excel '+books+'冊保存　CSV完了 '+ok+'本 ／ 失敗 '+bad+'本 ／ 未完了 '+(batch.length-ok-bad)+'本　'+location);
+ }catch(e){show(e.name==='AbortError'?'保存先の選択を取り消しました。':'保存先を確認してください。'+e.message)}
+ finally{running=false;controls()}
+};
+if(!window.showDirectoryPicker)show('Windows版 Edge または Chrome で開いてください。');
+
+</script>
+</body></html>
