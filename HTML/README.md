@@ -1,4 +1,16 @@
-# Traceability Tool HTML v0.4.18 (prototype)
+## Batch CSV to XLSX conversion
+Extract the package and open CSVtoXLSX.html in Edge or Chrome on Windows. Drop the saved *_Traceability.csv files onto the page or use the file selection button. Leave UTF-8 selected for Traceability Tool files. Click the blue button to choose one output folder. Grant write access to that folder. The offline converter creates one workbook per selected CSV. Existing names receive numbered suffixes. Source CSVs are unchanged.
+All columns are stored as text, the first row is frozen and cells above 32,767 characters continue on additional rows. Input uses commas and UTF-8 or Shift_JIS. Completed files remain available on cancellation. Check the status list for errors and retry only affected files. The main application and its Excel command are unchanged.
+
+# Traceability Tool HTML v0.4.19 · Direct document CSV output
+
+Keep the direct output option checked. Select sources and load the matching CSV. Start matching and choose a new output folder. The final 13-column CSV files appear directly in that folder, one document at a time. Each record contains all matched sources.
+
+A file is committed after the first record, then at most every 25 records, after the next write when at least three seconds have passed, at some processing boundaries, and at document end. Open a copy to inspect results while work continues. Keep inputs and outputs unchanged through export. The saved count is cumulative. Only the final success message confirms completion. Interrupted runs can leave partial files with final names. Direct mode restarts from the beginning and numbers conflicting names. Uncheck the option before running for the older Matches.csv workflow with HTML resume after manual cancellation.
+
+---
+
+## Previous versions and legacy mode
 
 ## v0.4.18
 

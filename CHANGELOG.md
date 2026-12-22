@@ -1,5 +1,10 @@
 # Changelog
 
+## HTML v0.4.19 — 2026-12-22
+
+- Stream final per-design CSVs during matching. Keep the original resumable mode as an option.
+- Include standalone HTML/CSVtoXLSX.html to convert multiple CSVs to separate all-text Excel workbooks locally.
+
 ## HTML v0.4.18 — 2026-12-22
 
 - The workflow is unchanged. When a cell would exceed 32,767 characters, Excel export uses continuation rows. The reverse sheet repeats the source filename. CSV columns and records stay unchanged.

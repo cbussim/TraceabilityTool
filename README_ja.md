@@ -8,13 +8,14 @@ C/C++/C#ソースコードとWord基本設計書のトレーサビリティ候�
 
 | 版 | 入力 | 出力 |
 |---|---|---|
-| [HTML v0.4.18](HTML/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc/.docx | HTML・CSV・Excel |
+| [HTML v0.4.19](HTML/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc/.docx | HTML・CSV・Excel |
 | [VBScript v0.4](VBS/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc | Excel、ソースリンク、Wordコピー内ブックマークリンク |
 
 ## 操作
 
 [公開版一式をダウンロード（ZIP）](https://github.com/cbussim/TraceabilityTool/archive/refs/heads/main.zip)。展開後、HTML版は Edge または Chrome で開いてください。
-- HTML版：ブラウザーで [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html) を開き、照合用CSVを作成し、各行のキーワードを確認・編集します。確認済みCSVと全ソースを指定して「CSVでプログラム照合・結果を保存」を押すと、選んだフォルダー直下に明細と設計書別CSVを保存します。設計書は再解析せず、目次とその後ろの図表番号ごとに対応ファイル・コメント概要を表示。中断時はHTML保存し同じソース指定で再開可能。直接章対応／使用者指定語の詳細検索も利用可能です。
+- [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html) で照合用CSVを作成し、確認後に「作成したCSVを読み込む」を押します。ソースを選び「CSVでプログラム照合・結果を保存」を押すと、既定で設計書別の最終CSVを指定フォルダー直下に逐次出力します。中断した照合を保存したHTMLから再開する場合は、照合開始前に逐次出力のチェックを外して従来方式を選んでください。
+- [HTML/CSVtoXLSX.html](HTML/CSVtoXLSX.html) は一括変換専用です。保存済みの `*_Traceability.csv` をまとめて選び、保存先を一度指定します。CSVごとに同名のExcelブックを作成し、全列を文字列として保存します。再照合は不要です。
 - VBScript版：Windows Script Host、デスクトップ版Word・Excelが必要です。`VBS/RunTool.cmd` で起動します。標準試験は `VBS/TestSample.cmd`、日本語パス試験は `VBS/TestUnicode.cmd`。Word原本は変更せず、リンク用コピーを作成します。
 
 ## ドキュメント・生成例

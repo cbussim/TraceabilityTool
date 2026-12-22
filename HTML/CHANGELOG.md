@@ -1,5 +1,11 @@
 # Changelog
 
+## HTML v0.4.19 — 2026-12-22
+
+Traceability Tool HTML v0.4.19 · Direct document CSV output
+Keep the direct output option checked. Select sources and load the matching CSV. Start matching and choose a new output folder. The final 13-column CSV files appear directly in that folder, one document at a time. Each record contains all matched sources.
+A file is committed after the first record, then at most every 25 records, after the next write when at least three seconds have passed, at some processing boundaries, and at document end. Open a copy to inspect results while work continues. Keep inputs and outputs unchanged through export. The saved count is cumulative. Only the final success message confirms completion. Interrupted runs can leave partial files with final names. Direct mode restarts from the beginning and numbers conflicting names. Uncheck the option before running for the older Matches.csv workflow with HTML resume after manual cancellation.
+
 ## HTML v0.4.18 — 2026-12-22
 
 - The workflow is unchanged. When a cell would exceed 32,767 characters, Excel export uses continuation rows. The reverse sheet repeats the source filename. CSV columns and records stay unchanged.

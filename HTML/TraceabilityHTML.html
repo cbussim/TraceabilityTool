@@ -48,14 +48,14 @@ mark{color:inherit;background:linear-gradient(transparent 14%,#ffe454 14%,#ffe45
 .tablewrap tbody tr.current-trace td:first-child{box-shadow:inset 4px 0 #185f9a}
 </style></head>
 <body>
-<header><div><h1>Traceability Tool <small>HTML v0.4.18</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
+<header><div><h1>Traceability Tool <small>HTML v0.4.19</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
 <main>
 <section class="panel" id="inputPanel"><div class="head"><h2 data-t="input"></h2><span class="muted" data-t="offline"></span></div>
 <div class="inputs">
  <div class="inputbox"><h3 data-t="source"></h3><div class="input-actions"><button id="sourceFilesButton" type="button" data-t="selectFiles"></button><button id="sourceFolderButton" type="button" data-t="selectFolder"></button><button id="sourceCompatButton" type="button" data-t="selectCompatFolder"></button></div><input type="file" id="sourceFiles" multiple accept=".c,.h,.cpp,.hpp,.cs" hidden><input type="file" id="sourceCompatFolder" webkitdirectory multiple hidden><div id="sourceSelected" class="files"></div></div>
  <div class="inputbox"><h3 data-t="design"></h3><div class="input-actions"><button id="docFilesButton" type="button" data-t="selectFiles"></button><button id="docFolderButton" type="button" data-t="selectFolder"></button><button id="docCompatButton" type="button" data-t="selectCompatFolder"></button></div><input type="file" id="docFiles" multiple accept=".doc,.docx" hidden><input type="file" id="docCompatFolder" webkitdirectory multiple hidden><div id="docSelected" class="files"></div></div>
 </div>
-<div style="margin-top:12px"><div class="controls"><label for="bodyLineCount" data-t="bodyLineCount"></label><input id="bodyLineCount" type="number" min="0" max="100" step="1" value="5" style="width:5em"><button id="extractSpecialist" type="button" data-t="extractSpecialist" disabled></button><span id="specialistStatus" class="muted" aria-live="polite"></span></div><p class="muted" data-t="csvHelp"></p><div class="controls"><button id="useSavedCsv" type="button" data-t="useSavedCsv" hidden></button><button id="csvInputButton" data-t="csvInput"></button><input type="file" id="csvInputFile" accept=".csv,text/csv" hidden><span id="csvStatus" class="muted"></span><button id="csvRun" class="primary" data-t="csvRun" disabled></button></div><div id="resultSaveStatus" role="status" aria-live="polite"></div><p class="muted" data-t="csvResumeHelp"></p><details style="margin-top:8px"><summary data-t="specialistLabel"></summary><label for="specialistInput" data-t="specialistLabel"></label><textarea id="specialistInput" rows="4" spellcheck="false"></textarea><label><input type="checkbox" id="specialistApproved"> <span data-t="specialistApprove"></span></label><p class="muted" data-t="specialistHelp"></p></details></div><details style="margin-top:12px"><summary data-t="analysisSettings"></summary><div class="controls"><label><input type="checkbox" id="analysisFiles" checked> <span data-t="analysisFiles"></span></label><label><input type="checkbox" id="analysisIdentifiers" checked> <span data-t="analysisIdentifiers"></span></label><label><input type="checkbox" id="analysisComments" checked> <span data-t="analysisComments"></span></label><label><input type="checkbox" id="analysisCaptions" checked> <span data-t="analysisCaptions"></span></label><label><input type="checkbox" id="analysisLiterals" checked> <span data-t="analysisLiterals"></span></label></div><p class="muted" data-t="analysisHelp"></p></details><p id="folderNotice" class="muted" role="status" aria-live="polite" hidden></p><div class="controls"><button id="runBatch" data-t="runBatch" disabled></button><button id="cancel" data-t="cancel" disabled></button><button id="clear" data-t="clear"></button><span class="muted" data-t="inputHelp"></span></div>
+<div style="margin-top:12px"><div class="controls"><label for="bodyLineCount" data-t="bodyLineCount"></label><input id="bodyLineCount" type="number" min="0" max="100" step="1" value="5" style="width:5em"><button id="extractSpecialist" type="button" data-t="extractSpecialist" disabled></button><span id="specialistStatus" class="muted" aria-live="polite"></span></div><p class="muted" data-t="csvHelp"></p><div class="controls"><button id="useSavedCsv" type="button" data-t="useSavedCsv" hidden></button><button id="csvInputButton" data-t="csvInput"></button><input type="file" id="csvInputFile" accept=".csv,text/csv" hidden><span id="csvStatus" class="muted"></span><button id="csvRun" class="primary" data-t="csvRun" disabled></button></div><label style="display:block;margin:8px 0"><input type="checkbox" id="directCsv" checked> <span data-t="directCsv"></span></label><div id="resultSaveStatus" role="status" aria-live="polite"></div><p class="muted" data-t="csvResumeHelp"></p><details style="margin-top:8px"><summary data-t="specialistLabel"></summary><label for="specialistInput" data-t="specialistLabel"></label><textarea id="specialistInput" rows="4" spellcheck="false"></textarea><label><input type="checkbox" id="specialistApproved"> <span data-t="specialistApprove"></span></label><p class="muted" data-t="specialistHelp"></p></details></div><details style="margin-top:12px"><summary data-t="analysisSettings"></summary><div class="controls"><label><input type="checkbox" id="analysisFiles" checked> <span data-t="analysisFiles"></span></label><label><input type="checkbox" id="analysisIdentifiers" checked> <span data-t="analysisIdentifiers"></span></label><label><input type="checkbox" id="analysisComments" checked> <span data-t="analysisComments"></span></label><label><input type="checkbox" id="analysisCaptions" checked> <span data-t="analysisCaptions"></span></label><label><input type="checkbox" id="analysisLiterals" checked> <span data-t="analysisLiterals"></span></label></div><p class="muted" data-t="analysisHelp"></p></details><p id="folderNotice" class="muted" role="status" aria-live="polite" hidden></p><div class="controls"><button id="runBatch" data-t="runBatch" disabled></button><button id="cancel" data-t="cancel" disabled></button><button id="clear" data-t="clear"></button><span class="muted" data-t="inputHelp"></span></div>
 <details style="margin-top:12px"><summary data-t="manualMode"></summary><div id="keywordEditor"><label for="keywordInput" data-t="editKeywords"></label><p class="muted" data-t="editHelp"></p><textarea id="keywordInput" rows="5" spellcheck="false" aria-describedby="keywordStatus"></textarea><div class="controls"><button id="run" data-t="run" disabled></button><button id="searchKeywords" type="button" class="primary" data-t="reSearch" disabled></button><button id="discardKeywords" type="button" data-t="discardKeywords" disabled></button><button id="restoreKeywords" type="button" data-t="restoreKeywords" disabled></button></div><p id="keywordStatus" class="muted" aria-live="polite"></p><p class="muted" data-t="keywordReview"></p></div></details>
 <details style="margin-top:12px"><summary data-t="dictionary"></summary><textarea id="dict" spellcheck="false" aria-label="Dictionary TSV"></textarea></details>
 </section>
@@ -828,6 +828,8 @@ Object.assign(L.ja,{csvRun:'CSVでプログラム照合・結果を保存',csvWr
 Object.assign(L.en,{csvRun:'Match CSV and save results',csvWriting:'Writing',docOutputs:'Document CSVs',resultCount:'Input rows',matchedRows:'Matched rows',pairs:'Matches',csvResumeHelp:'Long cells are abbreviated on screen. Each match is written to Matches.csv, followed by one CSV per document directly in your selected folder. Duplicate names are numbered. Document CSVs show the design path once in column A and on every row in B. Save HTML to resume a stopped run.'});
 Object.assign(L.ja,{useSavedCsv:'作成したCSVを読み込む',csvLoaded:'読み込んだ照合用CSV',csvInput:'照合用CSVを指定',csvHelp:'① 照合用CSVを作成して保存 → ②「作成したCSVを読み込む」→ ③「CSVでプログラム照合・結果を保存」。必要に応じて②の前にI列を編集し、1セル内に1行1語で保存してください。別のCSVは「照合用CSVを指定」で選択できます。'});
 Object.assign(L.en,{useSavedCsv:'Load the CSV just saved',csvLoaded:'Loaded matching CSV',csvInput:'Select matching CSV',csvHelp:'1. Create and save a matching CSV. 2. Load the CSV just saved. 3. Match and save results. Optionally edit column I before loading, one term per line within the cell. Use Select matching CSV to choose another file.'});
+Object.assign(L.ja,{directCsv:'設計書別の最終CSVを照合中に逐次出力',csvResumeHelp:'選択したフォルダー直下に1行ずつ書き込み、各冊の先頭行、以降25行ごと、または3秒経過後の行と各冊の末尾で保存を確定します。途中で見るときはコピーを開いてください。チェックを外すと従来の Matches.csv 方式です。'});
+Object.assign(L.en,{directCsv:'Write final CSVs by document during matching',csvResumeHelp:'Each row goes to the selected folder. Changes are committed after the first row, then every 25 rows or after a row crosses 3 seconds, and at each document end. Open a copy while running. Uncheck to use the original Matches.csv workflow.'});
 let savedCsvHandle=null,loadedFromSaved=false;
 function invalidateSavedCSV(){
  savedCsvHandle=null;
@@ -896,7 +898,7 @@ function renderStats(){let a=[['files',state.sourceNames.length||sourceFiles.siz
  const out=diskResults.get(state),rows=state.chapterMap.chapters;
  a=[['files',state.sourceNames.length],['docs',state.docNames.length],['resultCount',rows.length],['matchedRows',out?.matched??rows.filter(c=>c.links.length).length],['pairs',out?.count??rows.reduce((n,c)=>n+c.links.length,0)]];
  }$('stats').replaceChildren(...a.map(([k,v])=>{let x=node('div',undefined,'stat');x.append(node('span',t(k),'muted'),node('div',fmt(v)));return x}))}
-function renderFiles(){$('useSavedCsv').hidden=!savedCsvHandle;$('useSavedCsv').disabled=busy||selecting||!savedCsvHandle;for(let [m,el] of [[sourceFiles,'sourceSelected'],[docFiles,'docSelected']]){$(el).replaceChildren(node('strong',m.size?t('selectedFiles')+': '+fmt(m.size):t('noneSelected')),...[...m.keys()].map(n=>node('div',n)))} $('run').disabled=busy||selecting||!sourceFiles.size||!docFiles.size;$('runBatch').disabled=$('run').disabled;$('csvRun').disabled=busy||selecting||!sourceFiles.size||!csvRecords.length;$('csvInputButton').disabled=busy||selecting;$('extractSpecialist').disabled=busy||selecting||!docFiles.size;$('bodyLineCount').disabled=busy||selecting;$('specialistInput').disabled=busy||selecting;$('specialistApproved').disabled=busy||selecting;$('cancel').disabled=!busy;$('clear').disabled=busy||selecting;for(let id of ['sourceFiles','docFiles','sourceFilesButton','sourceFolderButton','docFilesButton','docFolderButton','sourceCompatButton','docCompatButton','sourceCompatFolder','docCompatFolder','dict',...Object.values(analysisFields)])$(id).disabled=busy||selecting}
+function renderFiles(){$('directCsv').disabled=busy||selecting;$('useSavedCsv').hidden=!savedCsvHandle;$('useSavedCsv').disabled=busy||selecting||!savedCsvHandle;for(let [m,el] of [[sourceFiles,'sourceSelected'],[docFiles,'docSelected']]){$(el).replaceChildren(node('strong',m.size?t('selectedFiles')+': '+fmt(m.size):t('noneSelected')),...[...m.keys()].map(n=>node('div',n)))} $('run').disabled=busy||selecting||!sourceFiles.size||!docFiles.size;$('runBatch').disabled=$('run').disabled;$('csvRun').disabled=busy||selecting||!sourceFiles.size||!csvRecords.length;$('csvInputButton').disabled=busy||selecting;$('extractSpecialist').disabled=busy||selecting||!docFiles.size;$('bodyLineCount').disabled=busy||selecting;$('specialistInput').disabled=busy||selecting;$('specialistApproved').disabled=busy||selecting;$('cancel').disabled=!busy;$('clear').disabled=busy||selecting;for(let id of ['sourceFiles','docFiles','sourceFilesButton','sourceFolderButton','docFilesButton','docFolderButton','sourceCompatButton','docCompatButton','sourceCompatFolder','docCompatFolder','dict',...Object.values(analysisFields)])$(id).disabled=busy||selecting}
 const sourceExt=/\.(c|h|cpp|hpp|cs)$/i,docExt=/\.docx?$/i;
 function renderFolderNotice(){let el=$('folderNotice');el.hidden=!folderNoticeKey;el.textContent=folderNoticeKey?t(folderNoticeKey)+(folderNoticeDetail?' · '+folderNoticeDetail:''):''}
 function folderNotice(key,detail=''){folderNoticeKey=key;folderNoticeDetail=detail;renderFolderNotice()}
@@ -1081,6 +1083,7 @@ async function closeLog(out){
 // Each source occupies one sorted run in the journal. Only one cursor per
 // source, with a bounded byte buffer, is needed for the forward merge.
 async function* sourceHits(out,i){
+ if(out.direct){yield* out.direct.reverse(i);return}
  const segment=out.segments[i];if(!segment)return;
  let [pos,end]=segment,tail='',decoder=new TextDecoder(),last=-1;
  while(pos<end){
@@ -1110,6 +1113,7 @@ async function reverseRecord(out,i){
  return {...out.map.reverse[i],chapters};
 }
 async function* forwardRecords(out,stop=()=>{}){
+ if(out.direct){yield* out.direct.rows(0,out.rows.length,stop);return}
  const waiting=new Map();
  async function advance(cursor){
   const {value,done}=await cursor.iter.next();if(done)return;
@@ -1146,15 +1150,7 @@ async function saveDesignCSVs(out){
    const first=current?.doc!==c.file;
    if(first){
     await finish();check();
-    let parts=docExportPath(c.file),base=parts.pop(),prefix='';
-    for(let part of parts){
-     let k=1,s=part;while(used.has((prefix+s).toLowerCase()))s=part+'_'+(++k);
-     prefix+=s+'/';dirs.add(prefix.slice(0,-1).toLowerCase());
-    }
-    let name=base+'_Traceability.csv',k=1;
-    while(used.has((prefix+name).toLowerCase())||dirs.has((prefix+name).toLowerCase()))name=base+'_'+(++k)+'_Traceability.csv';
-    used.add((prefix+name).toLowerCase());
-    current={doc:c.file,path:prefix+name,...await allocateCsv(out,base,'_Traceability.csv')};
+    current=await newDesignFile(out,c.file,used,dirs);
     writer=await current.handle.createWritable();
     const header=utf8.encode(core.csvString([forwardHeader()]));
     await writer.write(header);offset=header.length;
@@ -1174,12 +1170,176 @@ async function storedValues(out,i,reverse){
  if(!values||values.length!==csvColumns.length+1)throw Error('CSV read failed');
  return values.slice(1);
 }
+async function newDesignFile(out,doc,used,dirs){
+    let parts=docExportPath(doc),base=parts.pop(),prefix='';
+    for(let part of parts){
+     let k=1,s=part;while(used.has((prefix+s).toLowerCase()))s=part+'_'+(++k);
+     prefix+=s+'/';dirs.add(prefix.slice(0,-1).toLowerCase());
+    }
+    let name=base+'_Traceability.csv',k=1;
+    while(used.has((prefix+name).toLowerCase())||dirs.has((prefix+name).toLowerCase()))name=base+'_'+(++k)+'_Traceability.csv';
+    used.add((prefix+name).toLowerCase());
+    return {doc:doc,path:prefix+name,...await allocateCsv(out,base,'_Traceability.csv')};
+}
+// Direct final CSV mode. One bit per source and normalized term, no link graph.
+// Keep both caches bounded. Results beyond the cache are recomputed on demand
+// from the original browser File snapshots, never from a different selection.
+function directIndex(out,names){
+ const files=names.map(n=>sourceFiles.get(n)),paths=names.map(core.csvNorm);
+ const masks=new Map(),texts=new Map(),stride=Math.ceil(names.length/8);
+ let left=16*1024*1024,textLeft=16*1024*1024,last=performance.now();
+ const fits=files.reduce((s,f)=>s+f.size*2,0)<=textLeft;
+ async function textAt(i){
+  if(texts.has(i))return texts.get(i);
+  try{
+   const raw=core.decodeSource(await files[i].arrayBuffer());
+   const rev=out.map.reverse[i];
+   if(!rev.readable){
+    const overview=core.sourceOverview(raw);
+    rev.overview=overview.text;rev.overviewLine=overview.line;rev.readable=true;
+   }
+   const v=core.csvNorm(raw),size=v.length*2+128;
+   if(size<=textLeft){texts.set(i,v);textLeft-=size}
+   return v;
+  }catch(e){throw Error(names[i]+' / '+e.message)}
+ }
+ const matched=(text,i,key)=>!!key&&(core.contains(text,key,true)||core.contains(paths[i],key,true));
+ const bit=(mask,i)=>mask[i>>3]&(1<<(i&7));
+ async function* rows(start,end,stop,show=null){
+  // For large trees, prefetch a limited number of term masks per source
+  // disk read. Never span a document boundary or postpone the first record.
+  for(let j=start;j<end;){
+   stop();
+   let next=j,block=new Map(),todo=new Map();
+   do{
+    for(const term of out.map.chapters[next].terms){
+     const key=core.csvNorm(term);
+     if(block.has(key))continue;
+     let m=masks.get(key);
+     if(!m){m=new Uint8Array(stride);todo.set(key,m)}
+     block.set(key,m);
+    }
+    next++;
+   }while(!fits&&j>0&&next<end&&next-j<256&&block.size*(stride+128)<1048576);
+   if(todo.size||!out.map.reverse[0].readable){
+    for(let i=0;i<files.length;i++){
+     stop();
+     if(performance.now()-last>80){if(show)show(i);await tick();stop();last=performance.now()}
+     const text=await textAt(i);
+     for(const [key,m] of todo)if(matched(text,i,key))m[i>>3]|=1<<(i&7);
+    }
+    for(const [key,m] of todo){
+     const size=key.length*2+stride+192;
+     if(size<=left){masks.set(key,m);left-=size}
+    }
+   }
+   for(;j<next;j++){
+    stop();
+    const c=out.map.chapters[j],vectors=c.terms.map(t=>block.get(core.csvNorm(t))),links=[];
+    for(let i=0;i<files.length;i++){
+     const ids=[];
+     for(let k=0;k<vectors.length;k++)if(bit(vectors[k],i))ids.push(k);
+     if(ids.length)links.push(recoveredLink(out,i,{j,ids},false));
+    }
+    yield {...c,links};
+   }
+  }
+ }
+ async function* reverse(i){
+  let raw;
+  for(let j=0;j<out.rows.length;j++){
+   const terms=out.map.chapters[j].terms,ids=[];
+   for(let k=0;k<terms.length;k++){
+    const key=core.csvNorm(terms[k]),v=masks.get(key);
+    if(!v&&raw===undefined)raw=await textAt(i);
+    if(v?bit(v,i):matched(raw,i,key))ids.push(k);
+   }
+   if(ids.length)yield {j,ids};
+  }
+ }
+ return {rows,reverse,release(){texts.clear();textLeft=0}};
+}
+async function directFinalCSVs(out,names,note){
+ const ja=lang==='ja',total=out.map.chapters.length;
+ const index=out.direct=directIndex(out,names);
+ const used=new Set(),dirs=new Set();
+ let first=0,committed=0,matched=0,pairs=0;
+ state.sourceNames=names.slice();
+ const desc=()=> (ja?'保存確定 ':'Saved ')+fmt(committed)+' / '+fmt(total)+(ja?' 行':' rows');
+ try{
+  while(first<total){
+   check();
+   const doc=out.map.chapters[first].file;
+   let end=first+1;
+   while(end<total&&out.map.chapters[end].file===doc)end++;
+   const entry=await newDesignFile(out,doc,used,dirs);
+   let writer=null,offset=0,lastCommit=performance.now(),stamp;
+   const progress=()=>{note.textContent=out.path+' / '+entry.name+' / '+desc();
+    updateStage('mappingStage',Math.floor(99*committed/total),entry.name+' / '+desc());renderStats()};
+   async function open(){
+    if(offset){
+     const live=await entry.handle.getFile();
+     if(live.size!==offset||live.lastModified!==stamp)throw Error(entry.name+(ja?' が外部で変更されました':' changed externally'));
+    }
+    writer=await entry.handle.createWritable({keepExistingData:offset>0});
+    if(offset)await writer.seek(offset);
+    else{
+     const header=utf8.encode(core.csvString([forwardHeader()]));
+     await writer.write(header);offset=header.length;
+    }
+   }
+   async function commit(){
+    await writer.close();writer=null;
+    const f=await entry.handle.getFile();
+    if(f.size!==offset)throw Error('CSV size mismatch: '+entry.name);
+    stamp=f.lastModified;entry.file=f;out.pendingCsv=null;
+    committed=out.rows.length;out.matched=matched;out.count=pairs;
+    lastCommit=performance.now();progress();
+   }
+   try{
+    progress();
+    const scanning=i=>updateStage('mappingStage',Math.floor(99*committed/total),
+     desc()+' / '+(ja?'照合中 ソース ':'Scanning source ')+(i+1)+' / '+names.length+' / '+entry.name);
+    for await(const row of index.rows(first,end,check,scanning)){
+     check();
+     if(!writer)await open();
+     const data=utf8.encode('\r\n'+core.csvString([forwardValues(row,out.rows.length===first)]).slice(1));
+     await writer.write(data);
+     out.rows.push({ref:entry,start:offset+2,end:offset+data.length});offset+=data.length;
+     pairs+=row.links.length;if(row.links.length)matched++;
+     if(out.rows.length===first+1||out.rows.length===end||out.rows.length-committed>=25||performance.now()-lastCommit>=3000||
+        (out.rows.length>first+1&&(out.rows.length-(first===0?1:first))%256===0)){
+      await commit();await tick();
+     }
+    }
+   }catch(e){
+    try{if(writer&&e.message==='__cancel__'&&out.rows.length>committed)await commit()}
+    finally{if(writer)try{await writer.abort()}catch{}}
+    throw Error(entry.name+' / '+e.message,{cause:e});
+   }
+   out.docs.set(doc,entry);log('CSV '+entry.name+' / '+(end-first)+' '+desc());first=end;
+  }
+  out.log=true; // Enables disk-based previews and exports. No Matches.csv is created.
+  state.processedSources=names.slice();state.csvMatched=matched;state.csvHitCount=pairs;
+  note.textContent=t('csvSaved')+' '+out.path+' / '+t('docOutputs')+' '+out.docs.size+' / '+desc();
+  updateStage('done',100,note.textContent);log(note.textContent);
+ }catch(e){
+  out.rows.length=committed;
+  const stopped=e.message==='__cancel__'||e.cause?.message==='__cancel__';
+  const cleanup=await cleanupPending(out);
+  note.textContent=(stopped?t('stopped'):t('failed')+' '+e.message)+' / '+out.path+' / '+desc()+
+   (ja?'（途中結果）':' (partial)')+cleanup;
+  updateStage(stopped?'stopped':'failed',Math.floor(99*committed/total),note.textContent);log(note.textContent);
+ }finally{index.release()}
+}
+
 async function runCsv(){
  if(busy||selecting||!sourceFiles.size||!csvRecords.length)return;
  const manifest=sourceManifest(),names=manifest.map(x=>x.file),groups=new Map;
  for(let r of csvRecords){if(!groups.has(r.file))groups.set(r.file,[]);groups.get(r.file).push(r)}
  const records=[...groups.values()].flat(),old=state,previous=diskResults.get(old);
- const resume=state.csvMode&&state.finalStage!=='done'&&sameCsvRecords(state.csvRecords,records)&&sameSourceManifest(state.sourceManifest,manifest)&&(!previous||previous.log);
+ const direct=$('directCsv').checked;
+ const resume=!direct&&state.csvMode&&state.finalStage!=='done'&&sameCsvRecords(state.csvRecords,records)&&sameSourceManifest(state.sourceManifest,manifest)&&(!previous||previous.log);
  if(state.csvMode&&state.finalStage!=='done'&&state.chapterMap?.chapters.length&&!resume&&!confirm(t('csvRestartConfirm')))return;
  const note=$('resultSaveStatus');let out;
  const folderAdvice=lang==='ja'?' 保存できない場合はデスクトップ内などに結果専用フォルダーを作り、そのフォルダーを選択してください。':' If access is denied, create and select a dedicated results subfolder.';
@@ -1197,6 +1357,7 @@ async function runCsv(){
  const timer=setInterval(()=>{elapsedMs=performance.now()-start;$('elapsed').textContent=t('elapsed')+' '+(elapsedMs/1000).toFixed(2)+' s'},100);
  const completed=new Set(resume?old.processedSources:[]);
  try{
+  if(direct){await directFinalCSVs(out,names,note);return}
   await startMatchLog(out);note.textContent+=' / '+out.logName;
   for(const [i,file] of names.entries()){
    check();updateStage('mappingStage',Math.floor(98*state.processedSources.length/names.length),file);await tick();check();
