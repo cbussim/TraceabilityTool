@@ -1,5 +1,11 @@
 # Changelog
 
+## CSVtoXLSX-Split.html v1.5 — 2026-12-22
+
+分割ツールは元のCSVの行順を維持します。離れた場所にある同じ番号の見出しをまとめず、図表も移動しません。既存の設計書別CSVをそのまま使えます。
+
+The splitter keeps the input CSV in row order, including repeated headings and figures or tables at the end. Existing per-document CSVs can be converted directly.
+
 ## HTML v0.4.21 — 2026-12-22
 
 行頭の「1）初期設定」「2) 受信」などは、D列に右括弧付きの番号、E列に見出しを出力します。手入力とDOCXの自動番号に対応し、全角・半角の表記を保ちます。既存のCSVで欠けた番号を反映するにはWordから照合用CSVを作り直してください。分割変換には CSVtoXLSX-Split.html v1.4 を使用してください。
