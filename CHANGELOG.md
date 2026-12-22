@@ -1,5 +1,11 @@
 # Changelog
 
+## HTML v0.4.20 — 2026-12-22
+
+第3階層の下にある「（1）初期設定」は第4階層として、D列に「（1）」、E列に「初期設定」を出力します。目次が第3階層まででも本文から補います。①、②、a.、b. などの箇条書きは本文として扱います。見出しスタイルのない段落は長さや文末から判定します。既存のCSVにない見出しを反映するには、設計書から照合用CSVを作り直してください。
+
+Below a level-three heading, （1）Setup produces （1） in column D and Setup in E, even when the table of contents ends at level three. Circled digits and lettered lists stay in the body. Unstyled paragraphs use length and sentence-ending heuristics. Regenerate the matching CSV from Word to include previously missing headings.
+
 ## CSV to XLSX v1.2 — 2026-12-22
 
 - Use each caption’s chapter number, group non-contiguous chapter records and split oversized chapters by section, subsection or row instead of skipping them. The workbook limit remains 2,000,000 bytes. Traceability HTML remains v0.4.19.

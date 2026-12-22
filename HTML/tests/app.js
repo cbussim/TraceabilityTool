@@ -717,6 +717,7 @@ async function renderDiskPage(out,gen){
  if(gen===pageGeneration)renderPage({visible,filtered:indexes.map(i=>rows[i])});
 }
 function headingDepth(number){
+ if(/^\([0-9]+\)$/.test(String(number||'').normalize('NFKC').trim()))return 4;
  const n=String(number||'').normalize('NFKC').trim().replace(/[.)]$/,'');
  if(/^第.+章$/.test(n))return 1;
  if(/^第.+節$/.test(n))return 2;

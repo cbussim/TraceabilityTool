@@ -5,7 +5,9 @@ The converter uses the explicit chapter number for figures and tables, including
 If a chapter alone exceeds 2,000,000 bytes, only that chapter is split at section boundaries, then subsection boundaries, then individual records and, for exceptionally long records, continuation rows. For a previous partial export, convert the affected source CSV into a fresh folder and keep old partial books separate.
 Comma-delimited UTF-8 and Shift_JIS input is supported. Cells longer than 32,767 characters use continuation rows in the same workbook. Input files and completed workbooks remain intact. The main tool's Excel command is unchanged.
 
-# Traceability Tool HTML v0.4.19 · Direct document CSV output
+# Traceability Tool HTML v0.4.20 · Direct document CSV output
+
+Below a level-three heading, （1）Setup produces （1） in column D and Setup in E, even when the table of contents ends at level three. Circled digits and lettered lists stay in the body. Unstyled paragraphs use length and sentence-ending heuristics. Regenerate the matching CSV from Word to include previously missing headings.
 
 Keep the direct output option checked. Select sources and load the matching CSV. Start matching and choose a new output folder. The final 13-column CSV files appear directly in that folder, one document at a time. Each record contains all matched sources.
 

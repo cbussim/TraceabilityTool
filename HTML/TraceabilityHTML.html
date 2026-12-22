@@ -48,7 +48,7 @@ mark{color:inherit;background:linear-gradient(transparent 14%,#ffe454 14%,#ffe45
 .tablewrap tbody tr.current-trace td:first-child{box-shadow:inset 4px 0 #185f9a}
 </style></head>
 <body>
-<header><div><h1>Traceability Tool <small>HTML v0.4.19</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
+<header><div><h1>Traceability Tool <small>HTML v0.4.20</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
 <main>
 <section class="panel" id="inputPanel"><div class="head"><h2 data-t="input"></h2><span class="muted" data-t="offline"></span></div>
 <div class="inputs">
@@ -165,7 +165,14 @@ function xml(s){ // small non-validating XML parser, ignores DTDs, preserves tex
 const kids=(n,k)=>n?.c.filter(x=>typeof x==='object'&&x.n===k)||[],child=(n,k)=>kids(n,k)[0],walk=(n,k)=>{let r=[];for(let c of n?.c||[])if(typeof c==='object'){if(c.n===k)r.push(c);r.push(...walk(c,k))}return r},txt=n=>n?.c.map(c=>typeof c==='string'?c:txt(c)).join('')||'';
 function ptextRaw(p,logicalLines=false){let r='';function f(n){if(n.n==='t')r+=txt(n);else if(n.n==='tab')r+='\t';else if(n.n==='br'||n.n==='cr')r+=logicalLines?'\n':' ';else if(n.n!=='drawing'&&n.n!=='pict'&&n.n!=='instrText')for(let c of n.c)if(typeof c==='object')f(c)}f(p);return r}
 function ptext(p){return clean(ptextRaw(p))}
-function heading(t,level=0){let m=t.match(/^([０-９0-9]+(?:[.．][０-９0-9]+)*[.)．]?)\s+(.+)$/);if(m&&(level||t.length<=100))return {level:level||norm(m[1]).replace(/[.)]$/,'').split('.').length,num:m[1],name:m[2]};m=t.match(/^(第[0-9０-９一二三四五六七八九十]+[章节節])\s*(.+)$/);if(m)return {level:level||1,num:m[1],name:m[2]};return level?{level,num:'',name:t}:null}
+// Keep the exact width of parentheses and digits in fourth-level labels.
+const fourthNumber=n=>/^(?:（[０-９0-9]+）|\([０-９0-9]+\))$/.test(n||'');
+function heading(t,level=0){
+ if(!level||level===4){
+  const p=t.match(/^(（[０-９0-9]+）|\([０-９0-9]+\))\s*(\S.*)$/);
+  if(p)return {level:4,num:p[1],name:p[2]};
+ }
+ let m=t.match(/^([０-９0-9]+(?:[.．][０-９0-9]+)*[.)．]?)\s+(.+)$/);if(m&&(level||t.length<=100))return {level:level||norm(m[1]).replace(/[.)]$/,'').split('.').length,num:m[1],name:m[2]};m=t.match(/^(第[0-9０-９一二三四五六七八九十]+[章节節])\s*(.+)$/);if(m)return {level:level||1,num:m[1],name:m[2]};return level?{level,num:'',name:t}:null}
 function caption(t){let m=norm(t).match(/^(表|図|table|figure|fig\.)\s*([0-9]+(?:[.\-－–―][0-9a-z]+)*[a-z]?)\s*[:：.．)）\-－]?\s*/);if(!m)return null;let name=t.slice(m[0].length).trim();if(/^(を|に|の|へ|は|が|参照)/.test(name))return null;let kind=/^(表|table)$/.test(m[1])?'table':'figure';return {kind,num:(kind==='table'?'表':'図')+m[2],name}}
 // Preserve visible TOC labels and page references separately from body headings.
 const tocTitle=t=>/^(?:目\s*次|table of contents|contents)$/i.test(clean(t));
@@ -184,8 +191,11 @@ function resolveHeadings(blocks,legacy=false){
  let toc=blocks.filter(b=>b.toc).map(b=>b.toc),actual=[],bodyStack=[],tocStack=[];
  const key=(stack,level,name)=>{stack.length=level;stack[level-1]=norm(name);return stack.filter(Boolean).join('\x1f')};
  const normNum=n=>norm(n||'').replace(/[.)]+$/,'');
- let names=new Map,legacyTitles=new Set(legacy?toc.map(t=>norm(t.name)):[]);
- for(let b of blocks){if(b.type==='table'||b.toc||b.tocTitle||caption(b.text)||b.listItem)continue;let h=heading(b.text,b.level||0);if(h&&h.level>=1&&h.level<=9){if(b.numLabel)h={...h,num:b.numLabel,name:b.text};b.h=h}
+ let underThird=false,names=new Map,legacyTitles=new Set(legacy?toc.map(t=>norm(t.name)):[]);
+ for(let b of blocks){if(b.type==='table'||b.toc||b.tocTitle||caption(b.text))continue;
+  const h=blockHeading(b,underThird);
+  if(h){b.h=h;if(h.level<=4)underThird=h.level===3||(underThird&&h.level===4&&fourthNumber(h.num))}
+  if(b.listItem)continue;
   if(legacyTitles.size){let n=norm(b.text);if(legacyTitles.has(n)){if(!names.has(n))names.set(n,[]);names.get(n).push(b)}}}
  // Binary DOC lacks the outline-style information in our text extractor.
  // Recover a heading only if its TOC title and exact body paragraph are both unique.
@@ -331,14 +341,24 @@ async function* taggedDocumentBlocks(blob,file,ziplib){
  }
  if(pending)yield pending
 }
-function blockHeading(b){if(b.type==='table'||b.toc||b.tocTitle||caption(b.text)||b.listItem)return null;let h=heading(b.text,b.level||0);if(!h||h.level<1||h.level>9)return null;return b.numLabel?{...h,num:b.numLabel,name:b.text}:h}
+function blockHeading(b,underThird=false){
+ if(b.type==='table'||b.toc||b.tocTitle||caption(b.text))return null;
+ // Unstyled numeric lists are eligible only below a third-level heading.
+ // Circled and lettered sub-lists remain body paragraphs.
+ const autoFourth=fourthNumber(b.numLabel);
+ if(b.listItem&&!(underThird&&autoFourth))return null;
+ let h=!b.level&&underThird&&autoFourth?{level:4,num:b.numLabel,name:b.text}:heading(b.text,b.level||0);
+ if(!h||h.level<1||h.level>9)return null;
+ if(!b.level&&fourthNumber(h.num)&&(!underThird||b.text.length>100||/[。！？]|(?:する|行う|した|します|である|です|される|となる|してください)(?:\s|$)/.test(h.name)))return null;
+ return b.numLabel?{...h,num:b.numLabel,name:b.text}:h
+}
 function documentRow(file,b,head,id,extra={}){let cap=caption(b.text||'');return {id,file,text:b.text||'',type:b.toc?'toc':b.tocTitle?'tocTitle':b.type==='cell'?'cell':cap?(cap.kind==='table'?'tableCaption':'figureCaption'):b.h?'heading':'body',loc:b.loc||('paragraph '+b.ordinal),headingNum:head?.num||'',headingName:head?.name||'',headingPath:[head?.num,head?.name].filter(Boolean).join(' '),tableNum:cap?.kind==='table'?cap.num:'',tableName:cap?.kind==='table'?cap.name:'',figureNum:cap?.kind==='figure'?cap.num:'',figureName:cap?.kind==='figure'?cap.name:'',...(b.h?{headingLevel:b.h.level}:{}),...extra}}
 // The first pass keeps only TOC entries and heading metadata. A second pass
 // yields each chapter in body order; the plan preserves the original TOC order.
 // Legacy TOC-only headings need a metadata-only exact-title pass first.
 async function scanDocumentPlan(blob,file,ziplib,prefix='D',check=()=>{},wantCaptions=false){
- let legacy=/\.doc$/i.test(file),meta=[],first=null,total=0,captionRows=[];
- for await(let b of taggedDocumentBlocks(blob,file,ziplib)){if(b.ordinal%512===0){await new Promise(r=>setTimeout(r,0));check()}total=Math.max(total,b.ordinal);if(!first&&!b.toc&&!b.tocTitle&&(b.text||b.cells?.[0]?.text))first={ordinal:b.ordinal,text:(b.text||b.cells[0].text).slice(0,800),loc:b.loc};if(b.toc||b.tocTitle||blockHeading(b))meta.push(b);if(wantCaptions&&!b.toc&&!b.tocTitle){for(let text of b.type==='table'?b.cells.map(c=>c.text):[b.text]){let cap=caption(text||'');if(cap)captionRows.push({ordinal:b.ordinal,...cap})}}}
+ let legacy=/\.doc$/i.test(file),meta=[],first=null,total=0,captionRows=[],underThird=false;
+ for await(let b of taggedDocumentBlocks(blob,file,ziplib)){if(b.ordinal%512===0){await new Promise(r=>setTimeout(r,0));check()}total=Math.max(total,b.ordinal);if(!first&&!b.toc&&!b.tocTitle&&(b.text||b.cells?.[0]?.text))first={ordinal:b.ordinal,text:(b.text||b.cells[0].text).slice(0,800),loc:b.loc};const h=blockHeading(b,underThird);if(h&&h.level<=4)underThird=h.level===3||(underThird&&h.level===4&&fourthNumber(h.num));if(b.toc||b.tocTitle||h)meta.push(b);if(wantCaptions&&!b.toc&&!b.tocTitle){for(let text of b.type==='table'?b.cells.map(c=>c.text):[b.text]){let cap=caption(text||'');if(cap)captionRows.push({ordinal:b.ordinal,...cap})}}}
  if(legacy&&meta.some(b=>b.toc)){let titles=new Set(meta.filter(b=>b.toc?.num).map(b=>norm(b.toc.name))),seen=new Set(meta.map(b=>b.ordinal)),counts=new Map;
   for await(let b of taggedDocumentBlocks(blob,file,ziplib)){if(b.ordinal%512===0){await new Promise(r=>setTimeout(r,0));check()}if(b.type!=='table'&&!b.toc&&!b.tocTitle&&titles.has(norm(b.text))){let key=norm(b.text),n=counts.get(key)||0;counts.set(key,n+1);if(n<2&&!seen.has(b.ordinal))meta.push(b)}}
   meta.sort((a,b)=>a.ordinal-b.ordinal)
@@ -627,8 +647,23 @@ function documentEntries(rows){
    // Match a TOC item to a unique body heading by exact normalized number/title,
    // or unique title when OOXML numbering exists only in the TOC.
    let tocStack=[];for(let d of toc){let num=headingNumber(d.tocNum),name=norm(d.tocName||d.text),path=headingPathKey(tocStack,d.tocLevel||1,name),byName=actual.filter(a=>norm(a.heading.headingName||a.heading.text)===name),compatible=byName.filter(a=>!num||!a.heading.headingNum||headingNumber(a.heading.headingNum)===num),exact=compatible.filter(a=>num&&headingNumber(a.heading.headingNum)===num),byPath=compatible.filter(a=>a.path===path),body=exact.length===1?exact[0]:byPath.length===1?byPath[0]:compatible.length===1?compatible[0]:null;
-    entries.push({num:d.tocNum||'',name:d.tocName||d.text,label:d.text,level:d.tocLevel||1,origin:'tocOrigin',tocPage:d.tocPage||'',headingDoc:d.id,bodyDoc:body?.heading.id||'',rows:body?.rows||[],reason:body?'':'unresolvedHeading'})
+    const bodyLabel=body?.heading.headingNum;
+    const keepFourth=body?.heading.headingLevel===4&&fourthNumber(bodyLabel);
+    entries.push({num:keepFourth?bodyLabel:d.tocNum||'',name:d.tocName||d.text,label:d.text,level:keepFourth?4:d.tocLevel||1,origin:'tocOrigin',tocPage:d.tocPage||'',headingDoc:d.id,bodyDoc:body?.heading.id||'',rows:body?.rows||[],reason:body?'':'unresolvedHeading'})
    }
+   // Word often shows only levels 1–3 in its TOC. Insert missing level 4
+   // after its preceding mapped heading. Repeated labels use distinct body IDs.
+   const mapped=new Map(entries.filter(e=>e.bodyDoc).map(e=>[e.bodyDoc,e]));
+   const after=new Map;let anchor=null;
+   for(const a of actual){
+    const d=a.heading;
+    if(mapped.has(d.id)){anchor=mapped.get(d.id);continue}
+    if(d.headingLevel!==4||!fourthNumber(d.headingNum))continue;
+    if(!after.has(anchor))after.set(anchor,[]);
+    after.get(anchor).push({num:d.headingNum,name:d.headingName,label:d.text,level:4,
+     origin:'bodyOrigin',tocPage:'',headingDoc:d.id,bodyDoc:d.id,rows:a.rows,reason:''});
+   }
+   if(after.size)entries=[...(after.get(null)||[]),...entries.flatMap(e=>[e,...(after.get(e)||[])])];
   }else if(actual.length)for(let a of actual){let d=a.heading;entries.push({num:d.headingNum||'',name:d.headingName||d.text,label:d.text,level:d.headingLevel||1,origin:'bodyOrigin',tocPage:'',headingDoc:d.id,bodyDoc:d.id,rows:a.rows,reason:''})}
   else entries.push({num:'',name:'',label:'',level:0,origin:rows.length?'wholeDocOrigin':'unreadableOrigin',tocPage:'',headingDoc:prefix[0]?.id||'',bodyDoc:prefix[0]?.id||'',rows:prefix,reason:rows.length?'noHeading':'unreadable'});
  return entries
@@ -1518,6 +1553,7 @@ async function renderDiskPage(out,gen){
  if(gen===pageGeneration)renderPage({visible,filtered:indexes.map(i=>rows[i])});
 }
 function headingDepth(number){
+ if(/^\([0-9]+\)$/.test(String(number||'').normalize('NFKC').trim()))return 4;
  const n=String(number||'').normalize('NFKC').trim().replace(/[.)]$/,'');
  if(/^第.+章$/.test(n))return 1;
  if(/^第.+節$/.test(n))return 2;

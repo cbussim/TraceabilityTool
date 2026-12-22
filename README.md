@@ -8,7 +8,7 @@ An offline tool for finding candidate traceability links between C/C++/C# source
 
 | Edition | Input | Output |
 |---|---|---|
-| [HTML v0.4.19](HTML/README.md) | C, C++, C#, .h, .hpp; DOC and DOCX | Interactive HTML, CSV, XLSX |
+| [HTML v0.4.20](HTML/README.md) | C, C++, C#, .h, .hpp; DOC and DOCX | Interactive HTML, CSV, XLSX |
 | [VBScript v0.4](VBS/README.md) | C, C++, C#, .h, .hpp; DOC | XLSX, source links, Word bookmark links in copies |
 
 ## Quick start
