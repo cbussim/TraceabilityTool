@@ -9,6 +9,7 @@ An offline tool for finding candidate traceability links between C/C++/C# source
 | Edition | Input | Output |
 |---|---|---|
 | [HTML v0.4.22](HTML/README.md) | C, C++, C#, .h, .hpp; DOC and DOCX | Interactive HTML, CSV, XLSX |
+| [XLSX Filter v1.0](HTML/XLSX-Filter.html) | Folder of .xlsx files | Filtered copies, column K only |
 | [VBScript v0.4](VBS/README.md) | C, C++, C#, .h, .hpp; DOC | XLSX, source links, Word bookmark links in copies |
 
 ## Quick start

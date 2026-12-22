@@ -1,3 +1,9 @@
+## Filter Excel candidates in column K only, v1.0
+
+Open [XLSX-Filter.html](XLSX-Filter.html) locally in desktop Edge or Chrome. Select a folder of .xlsx files, optionally including subfolders. Excel temporary files and previous filtered copies are skipped. The default removes .h and .H entries, retaining .hpp. Enter optional names or exact paths one per line. Select an output directory once to save changed workbooks with the suffix _除外後. Duplicate names receive a number.
+
+The filter recognizes the column K header “対応候補ファイル” or “Candidate source files”. The optional override processes column K from row 2 on all sheets. The filter retains Excel rows, other columns including J and L, formulas, and the original files.
+
 ## Batch CSV to XLSX conversion (CSV to XLSX v1.2)
 Open CSVtoXLSX.html locally in Edge or Chrome on Windows. Select or drop saved *_Traceability.csv files and select the output directory once. No new match run is needed. Check the workbook count, failures, byte sizes and chapter ranges at the end.
 Each saved workbook is limited to 2,000,000 bytes. The converter plans chapter groups using approximately 2 MB of source CSV per part, then checks the actual compressed XLSX size. Each part repeats the header, uses a suffix such as _001.xlsx and preserves all columns as text. Existing files are kept and new names get a numeric suffix if needed.

@@ -9,6 +9,7 @@ C/C++/C#ソースコードとWord基本設計書のトレーサビリティ候�
 | 版 | 入力 | 出力 |
 |---|---|---|
 | [HTML v0.4.22](HTML/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc/.docx | HTML・CSV・Excel |
+| [XLSX Filter v1.0](HTML/XLSX-Filter.html) | Excelフォルダー（.xlsx） | K列の対応候補だけを整理した別ファイル |
 | [VBScript v0.4](VBS/README_ja.md) | .c/.h/.cpp/.hpp/.cs、.doc | Excel、ソースリンク、Wordコピー内ブックマークリンク |
 
 ## 操作

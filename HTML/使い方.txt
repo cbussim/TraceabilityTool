@@ -1,3 +1,6 @@
+【ExcelのK列だけを整理】XLSX-Filter.html v1.0
+フォルダーを選択 → 必要に応じて除外するファイル名・パスを1行1件で追記 → 保存先を選んで一括処理。J・L列と元ファイルはそのままです。
+
 ﻿設計書別CSVをExcelに一括変換する方法（CSV to XLSX v1.2）
 1. ZIPを展開し、HTML版の CSVtoXLSX.html を Windows版 Edge または Chrome で開きます。単体でも使えます。
 2. 「CSVを選択（複数可）」で保存済みの *_Traceability.csv をまとめて選びます。ドラッグ＆ドロップもできます。再照合は不要です。
