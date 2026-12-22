@@ -48,7 +48,7 @@ mark{color:inherit;background:linear-gradient(transparent 14%,#ffe454 14%,#ffe45
 .tablewrap tbody tr.current-trace td:first-child{box-shadow:inset 4px 0 #185f9a}
 </style></head>
 <body>
-<header><div><h1>Traceability Tool <small>HTML v0.4.20</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
+<header><div><h1>Traceability Tool <small>HTML v0.4.21</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
 <main>
 <section class="panel" id="inputPanel"><div class="head"><h2 data-t="input"></h2><span class="muted" data-t="offline"></span></div>
 <div class="inputs">
@@ -166,8 +166,15 @@ const kids=(n,k)=>n?.c.filter(x=>typeof x==='object'&&x.n===k)||[],child=(n,k)=>
 function ptextRaw(p,logicalLines=false){let r='';function f(n){if(n.n==='t')r+=txt(n);else if(n.n==='tab')r+='\t';else if(n.n==='br'||n.n==='cr')r+=logicalLines?'\n':' ';else if(n.n!=='drawing'&&n.n!=='pict'&&n.n!=='instrText')for(let c of n.c)if(typeof c==='object')f(c)}f(p);return r}
 function ptext(p){return clean(ptextRaw(p))}
 // Keep the exact width of parentheses and digits in fourth-level labels.
-const fourthNumber=n=>/^(?:（[０-９0-9]+）|\([０-９0-9]+\))$/.test(n||'');
+// A closing parenthesis is part of the printed number, even without a space.
+const rightNumber=n=>/^[０-９0-9]+[）)]$/.test(n||'');
+function rightHeading(t){
+ const m=t.match(/^([０-９0-9]+[）)])\s*(.*)$/);
+ return m?{level:4,num:m[1],name:m[2]}:null;
+}
+const fourthNumber=n=>rightNumber(n)||/^(?:（[０-９0-9]+）|\([０-９0-9]+\))$/.test(n||'');
 function heading(t,level=0){
+ const right=rightHeading(t);if(right)return right;
  if(!level||level===4){
   const p=t.match(/^(（[０-９0-9]+）|\([０-９0-9]+\))\s*(\S.*)$/);
   if(p)return {level:4,num:p[1],name:p[2]};
@@ -180,7 +187,7 @@ function tocEntry(raw,level=0,explicit=false){
  let label=String(raw).trim(),page='',m=label.match(/(?:\t+|\.{2,}|…+|·{2,}|・{2,})\s*([0-9０-９]+|[ivxlcdm]+)\s*$/i);
  if(m){page=m[1];label=label.slice(0,m.index).trim()}else if(!explicit)return null;
  label=clean(label);if(!label||tocTitle(label))return null;
- let h=heading(label,level);return {label,num:h?.num||'',name:h?.name||label,level:h?.level||level||1,page};
+ let h=heading(label,level);return {label,num:h?.num||'',name:h?.name??label,level:h?.level||level||1,page};
 }
 function markToc(blocks){let scanning=false,title=null;for(let b of blocks){if(b.type==='table'){scanning=false;title=null;continue}if(tocTitle(b.text)){title=b;scanning=true;continue}
  let entry=tocEntry(b.raw??b.text,b.tocLevel||0,!!(b.tocLevel||b.tocField));if(entry&&(scanning||b.tocLevel||b.tocField)){if(title)title.tocTitle=true;b.toc=entry;continue}scanning=false;title=null}
@@ -208,7 +215,22 @@ function resolveHeadings(blocks,legacy=false){
   if(found&&!found.h.num){let ns=proposals.get(found)||new Set;ns.add(t.num);proposals.set(found,ns)}}
  for(let [a,ns] of proposals)if(ns.size===1)a.h.num=[...ns][0];
 }
-function paragraphsToIndex(blocks,file,legacy=false){markToc(blocks);resolveHeadings(blocks,legacy);let stack=[],idx=[],seq=0,tableNum=0;let head=()=>{let h=stack.filter(Boolean),a=h.at(-1)||{};return {headingNum:a.num||'',headingName:a.name||'',headingPath:h.map(x=>[x.num,x.name].filter(Boolean).join(' ')).join(' > ')}};
+// Keep explicit soft breaks between numbered items. Do not split arbitrary
+// wrapped paragraphs or convert table contents into outline headings.
+function numberedLines(b){
+ const raw=b.bodyRaw??b.raw;
+ if(b.type==='table'||b.tocLevel||b.tocField||!raw||!/[\n\v]/.test(raw))return [b];
+ const lines=raw.split(/[\n\v]/);
+ if(!lines.some(x=>rightHeading(clean(x)))&&!rightNumber(b.numLabel))return [b];
+ let first=true,result=[];
+ for(const line of lines){
+  const text=clean(line);if(!text)continue;
+  result.push({...b,raw:line,bodyRaw:line,text,...(first?{}:{level:0,listItem:false,numLabel:''})});
+  first=false
+ }
+ return result;
+}
+function paragraphsToIndex(blocks,file,legacy=false){blocks=blocks.flatMap(numberedLines);markToc(blocks);resolveHeadings(blocks,legacy);let stack=[],idx=[],seq=0,tableNum=0;let head=()=>{let h=stack.filter(Boolean),a=h.at(-1)||{};return {headingNum:a.num||'',headingName:a.name||'',headingPath:h.map(x=>[x.num,x.name].filter(Boolean).join(' ')).join(' > ')}};
  function add(text,type,loc,cap=null,extra={}){if(!text)return;idx.push({id:'D'+String(++seq).padStart(6,'0'),file,text,type,loc,...head(),tableNum:cap?.kind==='table'?cap.num:'',tableName:cap?.kind==='table'?cap.name:'',figureNum:cap?.kind==='figure'?cap.num:'',figureName:cap?.kind==='figure'?cap.name:'',...extra})}
  for(let i=0;i<blocks.length;i++){let b=blocks[i];if(b.type==='table'){tableNum++;let prev=caption(blocks[i-1]?.text||''),next=caption(blocks[i+1]?.text||''),inner=caption(b.cells[0]?.text||'');let candidates=[prev,next,inner].filter(c=>c?.kind==='table');let cap=candidates.length&&candidates.every(c=>c.num===candidates[0].num&&c.name===candidates[0].name)?candidates[0]:null;for(let c of b.cells)add(c.text,'cell','table#'+tableNum+' row='+c.row+' col='+c.col,cap,{page:b.page||'',positionStatus:cap?'caption candidate':'caption unavailable; heading retained'});continue}
  if(b.tocTitle){add(b.text,'tocTitle',b.loc||('paragraph '+(i+1)));continue}if(b.toc){add(b.toc.label,'toc',b.loc||('paragraph '+(i+1)),null,{tocNum:b.toc.num,tocName:b.toc.name,tocLevel:b.toc.level,tocPage:b.toc.page});continue}let cap=caption(b.text),h=b.h;if(h){stack.length=h.level;stack[h.level-1]=h}add(b.text,cap?(cap.kind==='table'?'tableCaption':'figureCaption'):h?'heading':'body',b.loc||('paragraph '+(i+1)),cap,{page:b.page||'',positionStatus:h&&!h.num?'heading number unavailable':'',...(h?{headingLevel:h.level}:{})})}
@@ -249,7 +271,7 @@ async function docxProperties(read){
 async function docxIndex(bytes,file,ziplib){
  let z=await ziplib.loadAsync(bytes),read=async n=>z.file(n)?xml(await z.file(n).async('string')):null,root=await read('word/document.xml');if(!root)throw Error('Missing document.xml');
  let {style,number}=await docxProperties(read),body=walk(root,'body')[0],blocks=[];
- function visit(b,withinToc=false){if(b.n==='p'){let raw=ptextRaw(b),text=clean(raw),st=style(b),numLabel=number(b,st);if(text)blocks.push({text,raw,level:st.level,tocLevel:st.toc,tocField:withinToc,numLabel,listItem:!st.level&&!!(child(child(b,'pPr'),'numPr')||st.numId)})}
+ function visit(b,withinToc=false){if(b.n==='p'){let raw=ptextRaw(b),text=clean(raw),st=style(b),numLabel=number(b,st);if(text)blocks.push({text,raw,bodyRaw:ptextRaw(b,true),level:st.level,tocLevel:st.toc,tocField:withinToc,numLabel,listItem:!st.level&&!!(child(child(b,'pPr'),'numPr')||st.numId)})}
  else if(b.n==='tbl'){let cells=[];kids(b,'tr').forEach((r,ri)=>kids(r,'tc').forEach((c,ci)=>{for(let p of walk(c,'p'))number(p,style(p));let t=kids(c,'p').map(ptext).filter(Boolean).join(' ');if(t)cells.push({text:t,row:ri+1,col:ci+1})}));blocks.push({type:'table',cells})}
  else if(b.n==='sdt'){let props=child(b,'sdtPr'),gallery=walk(props,'docPartGallery').map(x=>x.a.val||'').join(' '),content=child(b,'sdtContent');for(let c of content?.c||[])if(typeof c==='object')visit(c,withinToc||/table of contents|目次/i.test(gallery))}
  else if(b.n==='customXml')for(let c of b.c||[])if(typeof c==='object')visit(c,withinToc)}
@@ -332,7 +354,7 @@ function* legacyBlocks(bytes){
 }
 async function* taggedDocumentBlocks(blob,file,ziplib){
  let blocks=/\.docx$/i.test(file)?docxBlocks(blob,ziplib):legacyBlocks(new Uint8Array(await blob.arrayBuffer())),scanning=false,pending=null,ordinal=0;
- for await(let b of blocks){b.ordinal=++ordinal;
+ for await(const block of blocks)for(let b of numberedLines(block)){b.ordinal=++ordinal;
   if(b.type==='table'){if(pending){yield pending;pending=null}scanning=false;yield b;continue}
   if(tocTitle(b.text)){if(pending)yield pending;pending=b;scanning=true;continue}
   let entry=tocEntry(b.raw??b.text,b.tocLevel||0,!!(b.tocLevel||b.tocField));
@@ -345,6 +367,9 @@ function blockHeading(b,underThird=false){
  if(b.type==='table'||b.toc||b.tocTitle||caption(b.text))return null;
  // Unstyled numeric lists are eligible only below a third-level heading.
  // Circled and lettered sub-lists remain body paragraphs.
+ // Both ordinary Word numbering and manually typed labels are common.
+ if(rightNumber(b.numLabel))return {level:4,num:b.numLabel,name:b.text};
+ const right=rightHeading(b.text);if(right)return right;
  const autoFourth=fourthNumber(b.numLabel);
  if(b.listItem&&!(underThird&&autoFourth))return null;
  let h=!b.level&&underThird&&autoFourth?{level:4,num:b.numLabel,name:b.text}:heading(b.text,b.level||0);
@@ -649,7 +674,7 @@ function documentEntries(rows){
    let tocStack=[];for(let d of toc){let num=headingNumber(d.tocNum),name=norm(d.tocName||d.text),path=headingPathKey(tocStack,d.tocLevel||1,name),byName=actual.filter(a=>norm(a.heading.headingName||a.heading.text)===name),compatible=byName.filter(a=>!num||!a.heading.headingNum||headingNumber(a.heading.headingNum)===num),exact=compatible.filter(a=>num&&headingNumber(a.heading.headingNum)===num),byPath=compatible.filter(a=>a.path===path),body=exact.length===1?exact[0]:byPath.length===1?byPath[0]:compatible.length===1?compatible[0]:null;
     const bodyLabel=body?.heading.headingNum;
     const keepFourth=body?.heading.headingLevel===4&&fourthNumber(bodyLabel);
-    entries.push({num:keepFourth?bodyLabel:d.tocNum||'',name:d.tocName||d.text,label:d.text,level:keepFourth?4:d.tocLevel||1,origin:'tocOrigin',tocPage:d.tocPage||'',headingDoc:d.id,bodyDoc:body?.heading.id||'',rows:body?.rows||[],reason:body?'':'unresolvedHeading'})
+    entries.push({num:keepFourth?bodyLabel:d.tocNum||'',name:d.tocName??d.text,label:d.text,level:keepFourth?4:d.tocLevel||1,origin:'tocOrigin',tocPage:d.tocPage||'',headingDoc:d.id,bodyDoc:body?.heading.id||'',rows:body?.rows||[],reason:body?'':'unresolvedHeading'})
    }
    // Word often shows only levels 1–3 in its TOC. Insert missing level 4
    // after its preceding mapped heading. Repeated labels use distinct body IDs.
@@ -664,7 +689,7 @@ function documentEntries(rows){
      origin:'bodyOrigin',tocPage:'',headingDoc:d.id,bodyDoc:d.id,rows:a.rows,reason:''});
    }
    if(after.size)entries=[...(after.get(null)||[]),...entries.flatMap(e=>[e,...(after.get(e)||[])])];
-  }else if(actual.length)for(let a of actual){let d=a.heading;entries.push({num:d.headingNum||'',name:d.headingName||d.text,label:d.text,level:d.headingLevel||1,origin:'bodyOrigin',tocPage:'',headingDoc:d.id,bodyDoc:d.id,rows:a.rows,reason:''})}
+  }else if(actual.length)for(let a of actual){let d=a.heading;entries.push({num:d.headingNum||'',name:rightNumber(d.headingNum)?d.headingName:d.headingName||d.text,label:d.text,level:d.headingLevel||1,origin:'bodyOrigin',tocPage:'',headingDoc:d.id,bodyDoc:d.id,rows:a.rows,reason:''})}
   else entries.push({num:'',name:'',label:'',level:0,origin:rows.length?'wholeDocOrigin':'unreadableOrigin',tocPage:'',headingDoc:prefix[0]?.id||'',bodyDoc:prefix[0]?.id||'',rows:prefix,reason:rows.length?'noHeading':'unreadable'});
  return entries
 }
@@ -1553,7 +1578,7 @@ async function renderDiskPage(out,gen){
  if(gen===pageGeneration)renderPage({visible,filtered:indexes.map(i=>rows[i])});
 }
 function headingDepth(number){
- if(/^\([0-9]+\)$/.test(String(number||'').normalize('NFKC').trim()))return 4;
+ if(/^\(?[0-9]+\)$/.test(String(number||'').normalize('NFKC').trim()))return 4;
  const n=String(number||'').normalize('NFKC').trim().replace(/[.)]$/,'');
  if(/^第.+章$/.test(n))return 1;
  if(/^第.+節$/.test(n))return 2;

@@ -16,7 +16,7 @@ table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;table-l
 </style>
 </head>
 <body>
-<header><div><b>Traceability Tool　<small>CSV to XLSX v1.3</small></b><small>オフライン処理　｜　外部通信なし</small></div></header>
+<header><div><b>Traceability Tool　<small>CSV to XLSX v1.4</small></b><small>オフライン処理　｜　外部通信なし</small></div></header>
 <main>
 <h1>CSV → Excel 分割変換</h1>
 <p>第2階層の見出しごとにExcelファイルを作ります。全列を文字列で保存し、（1）や 1.10、先頭の 0 を保ちます。</p>
@@ -34,7 +34,7 @@ table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;table-l
 <section aria-label="処理状況"><div id="status" role="status">CSVを選択してください。</div><progress value="0" max="1" id="meter"></progress>
 <div id="list" class="scroll" hidden><table><thead><tr><th>入力CSV</th><th>出力Excel</th><th>状態</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <footer>Windows版 Edge / Chrome 対応　・　先頭行は見出しとして固定します。長いセルは続きの行に分けます。<br>
-CSV to XLSX v1.3　·　© 2026 Traceability Tool contributors　·　Apache-2.0</footer>
+CSV to XLSX v1.4　·　© 2026 Traceability Tool contributors　·　Apache-2.0</footer>
 </main>
 <script>
 'use strict';
@@ -249,12 +249,13 @@ const MAX_BYTES=2000000;
 const norm=x=>String(x??'').normalize('NFKC').trim();
 function levelParts(value){
  const n=norm(value).replace(/[‐‑‒–—−]/g,'-');
+ if(isSubNumber(n))return [];
  const m=n.match(/^(?:chapter\s+)?([a-z]+|\d+)((?:[.\-]\d+)*)(?=$|[.\s:、)])/i);
  if(m)return [m[1],...m[2].split(/[.\-]/).slice(1)];
  const jp=n.match(/^第\s*([^章\s]+)\s*章/);
  return jp?[jp[1]]:[];
 }
-function isSubNumber(n){return /^\([0-9]+\)$/.test(n)}
+function isSubNumber(n){return /^\(?[0-9]+\)$/.test(n)}
 function appendRange(g,range){appendSpan(g,range.start,range.end)}
 function groupFor(index,groups,key,label){
  let g=index.get(key);
