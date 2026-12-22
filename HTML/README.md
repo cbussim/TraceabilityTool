@@ -5,7 +5,9 @@ The converter uses the explicit chapter number for figures and tables, including
 If a chapter alone exceeds 2,000,000 bytes, only that chapter is split at section boundaries, then subsection boundaries, then individual records and, for exceptionally long records, continuation rows. For a previous partial export, convert the affected source CSV into a fresh folder and keep old partial books separate.
 Comma-delimited UTF-8 and Shift_JIS input is supported. Cells longer than 32,767 characters use continuation rows in the same workbook. Input files and completed workbooks remain intact. The main tool's Excel command is unchanged.
 
-# Traceability Tool HTML v0.4.21 · Direct document CSV output
+# Traceability Tool HTML v0.4.22 · Direct document CSV output
+
+Matching CSV extraction reads DOCX outline levels from numbering definitions. When Word headings are present, the body determines heading order and matched TOC entries supply page numbers. Ordinary paragraphs such as “3.2 受信仕様　参照” remain body text. Regenerate the matching CSV for affected documents.
 
 For labels such as 1）Setup or 2) Receive at the start of a line, column D retains the number and closing parenthesis and column E contains the title. This covers typed text and DOCX automatic numbering. Regenerate the input CSV from Word to recover missing entries. Use CSVtoXLSX-Split.html v1.6. Pack consecutive CSV records in input order up to 2,000,000 bytes per XLSX. Chapter and section numbers do not control file boundaries. The splitter keeps the input CSV in row order, including repeated headings and figures or tables at the end. Existing per-document CSVs can be converted directly.
 

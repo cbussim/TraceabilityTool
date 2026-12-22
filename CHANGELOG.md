@@ -1,5 +1,11 @@
 # Changelog
 
+## HTML v0.4.22 — 2026-12-22
+
+照合用CSVでは、DOCXの自動番号に指定された見出し階層も読み取ります。Wordの見出しがある場合は本文の順で出力し、対応する目次からページを補います。通常の段落にある「3.2 受信仕様　参照」などの参照文は見出しにしません。変更を反映するには、該当する設計書から照合用CSVを作り直してください。
+
+Matching CSV extraction reads DOCX outline levels from numbering definitions. When Word headings are present, the body determines heading order and matched TOC entries supply page numbers. Ordinary paragraphs such as “3.2 受信仕様　参照” remain body text. Regenerate the matching CSV for affected documents.
+
 ## CSVtoXLSX-Split.html v1.6 — 2026-12-22
 
 Excelファイルの実測サイズが2,000,000バイト以内に収まる範囲で元のCSVの行を順に出力します。章や節の切り替わりでは分割しません。
