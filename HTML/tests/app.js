@@ -174,22 +174,27 @@ $('specialistInput').oninput=()=>{$('specialistApproved').checked=false;$('speci
 async function extractSpecialist(){
  if(busy||selecting||!docFiles.size)return;
  if(typeof globalThis.showSaveFilePicker!=='function'){$('specialistStatus').textContent=t('csvSaveUnsupported');return}
- busy=true;cancelled=false;renderFiles();updateKeywordControls();let terms=new Map,titles=0,errors=0,count=0,previous=null,handle=null,writer=null,start=performance.now(),files=[...docFiles].sort(([a],[b])=>a.localeCompare(b));
+ busy=true;cancelled=false;renderFiles();updateKeywordControls();let terms=new Map,titles=0,errors=0,count=0,headings=0,emptyDocs=0,previous=null,handle=null,writer=null,start=performance.now(),files=[...docFiles].sort(([a],[b])=>a.localeCompare(b));
  $('specialistStatus').textContent='';$('specialistApproved').checked=false;
  async function write(data){try{await writer.write(data)}catch(e){throw Object.assign(new Error(e.message),{csvWriteFailure:true})}}
- async function emit(record){check();await write(core.vocabularyCsvRow(record,lang,previous));previous=record.file;count++;$('specialistStatus').textContent=t('csvSaving')+' '+fmt(count)}
+ async function emit(record){check();await write(core.vocabularyCsvRow(record,lang,previous));previous=record.file;count++;if(record.kind==='heading')headings++;$('specialistStatus').textContent=t('csvSaving')+' '+fmt(count)}
  try{
   // The picker must run directly within the button's user activation.
   handle=await globalThis.showSaveFilePicker({id:'trace-matching-csv',suggestedName:'TraceabilityInput.csv',types:[{description:'CSV',accept:{'text/csv':['.csv']}}]});
   if(cancelled)throw Error('__cancel__');invalidateSavedCSV();csvRecords=[];$('csvStatus').textContent='';writer=await handle.createWritable();await write(core.vocabularyCsvHeader(lang));start=performance.now();
   for(let [i,[name,file]] of files.entries()){
    check();updateStage('specialistStage',Math.floor(99*i/files.length),name);await tick();check();
-   try{let result=await core.collectSpecialistTerms(file,name,zip,check,core.bodyLineLimit($('bodyLineCount').value),emit);titles+=result.titles;for(let v of result.terms){let k=core.norm(v.term),old=terms.get(k);if(old){old.count+=v.count;old.rank=Math.min(old.rank,v.rank)}else terms.set(k,v)}}
+   try{let before=headings,result=await core.collectSpecialistTerms(file,name,zip,check,core.bodyLineLimit($('bodyLineCount').value),emit);titles+=result.titles;
+    if(/\.doc$/i.test(name)){
+     log((lang==='ja'?'見出し ':'Headings ')+(headings-before)+' / '+name);
+     if(headings===before)emptyDocs++
+    }
+    for(let v of result.terms){let k=core.norm(v.term),old=terms.get(k);if(old){old.count+=v.count;old.rank=Math.min(old.rank,v.rank)}else terms.set(k,v)}}
    catch(e){if(e.message==='__cancel__'||e.csvWriteFailure)throw e;errors++;await emit({file:name,kind:'document',number:'',name:'',refNumber:'',refName:'',page:'',terms:[]});log('ERROR TERM '+name+': '+e.message)}
   }
   check();await writer.close();writer=null;
   if(!errors&&count&&typeof handle.getFile==='function')savedCsvHandle=handle;
-  let list=[...terms.values()].sort((a,b)=>a.rank-b.rank||b.count-a.count||a.term.localeCompare(b.term));$('specialistInput').value=list.map(v=>v.term).join('\n');$('specialistApproved').checked=false;$('specialistStatus').textContent=t(errors?'incompleteCsv':'csvSaved')+' '+handle.name+' / '+t('vocabularyCount')+' '+fmt(count)+' / '+t('specialistCount')+' '+fmt(list.length)+' / '+t('specialistTitles')+' '+fmt(titles)+(errors?' / '+t('errors')+' '+fmt(errors):'');elapsedMs=performance.now()-start;updateStage(errors?'inputErrors':'specialistDone',errors?progressN:100,errors?t('errors')+' '+fmt(errors):'');log((errors?'CSV INCOMPLETE ':'CSV SAVED ')+handle.name+' / '+count+' rows / '+errors+' errors');
+  let list=[...terms.values()].sort((a,b)=>a.rank-b.rank||b.count-a.count||a.term.localeCompare(b.term));$('specialistInput').value=list.map(v=>v.term).join('\n');$('specialistApproved').checked=false;$('specialistStatus').textContent=t(errors?'incompleteCsv':'csvSaved')+' '+handle.name+' / '+t('vocabularyCount')+' '+fmt(count)+' / '+t('specialistCount')+' '+fmt(list.length)+' / '+t('specialistTitles')+' '+fmt(titles)+(lang==='ja'?' / 見出し ':' / Headings ')+fmt(headings)+(emptyDocs?(lang==='ja'?' / 見出し0件のDOC '+emptyDocs+'冊（実行ログ参照）':' / DOC files with no headings: '+emptyDocs+' (see log)'):'')+(errors?' / '+t('errors')+' '+fmt(errors):'');elapsedMs=performance.now()-start;updateStage(errors?'inputErrors':'specialistDone',errors?progressN:100,errors?t('errors')+' '+fmt(errors):'');log((errors?'CSV INCOMPLETE ':'CSV SAVED ')+handle.name+' / '+count+' rows / '+errors+' errors');
  }catch(e){
   if(e.name==='AbortError'&&!handle){$('specialistStatus').textContent=t('csvSaveCancelled')}
   else if(e.message==='__cancel__'&&writer){try{await writer.close();writer=null;$('specialistStatus').textContent=t('csvPartial')+' '+handle.name+' / '+fmt(count);updateStage('stopped',progressN);log('CSV PARTIAL '+count+' rows')}catch(err){$('specialistStatus').textContent=t('csvSaveFailed')+': '+err.message;updateStage('failed',progressN,err.message)}}

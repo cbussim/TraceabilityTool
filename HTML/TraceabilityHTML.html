@@ -48,7 +48,7 @@ mark{color:inherit;background:linear-gradient(transparent 14%,#ffe454 14%,#ffe45
 .tablewrap tbody tr.current-trace td:first-child{box-shadow:inset 4px 0 #185f9a}
 </style></head>
 <body>
-<header><div><h1>Traceability Tool <small>HTML v0.4.22</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
+<header><div><h1>Traceability Tool <small>HTML v0.4.23</small></h1><small data-t="subtitle"></small></div><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select></header>
 <main>
 <section class="panel" id="inputPanel"><div class="head"><h2 data-t="input"></h2><span class="muted" data-t="offline"></span></div>
 <div class="inputs">
@@ -145,13 +145,145 @@ function cfb(input){
  if(!root)throw Error('No CFB root');let ms=root.size?big(root.start).subarray(0,root.size):new Uint8Array(),mf=[],mfraw=u(64)?big(u(60)):new Uint8Array();let mv=D(mfraw);for(let i=0;i+4<=mfraw.length;i+=4)mf.push(mv.getUint32(i,true));
  return name=>{let r=entries[name];if(!r)throw Error('Missing '+name);if(!r.size)return new Uint8Array();return (r.size<u(56)?chain(r.start,i=>ms.subarray(i*mini,(i+1)*mini),mf,mf.length+1):big(r.start)).subarray(0,r.size)}
 }
-function* docTextChunks(bytes){
+// MS-DOC: only the paragraph mark determines the paragraph properties.
+// Map its logical position through the current CLX piece into the PAPX FKP.
+// Keep the lookup lazy so a large document does not need a paragraph map.
+function binaryParagraphs(w,tab,fib,clxBase,pieces,ccp){
+ const v=D(w),t=D(tab),u=p=>t.getUint16(p,true),d=p=>t.getUint32(p,true);
+ function pair(i){
+  const p=fib+i*8;if(i>=v.getUint16(fib-2,true)||p+8>w.length)return null;
+  const off=v.getUint32(p,true),len=v.getUint32(p+4,true);
+  return len&&off+len<=tab.length?[off,off+len]:null
+ }
+ const bte=pair(13);if(!bte)return null;
+ const [start,end]=bte,count=(end-start-4)/8;
+ if(!Number.isInteger(count)||count<1)return null;
+ // Decode only paragraph properties. Skip unrelated operands by their SPRA.
+ function properties(a,p,limit){
+  const val={},view=D(a);
+  while(p+2<=limit){
+   const op=view.getUint16(p,true);p+=2;
+   let n=[1,1,2,4,2,2,0,3][op>>>13];
+   if(!n){
+    if(p>=limit)break;
+    if(op===0xd608||op===0xd606){if(p+2>limit)break;n=1+view.getUint16(p,true)}
+    else n=1+a[p]
+   }
+   if(p+n>limit)break;
+   if(op===0x2640&&a[p]<=9)val.level=a[p]===9?0:a[p]+1;
+   if(op===0x260a&&a[p]<9)val.ilvl=a[p];
+   if(op===0x460b){let id=view.getUint16(p,true);val.numId=id===2047?'0':String(id>0xf801?0x10000-id:id)}
+   if(op===0x4600)val.style=view.getUint16(p,true);
+   p+=n
+  }
+  return val
+ }
+ const styles=[],cache=new Map;
+ function readStyles([a,z]){
+  if(a+6>z)return;
+  const total=u(a+2),base=u(a+4);if(base<10||u(a)<4)return;
+  let p=a+2+u(a);
+  for(let i=0;i<total&&p+2<=z;i++){
+   let len=u(p);p+=2;const q=p;p+=len;
+   if(p>z)break;if(len<base+2||(u(q+2)&15)!==1)continue;
+   const sti=u(q)&4095,st={parent:u(q+2)>>>4};
+   styles[i]=st;
+   if(sti>=1&&sti<=9)st.level=sti;
+   if(sti>=19&&sti<=27)st.tocLevel=sti-18;
+   const name=q+base,upx=name+4+2*u(name);
+   if(upx>p)continue;
+   const label=norm(dec(tab.subarray(name+2,upx-2),'utf-16le')).match(/^(heading|見出し|toc|目次)[ _-]*([1-9])$/);
+   if(label)st[/^(toc|目次)$/.test(label[1])?'tocLevel':'level']=+label[2];
+   if((u(q+4)&15)&&upx+2<=p&&u(upx)>=2&&upx+2+u(upx)<=p)
+    Object.assign(st,properties(tab,upx+4,upx+2+u(upx)))
+  }
+ }
+ if(pair(1))readStyles(pair(1));
+ function style(id){
+  if(cache.has(id))return cache.get(id);
+  const chain=[],seen=new Set;
+  for(let i=id;styles[i]&&!seen.has(i)&&chain.length<64;i=styles[i].parent){seen.add(i);chain.unshift(styles[i])}
+  const st=Object.assign({},...chain);cache.set(id,st);return st
+ }
+ // Convert binary list definitions to the same level model as DOCX.
+ function readLists([a,z],[b,y]){
+  if(a+2>z||b+4>y)return;
+  const n=u(a),m=d(b);let p=a+2+28*n,q=b+4+16*m;
+  if(!n||!m||p>z||q>y||n>0x7fe||m>0x7fe)return;
+  const node=(n,a={},c=[])=>({n,a,c}),val=(n,v)=>node(n,{val:String(v)}),nodes=[];
+  const formats={0:'decimal',1:'upperRoman',2:'lowerRoman',3:'upperLetter',4:'lowerLetter',14:'decimalFullWidth',22:'decimalZero',23:'bullet'};
+  function level(pos,limit,i,styleId){
+   if(pos+30>limit)return null;
+   const x=pos+28+tab[pos+25]+tab[pos+24];if(x+2>limit)return null;
+   const next=x+2+2*u(x);if(next>limit)return null;
+   const text=dec(tab.subarray(x+2,next),'utf-16le').replace(/[\x00-\x08]/g,k=>'%'+(k.charCodeAt(0)+1));
+   const c=[val('start',d(pos)),val('numFmt',formats[tab[pos+4]]||'none'),val('lvlText',text)];
+   if(styleId<4095)c.push(val('pStyle',styleId));
+   const props=properties(tab,pos+28,pos+28+tab[pos+25]);
+   if(props.level)c.push(node('pPr',{},[val('outlineLvl',props.level-1)]));
+   if(tab[pos+5]&4)c.push(node('isLgl'));
+   if(tab[pos+5]&8)c.push(val('lvlRestart',0));
+   return [node('lvl',{ilvl:String(i)},c),next]
+  }
+  for(let j=0;j<n;j++){
+   const f=a+2+j*28,levels=[];
+   for(let i=0;i<(tab[f+26]&1?1:9);i++){
+    let l=level(p,tab.length,i,u(f+8+2*i));if(!l)return;
+    levels.push(l[0]);p=l[1]
+   }
+   nodes.push(node('abstractNum',{abstractNumId:String(d(f))},levels))
+  }
+  for(let j=0;j<m;j++){
+   const f=b+4+j*16,c=[val('abstractNumId',d(f))];q+=4;
+   for(let k=0;k<tab[f+12];k++){
+    if(q+8>y)return;
+    const flags=tab[q+4],i=flags&15,ov=[];const value=d(q);q+=8;
+    if(flags&32){let l=level(q,y,i);if(!l)return;ov.push(l[0]);q=l[1];if(flags&16)ov.push(val('startOverride',l[0].c[0].a.val))}
+    else if(flags&16)ov.push(val('startOverride',value));
+    c.push(node('lvlOverride',{ilvl:String(i)},ov))
+   }
+   nodes.push(node('num',{numId:String(j+1)},c))
+  }
+  return wordNumbering(node('numbering',{},nodes),{})
+ }
+ let number;
+ function find(view,base,n,value){
+  let lo=0,hi=n;
+  if(value<view.getUint32(base,true)||value>=view.getUint32(base+4*n,true))return -1;
+  while(lo+1<hi){const mid=Math.floor((lo+hi)/2);if(view.getUint32(base+4*mid,true)<=value)lo=mid;else hi=mid}
+  return lo
+ }
+ return cp=>{
+  const i=find(t,clxBase,pieces,Math.min(cp,ccp-1));if(i<0)return;
+  const raw=d(clxBase+4*(pieces+1)+i*8+2),offset=raw&0x3fffffff,delta=Math.min(cp,ccp-1)-d(clxBase+4*i);
+  const fc=raw&0x40000000?offset/2+delta:offset+2*delta;
+  const page=find(t,start,count,fc);if(page<0)return;
+  const base=(d(start+4*(count+1+page))&0x3fffff)*512,n=w[base+511];
+  if(!n||n>29)return;
+  const run=find(v,base,n,fc);if(run<0)return;
+  let p=base+2*w[base+4*(n+1)+13*run];
+  if(p<base+4+17*n||p>=base+511)return;
+  const cb=w[p++],size=cb?2*cb-1:2*w[p++];
+  if(size<2||p+size>base+511)return;
+  const direct=properties(w,p+2,p+size),id=direct.style??v.getUint16(p,true);
+  const st={...style(id),...direct,ids:direct.ilvl===undefined?[String(id)]:[]};
+  let numLabel='';
+  if(st.numId&&st.numId!=='0'){
+   if(number===undefined)number=(pair(73)&&pair(74)&&readLists(pair(73),pair(74)))||null;
+   if(number)numLabel=number({c:[]},st)
+  }
+  if(!st.level&&!st.tocLevel&&!numLabel)return;
+  return {level:st.level||0,tocLevel:st.tocLevel||0,numLabel,listItem:!st.level&&!!numLabel}
+ }
+}
+function* docTextChunks(bytes,paragraphs){
  const get=cfb(bytes),w=get('WordDocument'),v=D(w),flags=v.getUint16(10,true);
  if(v.getUint16(0,true)!==0xa5ec||flags&0x0100||flags&0x8000)throw Error('Encrypted or unsupported DOC');
  const tab=get(flags&0x0200?'1Table':'0Table'),t=D(tab),csw=v.getUint16(32,true),lwpos=34+2*csw,cslw=v.getUint16(lwpos,true),lw=lwpos+2,ccp=v.getUint32(lw+12,true),fcpos=lw+4*cslw+2,clx=v.getUint32(fcpos+33*8,true),lcb=v.getUint32(fcpos+33*8+4,true);
  if(!lcb||clx+lcb>tab.length)throw Error('DOC piece table not found');let p=clx;
  while(p<clx+lcb&&tab[p]===1)p+=3+t.getUint16(p+1,true);
  if(tab[p]!==2)throw Error('DOC piece table invalid');let len=t.getUint32(p+1,true),n=(len-4)/12,b=p+5;if(!Number.isInteger(n)||n<1||b+len>tab.length)throw Error('DOC piece count invalid');
+ if(paragraphs)paragraphs.at=binaryParagraphs(w,tab,fcpos,b,n,ccp);
  for(let i=0;i<n;i++){let cp=t.getUint32(b+i*4,true),end=Math.min(ccp,t.getUint32(b+(i+1)*4,true));if(cp>=ccp)break;let cnt=end-cp,fc=t.getUint32(b+4*(n+1)+i*8+2,true),compressed=!!(fc&0x40000000);fc&=0x3fffffff;if(compressed)fc/=2;let endoff=fc+cnt*(compressed?1:2);if(endoff>w.length||cnt<0)throw Error('DOC piece range invalid');let decoder=new TextDecoder(compressed?'windows-1252':'utf-16le');for(let off=fc;off<endoff;off+=65536){let chunk=decoder.decode(w.subarray(off,Math.min(endoff,off+65536)),{stream:true});if(chunk)yield chunk}let rest=decoder.decode();if(rest)yield rest}
 }
 function docText(bytes){return [...docTextChunks(bytes)].join('')}
@@ -213,7 +345,7 @@ function resolveHeadings(blocks,legacy=false){
   if(h){b.h=h;if(h.level<=4)underThird=h.level===3||(underThird&&h.level===4&&fourthNumber(h.num))}
   if(b.listItem)continue;
   if(legacyTitles.size){let n=norm(b.text);if(legacyTitles.has(n)){if(!names.has(n))names.set(n,[]);names.get(n).push(b)}}}
- // Binary DOC lacks the outline-style information in our text extractor.
+ // Some binary DOC paragraphs have no usable paragraph properties.
  // Recover a heading only if its TOC title and exact body paragraph are both unique.
  if(legacy){let counts=new Map;for(let t of toc){let n=norm(t.name);counts.set(n,(counts.get(n)||0)+1)}
   for(let t of toc){let n=norm(t.name),bs=names.get(n)||[];if(t.num&&counts.get(n)===1&&bs.length===1&&!bs[0].h&&t.level>=1&&t.level<=9)bs[0].h={name:bs[0].text,num:t.num,level:t.level}}}
@@ -290,24 +422,7 @@ async function docxIndex(bytes,file,ziplib){
  for(let b of body?.c||[])if(typeof b==='object')visit(b);
  return paragraphsToIndex(blocks,file);
 }
-function docIndex(bytes,file){
- let raw=docText(bytes),blocks=[],cells=[],row=1,col=1,page=1,part='',table=false,fields=[],partToc=false,partStart=0;
- function flushTable(){if(cells.length)blocks.push({type:'table',cells,page:''});cells=[];row=1;col=1;table=false}
- function flushPart(i){let text=clean(part);if(text)blocks.push({text,raw:part,loc:'character '+partStart,page:'',tocField:partToc});part='';partToc=false;partStart=i+1}
- for(let i=0;i<raw.length;i++){let c=raw[i];
-  if(c==='\x13'){fields.push({code:'',result:false,toc:false});continue}
-  if(c==='\x14'&&fields.length){let f=fields.at(-1);f.toc=/^\s*TOC(?:\s|$)/i.test(f.code);f.result=true;continue}
-  if(c==='\x15'&&fields.length){fields.pop();continue}
-  if(fields.some(f=>!f.result)){fields.at(-1).code+=c;continue}
-  if(fields.some(f=>f.toc))partToc=true;
-  if(c==='\x07'){table=true;let t=clean(part);if(t){cells.push({text:t,row,col});col++}else if(col>1){row++;col=1}part='';partToc=false;partStart=i+1;continue}
-  if(c==='\r'){if(raw[i+1]==='\x07')continue;if(table)flushTable();flushPart(i);continue}
-  if(c==='\x0c'){if(table)flushTable();flushPart(i);page++;continue}
-  if(c==='\x13'||c==='\x14'||c==='\x15'||c==='\x01'||c==='\x08')continue;part+=c
- }
- if(table)flushTable();flushPart(raw.length);
- return paragraphsToIndex(blocks,file,true);
-}
+function docIndex(bytes,file){return paragraphsToIndex([...legacyBlocks(bytes)],file,true)}
 // Tokenize XML across decompression chunk boundaries, without constructing a
 // document-wide XML tree. Only one paragraph or table row is materialized.
 async function* xmlChunkTokens(chunks){
@@ -346,9 +461,10 @@ async function* docxBlocks(blob,ziplib){
 // Legacy DOC streams decoded text from piece-table chunks. The packed CFB
 // container and its binary streams still require one file's byte buffers.
 function* legacyBlocks(bytes){
+ const paragraphs={};
  let cells=[],row=1,col=1,part='',table=false,fields=[],partToc=false,partStart=0,pos=0,prevCR=false,tableOrdinal=0;
  function* flushTable(){if(cells.length)yield {type:'table',cells,tableOrdinal:++tableOrdinal,page:''};cells=[];row=1;col=1;table=false}
- function* flushPart(i){let text=clean(part);if(text)yield {text,raw:part,loc:'character '+partStart,page:'',tocField:partToc};part='';partToc=false;partStart=i+1}
+ function* flushPart(i){let text=clean(part);if(text)yield {text,raw:part,loc:'character '+partStart,page:'',tocField:partToc,...paragraphs.at?.(i)};part='';partToc=false;partStart=i+1}
  function* process(c,i){
   if(prevCR){prevCR=false;if(c!=='\x07'){if(table)yield* flushTable();yield* flushPart(i-1)}}
   if(c==='\x13'){fields.push({code:'',result:false,toc:false});return}
@@ -361,7 +477,7 @@ function* legacyBlocks(bytes){
   if(c==='\x0c'){if(table)yield* flushTable();yield* flushPart(i);return}
   if(!['\x13','\x14','\x15','\x01','\x08'].includes(c))part+=c
  }
- for(let chunk of docTextChunks(bytes))for(let i=0;i<chunk.length;i++)yield* process(chunk[i],pos++);
+ for(let chunk of docTextChunks(bytes,paragraphs))for(let i=0;i<chunk.length;i++)yield* process(chunk[i],pos++);
  if(prevCR){if(table)yield* flushTable();yield* flushPart(pos-1)}else{if(table)yield* flushTable();yield* flushPart(pos)}
 }
 async function* taggedDocumentBlocks(blob,file,ziplib){
@@ -416,7 +532,7 @@ async function scanDocumentPlan(blob,file,ziplib,prefix='D',check=()=>{},wantCap
  let plan=documentEntries(metaRows).map(({rows,...e})=>e);
  // In the matching CSV, use the document's outline in body order. A partial
  // or outdated table of contents must not hide explicit Word headings.
- if(wantCaptions&&!legacy&&meta.some(b=>b.toc)&&meta.some(b=>b.h&&b.level)){
+ if(wantCaptions&&meta.some(b=>b.toc)&&meta.some(b=>b.h&&b.level)){
   const pages=new Map(plan.filter(e=>e.bodyDoc&&e.tocPage).map(e=>[e.bodyDoc,e.tocPage]));
   plan=documentEntries(metaRows.filter(r=>r.type==='heading')).map(({rows,...e})=>({...e,tocPage:pages.get(e.bodyDoc)||''}));
  }
@@ -1063,22 +1179,27 @@ $('specialistInput').oninput=()=>{$('specialistApproved').checked=false;$('speci
 async function extractSpecialist(){
  if(busy||selecting||!docFiles.size)return;
  if(typeof globalThis.showSaveFilePicker!=='function'){$('specialistStatus').textContent=t('csvSaveUnsupported');return}
- busy=true;cancelled=false;renderFiles();updateKeywordControls();let terms=new Map,titles=0,errors=0,count=0,previous=null,handle=null,writer=null,start=performance.now(),files=[...docFiles].sort(([a],[b])=>a.localeCompare(b));
+ busy=true;cancelled=false;renderFiles();updateKeywordControls();let terms=new Map,titles=0,errors=0,count=0,headings=0,emptyDocs=0,previous=null,handle=null,writer=null,start=performance.now(),files=[...docFiles].sort(([a],[b])=>a.localeCompare(b));
  $('specialistStatus').textContent='';$('specialistApproved').checked=false;
  async function write(data){try{await writer.write(data)}catch(e){throw Object.assign(new Error(e.message),{csvWriteFailure:true})}}
- async function emit(record){check();await write(core.vocabularyCsvRow(record,lang,previous));previous=record.file;count++;$('specialistStatus').textContent=t('csvSaving')+' '+fmt(count)}
+ async function emit(record){check();await write(core.vocabularyCsvRow(record,lang,previous));previous=record.file;count++;if(record.kind==='heading')headings++;$('specialistStatus').textContent=t('csvSaving')+' '+fmt(count)}
  try{
   // The picker must run directly within the button's user activation.
   handle=await globalThis.showSaveFilePicker({id:'trace-matching-csv',suggestedName:'TraceabilityInput.csv',types:[{description:'CSV',accept:{'text/csv':['.csv']}}]});
   if(cancelled)throw Error('__cancel__');invalidateSavedCSV();csvRecords=[];$('csvStatus').textContent='';writer=await handle.createWritable();await write(core.vocabularyCsvHeader(lang));start=performance.now();
   for(let [i,[name,file]] of files.entries()){
    check();updateStage('specialistStage',Math.floor(99*i/files.length),name);await tick();check();
-   try{let result=await core.collectSpecialistTerms(file,name,zip,check,core.bodyLineLimit($('bodyLineCount').value),emit);titles+=result.titles;for(let v of result.terms){let k=core.norm(v.term),old=terms.get(k);if(old){old.count+=v.count;old.rank=Math.min(old.rank,v.rank)}else terms.set(k,v)}}
+   try{let before=headings,result=await core.collectSpecialistTerms(file,name,zip,check,core.bodyLineLimit($('bodyLineCount').value),emit);titles+=result.titles;
+    if(/\.doc$/i.test(name)){
+     log((lang==='ja'?'見出し ':'Headings ')+(headings-before)+' / '+name);
+     if(headings===before)emptyDocs++
+    }
+    for(let v of result.terms){let k=core.norm(v.term),old=terms.get(k);if(old){old.count+=v.count;old.rank=Math.min(old.rank,v.rank)}else terms.set(k,v)}}
    catch(e){if(e.message==='__cancel__'||e.csvWriteFailure)throw e;errors++;await emit({file:name,kind:'document',number:'',name:'',refNumber:'',refName:'',page:'',terms:[]});log('ERROR TERM '+name+': '+e.message)}
   }
   check();await writer.close();writer=null;
   if(!errors&&count&&typeof handle.getFile==='function')savedCsvHandle=handle;
-  let list=[...terms.values()].sort((a,b)=>a.rank-b.rank||b.count-a.count||a.term.localeCompare(b.term));$('specialistInput').value=list.map(v=>v.term).join('\n');$('specialistApproved').checked=false;$('specialistStatus').textContent=t(errors?'incompleteCsv':'csvSaved')+' '+handle.name+' / '+t('vocabularyCount')+' '+fmt(count)+' / '+t('specialistCount')+' '+fmt(list.length)+' / '+t('specialistTitles')+' '+fmt(titles)+(errors?' / '+t('errors')+' '+fmt(errors):'');elapsedMs=performance.now()-start;updateStage(errors?'inputErrors':'specialistDone',errors?progressN:100,errors?t('errors')+' '+fmt(errors):'');log((errors?'CSV INCOMPLETE ':'CSV SAVED ')+handle.name+' / '+count+' rows / '+errors+' errors');
+  let list=[...terms.values()].sort((a,b)=>a.rank-b.rank||b.count-a.count||a.term.localeCompare(b.term));$('specialistInput').value=list.map(v=>v.term).join('\n');$('specialistApproved').checked=false;$('specialistStatus').textContent=t(errors?'incompleteCsv':'csvSaved')+' '+handle.name+' / '+t('vocabularyCount')+' '+fmt(count)+' / '+t('specialistCount')+' '+fmt(list.length)+' / '+t('specialistTitles')+' '+fmt(titles)+(lang==='ja'?' / 見出し ':' / Headings ')+fmt(headings)+(emptyDocs?(lang==='ja'?' / 見出し0件のDOC '+emptyDocs+'冊（実行ログ参照）':' / DOC files with no headings: '+emptyDocs+' (see log)'):'')+(errors?' / '+t('errors')+' '+fmt(errors):'');elapsedMs=performance.now()-start;updateStage(errors?'inputErrors':'specialistDone',errors?progressN:100,errors?t('errors')+' '+fmt(errors):'');log((errors?'CSV INCOMPLETE ':'CSV SAVED ')+handle.name+' / '+count+' rows / '+errors+' errors');
  }catch(e){
   if(e.name==='AbortError'&&!handle){$('specialistStatus').textContent=t('csvSaveCancelled')}
   else if(e.message==='__cancel__'&&writer){try{await writer.close();writer=null;$('specialistStatus').textContent=t('csvPartial')+' '+handle.name+' / '+fmt(count);updateStage('stopped',progressN);log('CSV PARTIAL '+count+' rows')}catch(err){$('specialistStatus').textContent=t('csvSaveFailed')+': '+err.message;updateStage('failed',progressN,err.message)}}

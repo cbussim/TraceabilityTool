@@ -11,7 +11,9 @@ The converter uses the explicit chapter number for figures and tables, including
 If a chapter alone exceeds 2,000,000 bytes, only that chapter is split at section boundaries, then subsection boundaries, then individual records and, for exceptionally long records, continuation rows. For a previous partial export, convert the affected source CSV into a fresh folder and keep old partial books separate.
 Comma-delimited UTF-8 and Shift_JIS input is supported. Cells longer than 32,767 characters use continuation rows in the same workbook. Input files and completed workbooks remain intact. The main tool's Excel command is unchanged.
 
-# Traceability Tool HTML v0.4.22 · Direct document CSV output
+# Traceability Tool HTML v0.4.23 · Direct document CSV output
+
+Binary Word (.doc) extraction now reads paragraph styles, inherited and direct outline levels, and automatic list numbers. Headings with no resolved number keep their title in column E and a blank column D. The log reports heading counts per .doc file. Regenerate the matching CSV from affected documents.
 
 Matching CSV extraction reads DOCX outline levels from numbering definitions. When Word headings are present, the body determines heading order and matched TOC entries supply page numbers. Ordinary paragraphs such as “3.2 受信仕様　参照” remain body text. Regenerate the matching CSV for affected documents.
 

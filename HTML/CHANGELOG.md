@@ -1,5 +1,11 @@
 # Changelog
 
+## HTML v0.4.23 — 2026-12-22
+
+Word 97–2003形式（.doc）の本文から、見出しスタイル、継承した階層、段落のアウトラインレベル、リストの自動番号を読み取ります。番号を取得できない見出しはD列を空欄にしてE列に名前を残します。照合用CSVの作成後、実行ログで.docごとの見出し件数を確認できます。以前のCSVにない見出しを反映するには、対象の設計書から照合用CSVを作り直してください。
+
+Binary Word (.doc) extraction now reads paragraph styles, inherited and direct outline levels, and automatic list numbers. Headings with no resolved number keep their title in column E and a blank column D. The log reports heading counts per .doc file. Regenerate the matching CSV from affected documents.
+
 ## HTML v0.4.22 — 2026-12-22
 
 照合用CSVでは、DOCXの自動番号に指定された見出し階層も読み取ります。Wordの見出しがある場合は本文の順で出力し、対応する目次からページを補います。通常の段落にある「3.2 受信仕様　参照」などの参照文は見出しにしません。変更を反映するには、該当する設計書から照合用CSVを作り直してください。
