@@ -7,7 +7,7 @@ Comma-delimited UTF-8 and Shift_JIS input is supported. Cells longer than 32,767
 
 # Traceability Tool HTML v0.4.21 · Direct document CSV output
 
-For labels such as 1）Setup or 2) Receive at the start of a line, column D retains the number and closing parenthesis and column E contains the title. This covers typed text and DOCX automatic numbering. Regenerate the input CSV from Word to recover missing entries. Use CSVtoXLSX-Split.html v1.5. The splitter keeps the input CSV in row order, including repeated headings and figures or tables at the end. Existing per-document CSVs can be converted directly.
+For labels such as 1）Setup or 2) Receive at the start of a line, column D retains the number and closing parenthesis and column E contains the title. This covers typed text and DOCX automatic numbering. Regenerate the input CSV from Word to recover missing entries. Use CSVtoXLSX-Split.html v1.6. Pack consecutive CSV records in input order up to 2,000,000 bytes per XLSX. Chapter and section numbers do not control file boundaries. The splitter keeps the input CSV in row order, including repeated headings and figures or tables at the end. Existing per-document CSVs can be converted directly.
 
 Below a level-three heading, （1）Setup produces （1） in column D and Setup in E, even when the table of contents ends at level three. Circled digits and lettered lists stay in the body. Unstyled paragraphs use length and sentence-ending heuristics. Regenerate the matching CSV from Word to include previously missing headings.
 

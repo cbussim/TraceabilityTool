@@ -16,25 +16,25 @@ table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;table-l
 </style>
 </head>
 <body>
-<header><div><b>Traceability Tool　<small>CSV to XLSX v1.5</small></b><small>オフライン処理　｜　外部通信なし</small></div></header>
+<header><div><b>Traceability Tool　<small>CSV to XLSX v1.6</small></b><small>オフライン処理　｜　外部通信なし</small></div></header>
 <main>
 <h1>CSV → Excel 分割変換</h1>
-<p>CSVの行順を保ち、第2階層の切り替わりでExcelファイルを分けます。全列を文字列で保存し、（1）や 1.10、先頭の 0 を保ちます。</p>
+<p>CSVの行順を保ち、Excelファイルの容量だけで分割します。全列を文字列で保存します。</p>
 <section>
 <div id="drop"><input hidden id="files" type="file" multiple accept=".csv,text/csv">
 <button id="choose">CSVを選択（複数可）</button>
 <div style="margin-top:8px">または、ここにCSVをまとめてドロップ</div>
 <small>設計書ごとの結果を変換する場合は、末尾が _Traceability.csv のファイルを選んでください。</small></div>
 <div class="row"><span id="totals">未選択</span><label>文字コード　<select id="encoding"><option value="utf-8">UTF-8（標準）</option><option value="shift_jis">Shift_JIS</option></select></label></div>
-<div style="background:#eef6fa;padding:10px 14px;margin-top:16px;border-radius:6px"><strong>第2階層でファイルを切り替えます　｜　1冊 2 MB 以内</strong><br>
-<small>同じ番号が後から現れても、先のファイルには戻しません。図表もCSVの位置を保ちます。章の先頭行は最初の節に含めます。3.1 の中で2,000,000バイトを超えるときは、3.1.2 など第3階層の見出しの直前で区切ります。<br>第3階層だけで上限を超えるときは、第4階層、行の順に分割します。第2階層がない場合は容量に応じて分けます。</small></div>
+<div style="background:#eef6fa;padding:10px 14px;margin-top:16px;border-radius:6px"><strong>1冊 2 MB（2,000,000 バイト）以内</strong><br>
+<small>章・節の切り替わりや番号は分割に使いません。次の行が収まらないときに新しいファイルへ移ります。全行が収まれば1冊です。</small></div>
 <div class="row"><button id="go" disabled>保存先を選んで分割変換</button><button id="stop" disabled>中止</button></div>
 <small>CSVの行番号はヘッダーを除いたデータの先頭を1行目とします。分割時は _001.xlsx、_002.xlsx … の順に保存します。元のCSVは変更しません。同名のExcelファイルがある場合は連番を付けます。</small>
 </section>
 <section aria-label="処理状況"><div id="status" role="status">CSVを選択してください。</div><progress value="0" max="1" id="meter"></progress>
 <div id="list" class="scroll" hidden><table><thead><tr><th>入力CSV</th><th>出力Excel</th><th>状態</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <footer>Windows版 Edge / Chrome 対応　・　先頭行は見出しとして固定します。長いセルは続きの行に分けます。<br>
-CSV to XLSX v1.5　·　© 2026 Traceability Tool contributors　·　Apache-2.0</footer>
+CSV to XLSX v1.6　·　© 2026 Traceability Tool contributors　·　Apache-2.0</footer>
 </main>
 <script>
 'use strict';
@@ -247,76 +247,20 @@ async function* readCSV(file,encoding,progress,ignoreBOM=false){
 }
 const MAX_BYTES=2000000;
 const norm=x=>String(x??'').normalize('NFKC').trim();
-function levelParts(value){
- const n=norm(value).replace(/[‐‑‒–—−]/g,'-');
- if(isSubNumber(n))return [];
- const m=n.match(/^(?:chapter\s+)?([a-z]+|\d+)((?:[.\-]\d+)*)(?=$|[.\s:、)])/i);
- if(m)return [m[1],...m[2].split(/[.\-]/).slice(1)];
- const jp=n.match(/^第\s*([^章\s]+)\s*章/);
- return jp?[jp[1]]:[];
-}
-function isSubNumber(n){return /^\(?[0-9]+\)$/.test(n)}
-// Splits may introduce boundaries only. Each group is one contiguous byte
-// interval. Never look up an older group, even if its label recurs.
-function addGroup(groups,label,start){
- const g={label,start,end:start,bytes:0};
- groups.push(g);
- return g;
-}
-function extend(g,end){
- g.end=end;g.bytes=end-g.start;
-}
-function collectSpans(groups){
- if(!groups.length||groups[0].piece)return [];
- let end=groups[0].start;
- for(const g of groups){
-  if(g.start!==end||g.end<g.start)throw Error('CSVの分割範囲が連続していません');
-  end=g.end;
- }
- return [{start:groups[0].start,end}];
-}
+// Store only the byte offsets of complete CSV records, including quoted newlines.
 async function indexCSV(file,encoding,progress){
  const input=readCSV(file,encoding,progress);
  const first=(await input.next()).value;
  if(!first)throw Error('空のCSVです');
  const header=first.row;
  if(header.some(x=>x.length>32767))throw Error('見出しが32,767文字を超えています');
- const chapter=header.findIndex(v=>/^(?:章番号|見出し番号|章|heading no\.?|chapter(?:\s*(?:no\.?|number|#))?)$/i.test(norm(v)));
- const doc=header.findIndex(v=>/^(設計書|設計書名|design document|document)$/i.test(norm(v)));
- const trace=header.length===13&&chapter===3;
- const groups=[];
- let pos=first.bytes,currentDoc='',count=0,top='',active=null;
- for await(const {row,bytes} of input){
-  check();count++;
-  if(chapter<0){
-   if(!active||active.bytes+bytes>64000)active=addGroup(groups,'行'+count,pos);
-  }else{
-   const nextDoc=norm(row[doc])||currentDoc;
-   if(nextDoc!==currentDoc){currentDoc=nextDoc;top='';active=null}
-   const n=norm(row[chapter]),parts=levelParts(n);
-   const parent=parts[0]||top;
-   const section=parts.length>=2?parts.slice(0,2).join('.'):/^第.+節$/.test(n)?n:'';
-   // An introduction and the first section of that chapter share a file.
-   if(!active||parent!==top||(active.section&&(section?section!==active.label:parts.length===1))){
-    active=addGroup(groups,parent||'番号なし',pos);
-   }
-   top=parent;
-   if(section){active.label=section;active.section=true}
-  }
-  pos+=bytes;extend(active,pos);
+ const trace=header.length===13&&/^(章番号|見出し番号|章|heading no\.?|chapter(?:\s*(?:no\.?|number|#))?)$/i.test(norm(header[3]));
+ const offsets=[first.bytes];
+ for await(const {bytes} of input){
+  check();offsets.push(offsets.at(-1)+bytes);
  }
- if(pos!==file.size)throw Error('CSVの読み取りサイズが一致しません');
- if(!groups.length)addGroup(groups,'',pos);
- return {header,trace,groups,count,overhead:first.bytes,chapter};
-}
-async function* records(file,encoding,spans){
- for(const {start,end} of spans){
-  let pos=start;
-  for await(const {row,bytes} of readCSV(file.slice(start,end),encoding,()=>{},true)){
-   check();yield {row,start:pos,end:pos+bytes};pos+=bytes;
-  }
-  if(pos!==end)throw Error('読み込んだ範囲が一致しません');
- }
+ if(offsets.at(-1)!==file.size)throw Error('CSVの読み取りサイズが一致しません');
+ return {header,trace,offsets};
 }
 async function writeWorkbookRange(dir,nameBase,sheet){
  let name,writer,committed=false;
@@ -348,141 +292,93 @@ async function writeWorkbookRange(dir,nameBase,sheet){
   }
  }
 }
-// Split only at changes in the current run. A later 1) starts a new
-// run even if another 1) occurred earlier in this subsection.
-async function refine(file,encoding,spans,chapter,level,label){
- const groups=[];
- let active=null,previous='';
- for await(const rec of records(file,encoding,spans)){
-  const n=norm(rec.row[chapter]),parts=levelParts(n),depth=level+2;
-  let key=parts.length>=depth?parts.slice(0,depth).join('.'):'';
-  if((level===1&&/^第.+項$/.test(n))||(level===2&&isSubNumber(n)))key=n;
-  if(!active||level===3||(key&&previous&&key!==previous)){
-   active=addGroup(groups,label,rec.start);
-  }
-  if(key&&level!==3){active.label=key;previous=key}
-  extend(active,rec.end);
+// Count the same ZIP stream used for saving. Stop as soon as it overflows.
+// The count read so far bounds the search even for a very large CSV.
+async function fitEnd(start,end,probe){
+ if(start===end)return end;
+ let low=start,high=end;
+ const result=await probe(start,end);
+ if(result.fits)return end;
+ high=Math.min(end,start+Math.max(1,result.read));
+ while(high-low>1){
+  const mid=low+Math.floor((high-low)/2);
+  if((await probe(start,mid)).fits)low=mid;
+  else high=mid;
  }
- return groups;
-}
-function splitPoint(groups){
- const target=groups.reduce((s,g)=>s+g.bytes,0)/2;
- let bytes=0,at=1,best=Infinity;
- for(let i=0;i<groups.length-1;i++){
-  bytes+=groups[i].bytes;
-  if(Math.abs(bytes-target)<best){best=Math.abs(bytes-target);at=i+1}
- }
- return at;
+ return low;
 }
 async function convert(file,dir,item,progress,saved){
  const encoding=$('encoding').value;
- item.state.textContent='章の位置を確認中';
- const {header,groups,trace,overhead,count:expected,chapter}=await indexCSV(file,encoding,x=>progress(x*0.3));
- let total=0,continuations=0,part=0,processed=overhead,maxLevel=0;
- const levels=['第2階層','第3階層','第4階層','行','長文の続き'];
- const plans=[];
- for(let i=0;i<groups.length;){
-  let j=i+1,bytes=groups[i].bytes+overhead;
-  while(j<groups.length&&!groups[i].section&&!groups[j].section&&bytes+groups[j].bytes<=MAX_BYTES){bytes+=groups[j].bytes;j++}
-  plans.push(groups.slice(i,j));i=j;
- }
- function note(msg,cls){
-  const line=document.createElement('div');
-  line.textContent=msg;line.className=cls;
-  item.dest.appendChild(line);
- }
+ item.state.textContent='CSVを確認中';
+ const {header,trace,offsets}=await indexCSV(file,encoding,x=>progress(x*0.25));
+ const count=offsets.length-1;
+ let part=0,continuations=0;
  item.dest.replaceChildren();
  const format={name:trace?'トレーサビリティ':'CSV',header,
   widths:trace?[32,32,12,18,42,14,38,12,42,38,56,78,26]:header.map(v=>Math.max(20,Math.min(60,v.length*2+4))),
   parallel:trace?[[9,10,11],[9,11]]:[],repeat:trace?[1,2,3,4,5,6,7,12]:[],
   depth:trace?r=>/^\d+(?:[.．]\d+)*$/.test(r[3])?Math.min(9,r[3].split(/[.．]/).length):0:null,headingColumn:4};
- async function emit(units,numbered,level,chapterLabel){
-  check();
-  const spans=collectSpans(units);
-  if(level!==4&&spans[0].start!==processed)throw Error('CSVの出力順が一致しません');
-  let count=0,long=0;
+ function makeSheet(start,end,pieces=null,saving=false){
+  let read=0;
   async function* rows(){
-   if(level===4){
-    for(const u of units){check();count++;yield u.piece}
-    return;
-   }
-   for await(const {row} of records(file,encoding,spans)){
-    count++;if(row.some(v=>v.length>32767))long++;
-    yield row;
+   if(pieces){
+    for(let i=start;i<end;i++){check();read++;yield pieces[i]}
+   }else if(end>start){
+    const slice=file.slice(offsets[start],offsets[end]);
+    for await(const {row} of readCSV(slice,encoding,()=>{},true)){
+     check();read++;
+     if(saving&&row.some(v=>v.length>32767))continuations++;
+     yield row;
+    }
    }
   }
-  const sheet={...format,rows:rows(),get count(){return count}};
-  const base=file.name.slice(0,-4)+(numbered?'_'+String(part+1).padStart(3,'0'):'');
-  item.state.textContent='変換中 '+(part+1)+'冊目';
-  const {size,name}=await writeWorkbookRange(dir,base,sheet);
-  const first=units[0].label,last=units[units.length-1].label;
-  const label=chapterLabel||first;
-  if(size>MAX_BYTES){
-   let next=units,depth=level;
-   while(next.length<2&&depth<3){
-    depth=chapter<0?3:depth+1;
-    next=await refine(file,encoding,spans,chapter,depth,label);
-   }
-   if(next.length===1&&depth===3){
-    depth=4;next=[];
-    for await(const {row} of records(file,encoding,spans)){
-     for(const piece of excelRows(row,format)){
-      next.push({label,bytes:piece.reduce((s,v)=>s+String(v??'').length,0),piece,spans:[]});
-     }
-    }
-    if(next.length<2)throw Error('1行のExcelデータが2MBを超えます。'+label);
-    continuations++;
-   }
-   if(next.length<2)throw Error('見出しまたは1行の容量を確認してください。'+label);
-   // Find the last whole subsection that fits. This is a counting pass:
-   // do not materialize intermediate workbooks or touch existing files.
-   let k=splitPoint(next);
-   if(depth===1&&next.length>2){
-    async function fits(n){
-     const partSpans=collectSpans(next.slice(0,n));
-     let used=0,recordCount=0;
-     async function* data(){
-      for await(const rec of records(file,encoding,partSpans)){
-       check();recordCount++;yield rec.row;
-      }
-     }
-     await streamXlsx({async write(chunk){check();used+=chunk.byteLength}},
-      [{...format,rows:data(),get count(){return recordCount}}],{streamZip:(w,entries)=>streamZip(w,entries,true)},check);
-     return used<=MAX_BYTES;
-    }
-    let low=0,high=next.length;
-    let probe=Math.min(high-1,Math.max(1,Math.floor(next.length*MAX_BYTES/size)));
-    while(high-low>1){
-     if(await fits(probe)){
-      low=probe;
-      probe=Math.min(high-1,low*2);
-     }else{
-      high=probe;
-      probe=Math.floor((low+high)/2);
-     }
-    }
-    k=Math.max(1,low);
-   }
-   await emit(next.slice(0,k),true,depth,depth?label:'');
-   await emit(next.slice(k),true,depth,depth?label:'');
-   if(level<4&&depth===4){total++;processed+=spans.reduce((a,s)=>a+s.end-s.start,0)}
-   return;
-  }
-  part++;maxLevel=Math.max(maxLevel,level);
-  if(level!==4){
-   total+=count;continuations+=long;
-   processed+=spans.reduce((a,s)=>a+s.end-s.start,0);
-  }
-  const range='章番号 '+label+(!level&&last!==first?' ～ '+last:'')+(level?'（'+levels[level]+'単位）':'')+(level===1?'　'+first+(first!==last?' ～ '+last:''):'');
-  const source=level===4?'CSV '+(total+1)+' 行目の続き':'CSV '+(total-count+1)+'～'+total+' 行目';
-  note(name+'　'+source+'　'+size.toLocaleString('ja-JP')+' B'+(chapter>=0&&first?'　'+range:''),'good');
-  item.books++;saved();
-  progress(.3+.7*processed/file.size);
+  return {...format,rows:rows(),count:end-start,get read(){return read}};
  }
- for(const units of plans)await emit(units,plans.length>1,0,'');
-
- if(processed!==file.size||total!==expected)throw Error('入力と出力の行数が一致しません');
- return '保存済み '+part+'冊・'+total.toLocaleString('ja-JP')+'行'+(continuations?'（長文分割 '+continuations+'件）':'')+(maxLevel&&chapter>=0?'　容量超過分は'+levels[maxLevel]+'まで分割':'');
+ async function probe(start,end,pieces){
+  const sheet=makeSheet(start,end,pieces);
+  const overflow=new Error('size probe');
+  let bytes=0;
+  try{
+   await streamXlsx({async write(chunk){
+    check();bytes+=chunk.byteLength;
+    if(bytes>MAX_BYTES)throw overflow;
+   }},[sheet],{streamZip:(w,entries)=>streamZip(w,entries,true)},check);
+   return {fits:true,read:sheet.read};
+  }catch(e){if(e===overflow)return {fits:false,read:sheet.read};throw e}
+ }
+ async function save(sheet,numbered,range){
+  item.state.textContent='保存中 '+(part+1)+'冊目';
+  const base=file.name.slice(0,-4)+(numbered?'_'+String(part+1).padStart(3,'0'):'');
+  const {size,name}=await writeWorkbookRange(dir,base,sheet);
+  if(!name||size>MAX_BYTES)throw Error('出力サイズの再確認に失敗しました');
+  const line=document.createElement('div');
+  line.className='good';line.textContent=name+'　'+range+'　'+size.toLocaleString('ja-JP')+' B';
+  item.dest.appendChild(line);part++;item.books++;saved();
+ }
+ if(!count)await save(makeSheet(0,0),false,'見出しのみ');
+ for(let start=0;start<count;){
+  check();item.state.textContent='容量確認中 '+(part+1)+'冊目';
+  const end=await fitEnd(start,count,probe);
+  if(end>start){
+   await save(makeSheet(start,end,null,true),part>0||end<count,'CSV '+(start+1)+'～'+end+' 行目');
+   start=end;
+  }else{
+   // Only a single record larger than the limit requires continuation rows.
+   const pieces=[];
+   for await(const row of makeSheet(start,start+1).rows){
+    for(const piece of excelRows(row,format))pieces.push(piece);
+   }
+   for(let i=0;i<pieces.length;){
+    const j=await fitEnd(i,pieces.length,(a,b)=>probe(a,b,pieces));
+    if(i===j)throw Error('Excelの1行が2 MBを超えます');
+    await save(makeSheet(i,j,pieces),true,'CSV '+(start+1)+' 行目'+(i?'の続き':''));
+    i=j;
+   }
+   continuations++;start++;
+  }
+  progress(.25+.75*offsets[start]/file.size);
+ }
+ return '保存済み '+part+'冊・'+count.toLocaleString('ja-JP')+'行'+(continuations?'（長文分割 '+continuations+'件）':'');
 }
 $('go').onclick=async()=>{
  if(running)return;

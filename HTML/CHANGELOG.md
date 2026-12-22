@@ -1,5 +1,11 @@
 # Changelog
 
+## CSVtoXLSX-Split.html v1.6 — 2026-12-22
+
+Excelファイルの実測サイズが2,000,000バイト以内に収まる範囲で元のCSVの行を順に出力します。章や節の切り替わりでは分割しません。
+
+Pack consecutive CSV records in input order up to 2,000,000 bytes per XLSX. Chapter and section numbers do not control file boundaries.
+
 ## CSVtoXLSX-Split.html v1.5 — 2026-12-22
 
 分割ツールは元のCSVの行順を維持します。離れた場所にある同じ番号の見出しをまとめず、図表も移動しません。既存の設計書別CSVをそのまま使えます。
