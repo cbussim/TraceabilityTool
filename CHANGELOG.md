@@ -1,5 +1,9 @@
 # Changelog
 
+## CSV to XLSX v1.2 — 2026-12-22
+
+- Use each caption’s chapter number, group non-contiguous chapter records and split oversized chapters by section, subsection or row instead of skipping them. The workbook limit remains 2,000,000 bytes. Traceability HTML remains v0.4.19.
+
 ## CSV to XLSX v1.1 — 2026-12-22
 
 - Split large CSVs into separate workbooks at chapter boundaries. Check the final 2,000,000-byte limit before committing each workbook and report unsaved ranges. Traceability HTML remains v0.4.19.

@@ -1,7 +1,8 @@
-## Batch CSV to XLSX conversion (CSV to XLSX v1.1)
+## Batch CSV to XLSX conversion (CSV to XLSX v1.2)
 Open CSVtoXLSX.html locally in Edge or Chrome on Windows. Select or drop saved *_Traceability.csv files and select the output directory once. No new match run is needed. Check the workbook count, failures, byte sizes and chapter ranges at the end.
 Each saved workbook is limited to 2,000,000 bytes. The converter plans chapter groups using approximately 2 MB of source CSV per part, then checks the actual compressed XLSX size. Each part repeats the header, uses a suffix such as _001.xlsx and preserves all columns as text. Existing files are kept and new names get a numeric suffix if needed.
-The Chapter no. column identifies top-level chapters. Sections and figures stay with their parent chapter. If a chapter recurs, intervening chapters stay together to preserve row order. A chapter or indivisible range that exceeds the limit is reported as unsaved with its size. Other chapters continue. Files without a chapter column split at record boundaries.
+The converter uses the explicit chapter number for figures and tables, including those listed after the entire table of contents. Order within each workbook is preserved. Grouping separated sections may change the order across workbooks.
+If a chapter alone exceeds 2,000,000 bytes, only that chapter is split at section boundaries, then subsection boundaries, then individual records and, for exceptionally long records, continuation rows. For a previous partial export, convert the affected source CSV into a fresh folder and keep old partial books separate.
 Comma-delimited UTF-8 and Shift_JIS input is supported. Cells longer than 32,767 characters use continuation rows in the same workbook. Input files and completed workbooks remain intact. The main tool's Excel command is unchanged.
 
 # Traceability Tool HTML v0.4.19 · Direct document CSV output

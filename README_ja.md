@@ -15,7 +15,7 @@ C/C++/C#ソースコードとWord基本設計書のトレーサビリティ候�
 
 [公開版一式をダウンロード（ZIP）](https://github.com/cbussim/TraceabilityTool/archive/refs/heads/main.zip)。展開後、HTML版は Edge または Chrome で開いてください。
 - [HTML/TraceabilityHTML.html](HTML/TraceabilityHTML.html) で照合用CSVを作成し、確認後に「作成したCSVを読み込む」を押します。ソースを選び「CSVでプログラム照合・結果を保存」を押すと、既定で設計書別の最終CSVを指定フォルダー直下に逐次出力します。中断した照合を保存したHTMLから再開する場合は、照合開始前に逐次出力のチェックを外して従来方式を選んでください。
-- [HTML/CSVtoXLSX.html](HTML/CSVtoXLSX.html) は一括変換専用です。保存済みの `*_Traceability.csv` をまとめて選び、保存先を一度指定します。v1.1では章を分断せず、1冊2MB以内でExcelに分け、全列を文字列として保存します。1章だけで上限を超えた場合は未保存の章と容量を表示します。再照合は不要です。
+- [HTML/CSVtoXLSX.html](HTML/CSVtoXLSX.html) は一括変換専用です。保存済みの `*_Traceability.csv` をまとめて選び、保存先を一度指定します。v1.2は1冊2MB以内です。超過した章だけを節・項・行の順に分け、図表は章番号で振り分けます。全列を文字列で保存します。
 - VBScript版：Windows Script Host、デスクトップ版Word・Excelが必要です。`VBS/RunTool.cmd` で起動します。標準試験は `VBS/TestSample.cmd`、日本語パス試験は `VBS/TestUnicode.cmd`。Word原本は変更せず、リンク用コピーを作成します。
 
 ## ドキュメント・生成例
